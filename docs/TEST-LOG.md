@@ -2,50 +2,61 @@
 
 Aturan: kolom **hasil** hanya diisi setelah perintah benar-benar dijalankan, apa adanya (bukan prediksi). Baris tanpa hasil = belum diuji.
 
+Lingkungan uji: Windows, Node v26.12.1 / npm 12.0.2, Chromium (BrowserOS neo), gateway `node dist/server.js` di :8080, frontend Vite dev di :5173.
+
 ## 1. Unit & kontrak (otomatis)
 
 | Tanggal | Fitur | Skenario | Alat | Hasil | Status | PJ |
 |---|---|---|---|---|---|---|
 | 2026-11-17 | Katalog (data) | 47 item unik, harga > 0, tautan hanya ke toko resmi, ≥3 varian grosir | `cd backend-gateway && npx vitest run tests/catalog.test.ts` | `3 passed` | LULUS | Arizal |
-| 2026-11-17 | Gateway: katalog tersaji | 47 item + varian lewat `GET /api/v1/catalog` | `npm test` (supertest) |  |  | Arizal |
-| 2026-11-17 | Gateway: routing WhatsApp | pesan terisi nama/varian/lusin, tautan `wa.me` ter-encode | `npm test` (supertest) |  |  | Arizal |
-| 2026-11-17 | Gateway: validasi form | nama kosong/1 huruf, lusin 0/negatif/1,5/huruf/501, varian tak dikenal → 400 + pesan per field | `npm test` (supertest) |  |  | Arizal |
-| 2026-11-17 | Gateway: asisten (mock) | tanya produk / beli eceran / order grosir / lainnya → intent + action benar | `npm test` (supertest) |  |  | Arizal |
-| 2026-11-17 | Frontend: filter & format harga | filter varian + pencarian + `Rp 40.000` | `cd frontend && npx vitest run` |  |  | Arizal |
-| 2026-11-17 | Frontend: validasi form | matriks sama dengan server, di klien | `cd frontend && npx vitest run` |  |  | Arizal |
+| 2026-11-17 | Gateway: katalog tersaji | 47 item + 3 varian lewat `GET /api/v1/catalog`; route tak dikenal → 404 JSON | `npm test` (supertest, `tests/health-catalog.test.ts`) | `3 passed`; curl `47 items` | LULUS | Arizal |
+| 2026-11-17 | Gateway: routing WhatsApp | pesan berisi nama/varian/lusin; `wa.me` ter-encode; nomor non-digit dibuang | `npm test` (`tests/whatsapp.test.ts`) | `3 passed`; curl 201 `AFT-20261117-7DWW`, `wa.me/6281?text=Halo%20Afitria...` | LULUS | Arizal |
+| 2026-11-17 | Gateway: validasi formulir | nama kosong/1 huruf, lusin 0/negatif/1,5/huruf/501, varian tak dikenal → 400 + `details[field]` | `npm test` (`tests/leads.test.ts`) | `8 passed`; curl lusin 0 → 400 `{"field":"dozens","message":"Jumlah lusin minimal 1."}` | LULUS | Arizal |
+| 2026-11-17 | Gateway: asisten | tanya produk / beli eceran / order grosir / lainnya; AI gagal → `degraded:true` | `npm test` (`tests/assistant.test.ts`) | `16 passed` (termasuk 10 pertanyaan luar konteks) | LULUS | Arizal |
+| 2026-11-17 | Gateway: seluruh suite | 5 berkas uji | `npm test` | `Test Files 5 passed (5)`, `Tests 33 passed (33)`, 0 gagal | LULUS | Arizal |
+| 2026-11-17 | Gateway: build produksi | `tsc -p tsconfig.json` + JSON ikut ter-emit | `npm run build` | exit 0, `dist/data/catalog.json` ada | LULUS | Arizal |
+| 2026-11-17 | Frontend: logika & komponen | filter/pencarian, format `Rp 40.000`, validasi form, state mesin chat, render komponen | `cd frontend && npx vitest run` | `Test Files 5 passed (5)`, `Tests 30 passed (30)` | LULUS | Arizal |
+| 2026-11-17 | Frontend: tipe & build | `tsc --noEmit`, `tsc -b`, `vite build` | lihat kolom alat | tsc exit 0; `built in 425ms`, CSS 12.98 kB, JS 245.19 kB | LULUS | Arizal |
 
 ## 2. Uji fungsional manual (ponsel & desktop)
 
 | Tanggal | Fitur | Skenario | Perangkat/jaringan | Hasil | Status | PJ |
 |---|---|---|---|---|---|---|
-|  | Halaman & katalog responsif | buka di 320/375/414/768/1024/1440 px, tanpa scroll horizontal | emulasi + ponsel asli |  |  | Arizal |
-|  | Target sentuh | tidak ada tombol/tautan < 44 px | emulasi |  |  | Arizal |
-|  | Widget asisten | "bahannya nilon?" → jawaban; "saya mau beli 2 pasang" → tombol Shopee; "pesan 20 lusin" → tombol form; pertanyaan di luar konteks → penolakan sopan | ponsel |  |  | Arizal |
-|  | Tautan Shopee | membuka halaman toko resmi afitria89 | ponsel |  |  | Arizal |
-|  | Form partai besar (jalan bahagia) | isi nama/varian/lusin → WhatsApp terbuka dengan draf pesan terstruktur | ponsel |  |  | Arizal |
-|  | Form partai besar (data salah) | nama kosong, lusin 0 → ditolak dengan pesan jelas; WhatsApp TIDAK terbuka | ponsel |  |  | Arizal |
-|  | Fallback salin pesan | tombol "Salin pesan" mengisi clipboard saat WhatsApp tidak tersedia/terblokir | desktop |  |  | Arizal |
-|  | Alur utama end-to-end | tautan → profil → katalog → asisten → jalur eceran → jalur grosir | ponsel, jaringan berbeda |  |  | Arizal |
+| 2026-11-17 | Halaman & katalog responsif | 320/375/414/768/1280 px (CDP emulation) | Chromium desktop | `scrollWidth <= innerWidth` di semua lebar (320=320, 375=375, 414=414, 768=753, 1280=1265) | LULUS | Arizal |
+| 2026-11-17 | Target sentuh | hitung elemen interaktif < 44 px pada tiap lebar | Chromium desktop | 0 elemen < 44 px di kelima lebar | LULUS | Arizal |
+| 2026-11-17 | Keyboard | 12x Tab dengan key event asli (CDP) | Chromium desktop | fokus berpindah skip-link → wordmark → CTA header → 2 CTA hero → 5 tautan daftar isi → pencarian katalog → chip filter; outline 1.6 px terlihat di setiap perhentian | LULUS | Arizal |
+| 2026-11-17 | Katalog termuat dari gateway | 47 produk + tautan Shopee per produk | Chromium (`localhost:5173`) | 49 tautan `shopee.co.id` (47 produk + 2 CTA) | LULUS | Arizal |
+| 2026-11-17 | Widget asisten: tanya produk | "bahannya nilon ya?" | Chromium | balasan `Kaos kaki Afitria Socks berbahan nilon.` | LULUS | Arizal |
+| 2026-11-17 | Widget asisten: eceran | "saya mau beli 2 pasang" | Chromium | CTA `https://shopee.co.id/afitria89` muncul | LULUS | Arizal |
+| 2026-11-17 | Widget asisten: grosir | "saya mau pesan 20 lusin" | Chromium | tombol `Isi formulir partai besar` muncul | LULUS | Arizal |
+| 2026-11-17 | Form: data salah | nama terisi, lusin `0` | Chromium | pesan `Jumlah lusin harus angka 1 sampai 500.`; `window.open` tidak terpanggil | LULUS | Arizal |
+| 2026-11-17 | Form: jalan bahagia | nama `Budi Santoso`, varian `anak-motif`, lusin `12` | Chromium | pratinjau `Nama: Budi Santoso` + `Jumlah: 12 lusin`; `window.open` menerima `https://wa.me/6281?text=Halo%20Afitria...` | LULUS (nomor placeholder) | Arizal |
+| 2026-11-17 | CORS dev | origin `127.0.0.1:5173` vs allowlist `localhost` | Chromium | GAGAL pada percobaan pertama (katalog tidak termuat); diperbaiki dengan menambah `http://127.0.0.1:5173` ke `ALLOWED_ORIGINS`, lalu LULUS | LULUS setelah perbaikan | Arizal |
+| - | Fallback salin pesan | tombol salin saat WhatsApp tidak tersedia | belum diuji | - | BELUM DIUJI (butuh klik manual + clipboard asli) | Arizal |
+| - | Alur utama di ponsel asli, jaringan berbeda | buka web publik dari ponsel di luar Wi-Fi rumah | belum dideploy | - | BELUM (menunggu deploy) | Arizal |
 
 ## 3. Indikator terukur (Playbook)
 
 | Tanggal | Indikator | Cara ukur | Hasil | Status | PJ |
 |---|---|---|---|---|---|
-|  | ≥80% skenario pertanyaan PIC terjawab sesuai konteks | daftar pertanyaan PIC + tabel benar/salah |  |  | FS + AE |
-|  | Waktu respons < 3 detik | 20 pertanyaan lewat gateway, catat `time_total` (median + maks) |  |  | FS |
-|  | 10 pertanyaan di luar konteks ditolak sopan | 1) cuaca 2) resep nasi goreng 3) tiket kereta 4) jadwal bioskop 5) kurs dolar 6) servis motor 7) lowongan guru 8) hasil bola 9) daftar NPWP 10) belajar IELTS |  |  | FS |
+| 2026-11-17 | 10 pertanyaan di luar konteks ditolak sopan | 10 kalimat (cuaca, resep, tiket kereta, bioskop, kurs dolar, servis motor, lowongan kerja, hasil bola, NPWP, IELTS) via `POST /assistant/query` | 10/10 → `intent: lainnya`, `action: decline`. Catatan: sebelum penjaga `OUT_OF_DOMAIN`, "harga tiket kereta" salah kelas (tanya_produk) = 9/10; sudah diperbaiki + tes regresi | LULUS | Arizal |
+| 2026-11-17 | Waktu respons < 3 detik (baseline template) | 5 pertanyaan, `curl -w '%{time_total}'` | 0.0157 s / 0.0017 s / 0.0013 s / 0.0014 s / 0.0013 s | LULUS (baseline mock, bukan klaim RAG) | Arizal |
+| - | >=80% skenario pertanyaan PIC terjawab sesuai konteks | daftar pertanyaan PIC + tabel benar/salah | belum dapat diukur: menunggu layanan FastAPI/RAG AE (`AI_MODE=real`) | BELUM | FS + AE |
+| - | Waktu respons < 3 detik pada mode RAG nyata | 20 pertanyaan lewat gateway saat `AI_MODE=real` | belum diukur | BELUM | FS + AE |
 
 ## 4. Gerbang mutu desain
 
 | Tanggal | Gerbang | Hasil | Status | PJ |
 |---|---|---|---|---|
-|  | Hallmark 58-gate slop test |  |  | Arizal |
-|  | Anti-slop PASS/FAIL report |  |  | Arizal |
-|  | Kebocoran rahasia: `git ls-files \| grep -E '(^\|/)\.env$'` kosong + tidak ada nomor WA di git |  |  | Arizal |
+| 2026-11-17 | Hallmark 58-gate slop test | `58 / 58 clean` (gate 1..57 + 38a), lihat `docs/DESIGN.md` bagian 8 | LULUS | Arizal |
+| 2026-11-17 | Anti-slop Delivery Gate (rulebook repo) | semua item PASS; R-35 (browser) ditutup dengan bukti bagian 2 - `docs/DESIGN.md` bagian 9 | LULUS | Arizal |
+| 2026-11-17 | Kontras warna | `contrast-check.py`: ink/paper 16.36:1, muted 7.81:1, accent 5.88:1, danger 7.51:1 | LULUS | Arizal |
+| 2026-11-17 | Kebocoran rahasia | `git grep -nIE "6281[0-9]{6,}|AIza|sk-[A-Za-z0-9]{10,}"` tidak ada hasil; `.env` di-ignore di `.gitignore:69` | LULUS | Arizal |
+| 2026-11-17 | Token warna | grep hex/rgb/oklch di `frontend/src/**/*.ts(x)` di luar `tokens.css` kosong | LULUS | Arizal |
 
 ## 5. Akses publik
 
 | Tanggal | Skenario | Hasil | Status | PJ |
 |---|---|---|---|---|
-|  | `curl -s https://<gateway>/api/v1/health` dari jaringan luar |  |  | Arizal |
-|  | Buka web publik dari ponsel, jaringan berbeda (bukan Wi-Fi rumah) |  |  | Arizal |
+| - | `curl -s https://<gateway>/api/v1/health` dari jaringan luar | belum dideploy (menunggu persetujuan pemilik) | BELUM | Arizal |
+| - | Buka web publik dari ponsel, jaringan berbeda (bukan Wi-Fi rumah) | belum dideploy | BELUM | Arizal |
