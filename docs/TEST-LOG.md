@@ -60,3 +60,26 @@ Lingkungan uji: Windows, Node v26.12.1 / npm 12.0.2, Chromium (BrowserOS neo), g
 |---|---|---|---|---|
 | - | `curl -s https://<gateway>/api/v1/health` dari jaringan luar | belum dideploy (menunggu persetujuan pemilik) | BELUM | Arizal |
 | - | Buka web publik dari ponsel, jaringan berbeda (bukan Wi-Fi rumah) | belum dideploy | BELUM | Arizal |
+
+
+## 6. Halaman v5 — profil & popularitas toko (18 November 2026)
+
+Semua perintah dijalankan dari akar repositori dengan Chrome Edge sebagai mesin ukur
+(`CHROME_PATH` diarahkan ke `msedge.exe`). Angka di bawah adalah keluaran apa adanya.
+
+| Tanggal | Skenario | Perintah | Hasil | Status | PJ |
+|---|---|---|---|---|---|
+| 2026-11-18 | Fakta toko dari 47 listing | `python design/tools/test_store_facts.py` | `6/6 PASS` (61.514 unit, 5.126 paket, top-5 10.000/7.000/7.000/5.000/5.000) | LULUS | Arizal |
+| 2026-11-18 | Tidak ada angka tulis tangan di HTML | `node design/tools/inject-facts.mjs` lalu `node design/tools/check-page.mjs` | `13 fakta terverifikasi, 3 penanda unverified`; `PASS check-page` | LULUS | Arizal |
+| 2026-11-18 | Gate kit (61 pemeriksaan) | `node <kit>/scripts/gate.mjs e.html` | `GATE: PASS` — 0 FAIL, 11 WARN non-blocking | LULUS | Arizal |
+| 2026-11-18 | Konsistensi lintas lebar | `node <kit>/scripts/consistency.mjs e.html --widths 1440,1024,820,768,390` | total **2 FAIL / 23 WARN**; 1440/1024/768 = 0 FAIL; 820 hero `empty-area`, 390 footer lewat 31 px | LULUS dengan catatan | Arizal |
+| 2026-11-18 | Bahasa dan CTA | `node <kit>/scripts/copy-lint.mjs e.html --kind service` | `e.html (336 words) 0 FAIL, 0 WARN` | LULUS | Arizal |
+| 2026-11-18 | Tata letak 5 ukuran | `node <kit>/assets/layout/check.mjs --url e.html --sizes 1440x900,1024x768,820x1180,768x1024,390x844` | tanpa temuan; tiap bagian 900 px satu layar penuh | LULUS | Arizal |
+| 2026-11-18 | Beban halaman | `node <kit>/scripts/perf.mjs e.html` | `0 FAIL`; transfer 403,1 KiB, 20 permintaan, gambar 245,3 KiB (3 berkas) | LULUS | Arizal |
+| 2026-11-18 | Ritme bagian | `node <kit>/scripts/shoot.mjs --url e.html --w 1440` dan `--w 390` | `heights 1 1 1 1 1 1` pada kedua lebar | LULUS | Arizal |
+| 2026-11-18 | Audit anti-slop | `docs/design/ANTISLOP-REPORT.md` (sub-agen, rulebook 40 aturan) | Hard Gate bersih; 3 penahan Delivery Gate ditutup di `7c24d3b` | LULUS dengan catatan | Arizal |
+| - | Buka halaman dari ponsel sungguhan | `python -m http.server 8899` lalu buka dari perangkat lain | belum diuji di perangkat fisik | BELUM | Arizal |
+| - | Lighthouse / data lapangan | Chrome DevTools, jaringan 4G | belum diukur | BELUM | Arizal |
+
+Catatan: dua FAIL konsistensi (hero 820 px terisi 42%, footer 390 px kelebihan 31 px) sengaja
+dibiarkan dan didokumentasikan di `docs/design/V5-STATUS.md`, bukan dihilangkan dari laporan.
