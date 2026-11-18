@@ -244,3 +244,6 @@ design/tools/shopee-contact-sheet.txt
 # Agent-installed skill copies (the project rulebook lives in docs/design/vendor/)
 .agents/skills/
 .claude/skills/
+
+# Local sqlite/libsql database (never commit data)
+backend-gateway/data/
