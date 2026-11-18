@@ -24,6 +24,25 @@ export type AssistantResponse = {
   links: { shopee: string };
 };
 
+export type StoreMetric = {
+  key: string;
+  label: string;
+  value: number;
+  display?: string;
+  note?: string;
+  source?: string;
+  verified: boolean;
+};
+
+export type StoreStats = {
+  store: { name: string; shopee: string; maps?: string; hours?: string; address?: string };
+  metrics: StoreMetric[];
+  top: Array<Record<string, unknown>>;
+  generatedAt: string;
+  harvestDate: string;
+  source: string;
+};
+
 const BASE = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080/api/v1';
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -41,6 +60,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   catalog: () => request<{ updatedAt: string; items: CatalogItem[]; variants: Variant[] }>('/catalog'),
+  stats: () => request<StoreStats>('/stats'),
   ask: (message: string) =>
     request<AssistantResponse>('/assistant/query', { method: 'POST', body: JSON.stringify({ message }) }),
   lead: (input: { name: string; variantId: string; dozens: number }) =>

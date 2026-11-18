@@ -1,6 +1,7 @@
 import AssistantWidget from './components/AssistantWidget'
 import CatalogSection from './components/CatalogSection'
 import MobileCta from './components/MobileCta'
+import StatsSection from './components/StatsSection'
 import WholesaleForm from './components/WholesaleForm'
 import { site } from './data/site'
 
@@ -21,9 +22,14 @@ export default function App() {
             </a>
             <p className="mt-1 text-sm text-muted">{site.tagline}</p>
           </div>
-          <a className="btn btn-primary" href="#form-partai-besar">
-            {site.nav.cta}
-          </a>
+          <div className="flex flex-wrap items-center gap-3">
+            <a className="btn btn-secondary" href="/profil/" rel="noopener">
+              {site.nav.story}
+            </a>
+            <a className="btn btn-primary" href="#form-partai-besar">
+              {site.nav.cta}
+            </a>
+          </div>
         </div>
       </header>
 
@@ -92,6 +98,8 @@ export default function App() {
         </section>
 
         <CatalogSection />
+
+        <StatsSection />
 
         <section id="spesifikasi" className="scroll-mt-4 border-t border-line py-14 sm:py-20">
           <div className="page">
