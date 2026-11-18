@@ -147,3 +147,96 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# FS design tooling
+__pycache__/
+design/scripts/20-deck-cmds.txt
+
+# --- v5 scope: only the page, its tooling, docs and evidence are tracked ----
+# v1–v4 exploration pages and their captures (superseded by e.html)
+docs/design/DIRECTION.md
+docs/design/DIRECTION-v3.md
+docs/design/direction-A.txt
+docs/design/direction-B.txt
+docs/design/draw-options.txt
+docs/design/draw-options-physical.txt
+docs/design/assets-*.json
+docs/design/CREDITS.md
+docs/design/REFERENCES.md
+docs/design/SHOPEE-PHOTOS.md
+docs/design/before/
+docs/design/e-copylint.txt
+docs/design/previews/a/
+docs/design/previews/b/
+docs/design/previews/a.html
+docs/design/previews/b.html
+docs/design/previews/c.html
+docs/design/previews/d.html
+docs/design/previews/A-*.jpg
+docs/design/previews/B-*.jpg
+docs/design/previews/c-*.png
+docs/design/previews/c-*.jpg
+docs/design/previews/d-*.png
+docs/design/previews/d-*.jpg
+docs/design/previews/lint.txt
+docs/design/previews/e-gate-start.txt
+docs/design/previews/media/
+docs/design/previews/shots/
+docs/design/previews/tiles/
+
+# v4 product harvest: 39 MB of Shopee originals + 39 MB of catalog crops.
+# The v5 page uses only assets/img/store/ (three photos, ~250 KB).
+frontend/public/media/products/
+backend-gateway/src/data/catalog.images.json
+
+# The kit asset library is ~80 MB of stock imagery. The v5 page links exactly
+# the files re-included below; the rest stays on the author's machine.
+docs/design/previews/assets/backgrounds/*
+!docs/design/previews/assets/backgrounds/backgrounds.css
+docs/design/previews/assets/components/*
+docs/design/previews/assets/diagrams/*
+docs/design/previews/assets/effects/*
+docs/design/previews/assets/icons/*
+!docs/design/previews/assets/icons/icon.css
+docs/design/previews/assets/layout/*
+!docs/design/previews/assets/layout/layout.css
+docs/design/previews/assets/moments/*
+!docs/design/previews/assets/moments/word-highlight/
+docs/design/previews/assets/moments/word-highlight/*
+!docs/design/previews/assets/moments/word-highlight/moment.js
+docs/design/previews/assets/objects/*
+docs/design/previews/assets/photos/*
+docs/design/previews/assets/scenes/*
+docs/design/previews/assets/ui/*
+!docs/design/previews/assets/ui/cards.css
+docs/design/previews/assets/img/*
+!docs/design/previews/assets/img/store/
+
+# Kit working directories and their measurement output
+.taste-skill/
+docs/design/previews/.taste-skill/
+docs/design/previews/e-shoot.log
+docs/design/previews/shoot.log
+design/data/.taste-skill/
+design/captures/
+
+# v4 board and its builders (kept as mockup-a26-cs195-v5.* for the v5 page)
+design/mockup-a26-cs195.png
+design/mockup-a26-cs195.pdf
+design/mockup-a26-cs195.figcraft
+design/scripts/10-mockup.json
+design/scripts/build-board.py
+design/scripts/build-deck.py
+design/scripts/make-mockup.py
+design/tools/photo-audit.py
+design/tools/build-v4.py
+design/tools/capture.mjs
+design/tools/dedupe-images.py
+design/tools/merge-images.py
+design/tools/pick-frames.py
+design/tools/prune-small.py
+design/tools/shopee-photos.py
+design/tools/shopee-targets.json
+design/tools/hero-candidates.jpg
+design/tools/shopee-contact-sheet.jpg
+design/tools/shopee-contact-sheet.txt
