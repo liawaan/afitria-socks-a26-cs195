@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'vitest';
+import request from 'supertest';
+import { createApp } from '../src/app';
+
+describe('POST /api/v1/assistant/query', () => {
+  it('classifies a product question and answers from the verified knowledge file', async () => {
+    const res = await request(createApp()).post('/api/v1/assistant/query').send({ message: 'bahannya nilon ya?' });
+    expect(res.status).toBe(200);
+    expect(res.body.intent).toBe('tanya_produk');
+    expect(res.body.action).toBe('answer');
+    expect(res.body.reply).toContain('nilon');
+    expect(res.body.links.shopee).toBe('https://shopee.co.id/afitria89');
+  });
+
+  it.each([
+    ['grosir 20 lusin bisa?', 'order_grosir', 'form'],
+    ['saya mau beli 2 pasang buat sendiri', 'beli_eceran', 'shopee'],
+    ['cuaca hari ini bagaimana?', 'lainnya', 'decline'],
+  ])('routes %s to %s / %s', async (message, intent, action) => {
+    const res = await request(createApp()).post('/api/v1/assistant/query').send({ message });
+    expect(res.status).toBe(200);
+    expect(res.body.intent).toBe(intent);
+    expect(res.body.action).toBe(action);
+  });
+
+  it('rejects an empty message with a field-level 400', async () => {
+    const res = await request(createApp()).post('/api/v1/assistant/query').send({ message: '   ' });
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
+    expect(res.body.error.details[0].field).toBe('message');
+  });
+
+  it.each([
+    'cuaca hari ini di Bekasi bagaimana',
+    'resep nasi goreng sederhana',
+    'harga tiket kereta Jakarta Surabaya',
+    'jadwal bioskop malam ini',
+    'nilai tukar dolar ke rupiah',
+    'cara servis motor matic',
+    'lowongan kerja guru di Bekasi',
+    'hasil pertandingan bola semalam',
+    'cara daftar NPWP online',
+    'tips belajar IELTS cepat',
+  ])('menolak pertanyaan di luar konteks usaha: %s', async (message) => {
+    const res = await request(createApp()).post('/api/v1/assistant/query').send({ message });
+    expect(res.status).toBe(200);
+    expect(res.body.intent).toBe('lainnya');
+    expect(res.body.action).toBe('decline');
+    expect(res.body.reply).toContain('di luar informasi kaos kaki Afitria Socks');
+  });
+
+  it('reports degradation when the AI path fails and the template answers instead', async () => {
+    const app = createApp({
+      answer: async () => ({ intent: 'lainnya', confidence: 0.2, reply: 'fallback', source: 'template', degraded: true }),
+    });
+    const res = await request(app).post('/api/v1/assistant/query').send({ message: 'halo' });
+    expect(res.status).toBe(200);
+    expect(res.body.degraded).toBe(true);
+    expect(res.body.source).toBe('template');
+  });
+});

@@ -1,0 +1,51 @@
+{
+  "facts": [
+    {
+      "id": "bahan",
+      "keywords": ["nilon", "bahan", "material"],
+      "answer": "Kaos kaki Afitria Socks berbahan nilon.",
+      "source": "Deskripsi produk etalase Shopee afitria89"
+    },
+    {
+      "id": "jam-operasional",
+      "keywords": ["jam buka", "operasional", "buka jam", "hari apa"],
+      "answer": "Toko beroperasi Senin–Sabtu pukul 08.00–16.00 WIB. Minggu dan hari besar libur.",
+      "source": "Halaman toko Shopee afitria89"
+    },
+    {
+      "id": "pengiriman",
+      "keywords": ["kirim", "pengiriman", "dikirim", "sampai berapa lama"],
+      "answer": "Pesanan yang dibayar sebelum pukul 14.00 WIB dikirim pada hari yang sama. Layanan hemat/cargo tidak disarankan untuk kaos kaki.",
+      "source": "Halaman toko Shopee afitria89"
+    },
+    {
+      "id": "harga-eceran",
+      "keywords": ["harga", "berapa harganya", "price"],
+      "answer": "Harga eceran tercantum pada tiap produk di etalase. Untuk harga partai besar, silakan isi form kebutuhan agar pengelola menghubungi Anda.",
+      "source": "Katalog Shopee afitria89 (harga publik)"
+    }
+  ],
+  "gaps": [
+    {
+      "id": "ketebalan",
+      "keywords": ["tebal", "ketebalan", "gramasi"],
+      "answer": "Informasi ketebalan belum tercantum di etalase, jadi belum bisa saya pastikan. Saya arahkan ke WhatsApp pengelola agar dikonfirmasi langsung."
+    },
+    {
+      "id": "elastisitas",
+      "keywords": ["elastis", "melar", "karet"],
+      "answer": "Informasi elastisitas belum tercantum di etalase. Silakan konfirmasi ke pengelola lewat WhatsApp."
+    },
+    {
+      "id": "ukuran-cm",
+      "keywords": ["ukuran", "size", "cm", "panjang"],
+      "answer": "Ukuran tertulis pada tiap produk di etalase; detail panjang dalam cm untuk semua varian belum terdokumentasi lengkap. Silakan konfirmasi ke pengelola lewat WhatsApp."
+    },
+    {
+      "id": "minimal-grosir",
+      "keywords": ["minimal", "minimal order", "moq", "lusin"],
+      "answer": "Jumlah minimal partai besar belum tercantum di etalase. Isi form kebutuhan agar pengelola mengonfirmasi langsung."
+    }
+  ],
+  "fallback": "Saya belum punya informasi itu. Saya bisa bantu tiga hal: (1) info spesifikasi produk yang sudah terdokumentasi, (2) tautan beli eceran di Shopee, (3) form pemesanan partai besar."
+}
