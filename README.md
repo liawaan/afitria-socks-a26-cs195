@@ -21,6 +21,35 @@ Aplikasi ini menyelesaikan masalah tersebut melalui satu alur terpadu:
 - `/data-science` — *Data wrangling* etalase publik Shopee, EDA, dan dataset teks sintetis 4 *intent* (*Python, Pandas, Scikit-Learn*)
 - `/shared-contracts` — Spesifikasi kontrak REST API dan *mock data* antar-divisi
 
+## Cara Menjalankan
+
+```bash
+# 1. Gateway (Express, port 8080)
+cd backend-gateway
+npm ci
+cp .env.example .env        # isi WA_NUMBER di .env lokal; nomor tidak pernah masuk repo
+npm run dev
+
+# 2. Frontend (Vite, port 5173)
+cd frontend
+npm ci
+npm run dev                 # http://localhost:5173
+```
+
+| Alamat | Isi |
+|---|---|
+| `http://localhost:5173/` | aplikasi: katalog, asisten produk, formulir partai besar, angka toko |
+| `http://localhost:5173/profil/` | halaman profil & popularitas toko (halaman statis v5, disajikan apa adanya) |
+| `http://localhost:8080/api/v1/docs/` | dokumentasi API (OpenAPI) yang bisa dicoba langsung |
+| `http://localhost:8080/api/v1/stats` | angka toko yang dipakai halaman profil dan dasbor |
+
+Kontrak API dan tanda tangan kesepakatan antar tim: `docs/API-CONTRACT.md` ·
+spesifikasi mesin: `backend-gateway/openapi.json`.
+
+Penyimpanan: libSQL/SQLite. Lokal memakai `file:./data/app.db` (dibuat otomatis saat boot);
+produksi memakai Turso (`DATABASE_URL` + `DATABASE_AUTH_TOKEN`). Tabel yang dibuat: `leads`
+(pesanan grosir) dan `assistant_logs` (riwayat pertanyaan asisten).
+
 ## Tim Pengembang (A26-CS195)
 - **Full-Stack:** Rafdi Muliawan (Leader), Arizal Shaktiantoro
 - **AI Engineer:** Philip Filadelphia Tomasui, I Komang Bagus Danendra Dharma Putra

@@ -83,3 +83,22 @@ Semua perintah dijalankan dari akar repositori dengan Chrome Edge sebagai mesin 
 
 Catatan: dua FAIL konsistensi (hero 820 px terisi 42%, footer 390 px kelebihan 31 px) sengaja
 dibiarkan dan didokumentasikan di `docs/design/V5-STATUS.md`, bukan dihilangkan dari laporan.
+
+
+## 7. Persistensi, dokumentasi API, dasbor, dan halaman /profil/ (18 November 2026)
+
+| Tanggal | Skenario | Perintah | Hasil | Status | PJ |
+|---|---|---|---|---|---|
+| 2026-11-18 | Gateway: seluruh tes | `cd backend-gateway && npx vitest run` | `Test Files 10 passed (10)`, `Tests 59 passed (59)` | LULUS | Arizal |
+| 2026-11-18 | Frontend: seluruh tes | `cd frontend && npx vitest run` | `Test Files 7 passed (7)`, `Tests 34 passed (34)` | LULUS | Arizal |
+| 2026-11-18 | Build gateway | `cd backend-gateway && npm run build` | `tsc` tanpa galat | LULUS | Arizal |
+| 2026-11-18 | Build frontend | `cd frontend && npm run build` | `built in 472ms`; `dist/profil/index.html` ada | LULUS | Arizal |
+| 2026-11-18 | Pesanan grosir tersimpan | `POST /api/v1/leads/wholesale` lalu baca tabel `leads` | 1 baris: `ref, name, variant_id, dozens, created_at` | LULUS | Arizal |
+| 2026-11-18 | Pesanan tidak hilang saat database mati | `tests/persistence.test.ts` (DATABASE_URL diarahkan ke drive tak ada) | 201 + `waUrl`; kegagalan dicatat di log server | LULUS | Arizal |
+| 2026-11-18 | Riwayat inferensi tersimpan | `POST /api/v1/assistant/query` lalu `assistantStats()` | `total 1`, `byIntent.tanya_produk 1` | LULUS | Arizal |
+| 2026-11-18 | Kontrak API dapat dicoba | `GET /api/v1/openapi.json`, `GET /api/v1/docs/` | `200`; 5 path terdokumentasi | LULUS | Arizal |
+| 2026-11-18 | Angka toko dari API | `GET /api/v1/stats` | 13 metrik `verified: true` + 3 `false`, sumber `design/data/store-facts.json` | LULUS | Arizal |
+| 2026-11-18 | Halaman profil di dalam aplikasi | `npm run build`, lalu buka `/profil/` | `200`; isi identik byte per byte dengan `docs/design/previews/e.html` | LULUS | Arizal |
+| 2026-11-18 | Layanan AI gagal/lambat/rusak | `tests/aiClient.test.ts` (17 tes) | semuanya jatuh ke fallback katalog, `degraded: true`, tanpa membocorkan kunci | LULUS | Arizal |
+| - | Deploy gateway (Render) & frontend (Pages) | `curl` ke URL produksi | belum di-deploy (menunggu akun Turso/Render/Pages) | BELUM | Arizal |
+| - | Swagger dari URL produksi | `curl https://<gateway>/api/v1/docs/` | menunggu deploy | BELUM | Arizal |

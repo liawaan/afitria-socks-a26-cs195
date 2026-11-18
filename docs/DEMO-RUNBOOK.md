@@ -43,3 +43,33 @@ Harapkan `{"status":"ok",...}`. Hosting gratis (Render) bisa "tidur" — panggil
 - [ ] Kirim ringkasan hasil demo ke PIC, minta koreksi bila ada catatan yang tidak sesuai.
 - [ ] Pastikan PIC menerima instruksi **Final Survey** (hanya dapat diisi 24–31 Desember 2026).
 - [ ] Simpan bukti demo + konfirmasi survey tanpa mempublikasikan data/identitas yang tidak diizinkan.
+
+## 6. Menjalankan aplikasi sendiri (untuk peninjau)
+
+```bash
+# gateway
+cd backend-gateway && npm ci && cp .env.example .env   # isi WA_NUMBER di .env lokal, jangan di-commit
+npm run dev                                            # http://localhost:8080
+# frontend
+cd frontend && npm ci && npm run dev                   # http://localhost:5173
+```
+
+| Titik periksa | Alamat |
+|---|---|
+| Aplikasi (katalog, asisten, formulir grosir, angka toko) | `http://localhost:5173/` |
+| Halaman profil toko | `http://localhost:5173/profil/` |
+| Dokumentasi API yang bisa dicoba langsung | `http://localhost:8080/api/v1/docs/` |
+| Angka toko mentah | `http://localhost:8080/api/v1/stats` |
+
+Database lokal otomatis dibuat di `backend-gateway/data/app.db` pada boot pertama. Untuk menghapus
+riwayat: hentikan server, hapus berkas itu, jalankan lagi.
+
+## 7. Yang masih berjalan dengan mock, dan cara mengatakannya
+
+| Bagian | Keadaan | Kalimat untuk PIC |
+|---|---|---|
+| Asisten AI | `AI_MODE=mock`: jawaban disusun dari basis pengetahuan katalog, bukan model | "Asistennya sementara menjawab dari data spesifikasi kami. Model AI dari tim lain sedang disambungkan, dan aplikasi sudah siap begitu alamat layanannya diberikan." |
+| Dasbor Data Science | memakai angka etalase yang terverifikasi (13 angka, 3 ditandai belum) | "Angka di halaman ini kami hitung dari etalase Bapak/Ibu sendiri. Nanti ditambah analisis dari tim data." |
+| Riwayat inferensi | sudah tersimpan di database sejak sekarang | "Setiap pertanyaan tercatat, jadi nanti bisa dilihat yang paling sering ditanyakan pembeli." |
+
+Jangan menyebut bagian mock sebagai "sudah jalan" atau "AI kami". Sebut apa adanya.
