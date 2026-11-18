@@ -240,3 +240,7 @@ design/tools/shopee-targets.json
 design/tools/hero-candidates.jpg
 design/tools/shopee-contact-sheet.jpg
 design/tools/shopee-contact-sheet.txt
+
+# Agent-installed skill copies (the project rulebook lives in docs/design/vendor/)
+.agents/skills/
+.claude/skills/
