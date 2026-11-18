@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { docsRouter } from './docs';
 import { healthRouter } from './health';
 import { catalogRouter } from './catalog';
 import { assistantRouter } from './assistant';
@@ -7,6 +8,7 @@ import type { Deps } from '../types';
 
 export function apiRouter(deps: Deps): Router {
   const router = Router();
+  router.use(docsRouter());
   router.use(healthRouter());
   router.use(catalogRouter());
   router.use('/assistant', assistantRouter(deps));
