@@ -77,7 +77,21 @@ Penyimpanan: setiap permintaan yang valid menulis satu baris ke tabel `leads`
 (`ref, name, variant_id, dozens, created_at`). Kegagalan menulis **tidak** boleh menggagalkan pesanan
 — respons 201 tetap dikirim dan kegagalan dicatat di log server.
 
-## 5. Kebutuhan dari tim Data Science
+## 5. `GET /api/v1/stats`
+
+Permukaan data untuk dasbor. Angka berasal dari `design/data/store-facts.json` (dihitung dari panen
+etalase 8 November 2026), disalin ke gateway lewat `scripts/sync-store-facts.mjs`; tes menolak
+bila salinan berbeda dari sumbernya.
+
+| | |
+|---|---|
+| 200 | `{ store, metrics: [...], top: [...], generatedAt, harvestDate, source }` |
+| Metrik | `{ key, label, value, display, note, source, verified }` — 13 `verified: true`, 3 `verified: false` |
+
+Saat tim Data Science menyerahkan hasil analisisnya, isi `metrics` diganti dari berkas DS dan
+`source` berubah mengikuti berkas itu. Bentuk respons tidak berubah, jadi frontend tidak perlu diubah.
+
+## 6. Kebutuhan dari tim Data Science
 
 | Kebutuhan | Bentuk | Dipakai di |
 |---|---|---|

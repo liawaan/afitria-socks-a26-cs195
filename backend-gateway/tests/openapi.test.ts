@@ -14,6 +14,7 @@ describe('dokumentasi api', () => {
       '/catalog',
       '/health',
       '/leads/wholesale',
+      '/stats',
     ]);
   });
 

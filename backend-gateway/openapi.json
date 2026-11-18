@@ -40,6 +40,48 @@
         }
       }
     },
+    "/stats": {
+      "get": {
+        "tags": ["catalog"],
+        "summary": "Angka toko untuk permukaan dasbor",
+        "description": "13 metrik terverifikasi dan 3 yang belum, dibaca dari design/data/store-facts.json. Setiap metrik membawa catatan cara memperolehnya.",
+        "responses": {
+          "200": {
+            "description": "Statistik toko",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "store": { "type": "object" },
+                    "metrics": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": { "type": "string" },
+                          "label": { "type": "string" },
+                          "value": { "type": "number" },
+                          "display": { "type": "string" },
+                          "note": { "type": "string" },
+                          "source": { "type": "string" },
+                          "verified": { "type": "boolean" }
+                        },
+                        "required": ["key", "label", "value", "verified"]
+                      }
+                    },
+                    "generatedAt": { "type": "string" },
+                    "harvestDate": { "type": "string" },
+                    "source": { "type": "string" }
+                  },
+                  "required": ["metrics", "source"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/catalog": {
       "get": {
         "tags": ["catalog"],
