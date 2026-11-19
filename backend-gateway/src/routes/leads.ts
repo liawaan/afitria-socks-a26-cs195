@@ -1,0 +1,51 @@
+import { Router } from 'express';
+import catalog from '../data/catalog.json';
+import { config } from '../config';
+import { leadSchema } from '../schemas/lead';
+import { buildLeadMessage, buildWhatsAppUrl, orderRef } from '../services/whatsapp';
+import type { Deps } from '../types';
+
+export function leadsRouter(deps: Deps): Router {
+  const router = Router();
+
+  router.post('/wholesale', (req, res) => {
+    const { error, value } = leadSchema.validate(req.body, { abortEarly: false });
+    if (error) {
+      return res.status(400).json({
+        error: {
+          code: 'VALIDATION_ERROR',
+          message: 'Data yang dikirim belum lengkap atau tidak valid.',
+          details: error.details.map((d) => ({ field: d.path.join('.'), message: d.message })),
+        },
+      });
+    }
+
+    const variant = catalog.variants.find((v) => v.id === value.variantId);
+    if (!variant) {
+      return res.status(400).json({
+        error: {
+          code: 'VALIDATION_ERROR',
+          message: 'Data yang dikirim belum lengkap atau tidak valid.',
+          details: [{ field: 'variantId', message: 'Varian tidak dikenali.' }],
+        },
+      });
+    }
+
+    if (!config.waNumber) {
+      return res.status(502).json({
+        error: { code: 'WA_TARGET_UNCONFIGURED', message: 'Nomor WhatsApp pengelola belum dikonfigurasi di server.' },
+      });
+    }
+
+    const ref = orderRef(deps.now(), deps.rand);
+    const previewText = buildLeadMessage({ name: value.name, variantLabel: variant.label, dozens: value.dozens });
+
+    return res.status(201).json({
+      orderRef: ref,
+      waUrl: buildWhatsAppUrl(config.waNumber, previewText),
+      previewText,
+    });
+  });
+
+  return router;
+}

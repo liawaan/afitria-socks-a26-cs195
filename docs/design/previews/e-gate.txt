@@ -1,0 +1,4 @@
+gate: checking e.html (service); this takes a few minutes on a CPU Chrome
+gate: no open FAIL
+  11 WARN (not blocking), first: scroll-reveal section#transparan > div.wrap > p.mo-wh_; copy-headline h1#hero-h "61.514 Unit terjual dari satu; copy-buttons div.grid.hero__foot > div.span-7 > div.b; section-gaps main#main > section.hero.hero--word / se; links div.span-3.footer__col:nth-of-type(3) > 
+GATE: PASS
