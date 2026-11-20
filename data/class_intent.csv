@@ -1,0 +1,1501 @@
+id,pertanyaan,intent
+INT-0001,Saya mau beli kaos kaki jempol ini.,beli_eceran
+INT-0002,Tertarik sama kaos kaki yang warna hitam.,beli_eceran
+INT-0003,Saya ingin membeli satu paket untuk dipakai sendiri.,beli_eceran
+INT-0004,Sepertinya saya mau pesan yang motif anak.,beli_eceran
+INT-0005,Saya tertarik dengan produk kaos kaki muslimah ini.,beli_eceran
+INT-0006,Mau beli beberapa paket untuk keluarga di rumah.,beli_eceran
+INT-0007,Saya ingin checkout kaos kaki yang ini.,beli_eceran
+INT-0008,"Produk ini cocok untuk saya, jadi mau beli satu paket.",beli_eceran
+INT-0009,Saya mau pesan kaos kaki polos warna hitam.,beli_eceran
+INT-0010,Ingin membeli kaos kaki nylon untuk pemakaian sehari-hari.,beli_eceran
+INT-0011,Saya mau beli yang ukuran M.,beli_eceran
+INT-0012,Tertarik membeli kaos kaki panjang dari toko ini.,beli_eceran
+INT-0013,Saya ingin memesan satu set kaos kaki anak.,beli_eceran
+INT-0014,Mau ambil dua paket dengan warna berbeda.,beli_eceran
+INT-0015,Saya mau membeli produk Afitria untuk kebutuhan pribadi.,beli_eceran
+INT-0016,Saya suka model kaos kaki ini dan ingin membelinya.,beli_eceran
+INT-0017,Saya ingin pesan satu paket ukuran L.,beli_eceran
+INT-0018,Mau beli kaos kaki jempol untuk ibu saya.,beli_eceran
+INT-0019,Saya tertarik dengan varian nylon polos.,beli_eceran
+INT-0020,Saya ingin membeli dua paket untuk adik saya.,beli_eceran
+INT-0021,Saya mau pesan produk yang ada di etalase.,beli_eceran
+INT-0022,Saya ingin membeli kaos kaki motif lucu untuk anak.,beli_eceran
+INT-0023,Sepertinya saya akan checkout yang ukuran XL.,beli_eceran
+INT-0024,Saya mau membeli satu paket kaos kaki muslimah.,beli_eceran
+INT-0025,Saya tertarik mencoba produk kaos kaki ini.,beli_eceran
+INT-0026,Mau pesan dua varian sekaligus untuk koleksi pribadi.,beli_eceran
+INT-0027,Saya ingin membeli kaos kaki warna hitam ukuran S.,beli_eceran
+INT-0028,Saya mau order produk yang ada di foto.,beli_eceran
+INT-0029,Produk ini mau saya beli untuk hadiah.,beli_eceran
+INT-0030,Saya ingin pesan satu paket kaos kaki jempol.,beli_eceran
+INT-0031,Apakah bisa beli satu paket saja?,beli_eceran
+INT-0032,"Kalau mau beli dua paket, caranya bagaimana?",beli_eceran
+INT-0033,Bisa pesan satu varian saja atau harus beberapa?,beli_eceran
+INT-0034,Apakah produk ini bisa langsung saya checkout?,beli_eceran
+INT-0035,"Kalau saya ingin membeli kaos kaki ini, lewat mana ya?",beli_eceran
+INT-0036,Bisa beli warna hitam satu paket?,beli_eceran
+INT-0037,Apakah saya boleh memesan dua ukuran berbeda?,beli_eceran
+INT-0038,Untuk pembelian pribadi bisa pesan satu set saja?,beli_eceran
+INT-0039,Apakah bisa membeli dua motif sekaligus?,beli_eceran
+INT-0040,"Kalau mau pesan kaos kaki anak, bagaimana caranya?",beli_eceran
+INT-0041,Bisa checkout langsung dari Shopee?,beli_eceran
+INT-0042,Apakah saya bisa membeli produk ini sekarang?,beli_eceran
+INT-0043,Kalau beli satu paket ukuran M bisa?,beli_eceran
+INT-0044,Apakah boleh pesan satu paket warna hitam dan satu paket warna lain?,beli_eceran
+INT-0045,Bagaimana cara order kaos kaki jempol ini?,beli_eceran
+INT-0046,Bisa pesan kaos kaki untuk dipakai sendiri saja?,beli_eceran
+INT-0047,Apakah saya bisa membeli beberapa varian dalam satu pesanan?,beli_eceran
+INT-0048,"Kalau saya mau checkout produk yang ini, bagaimana?",beli_eceran
+INT-0049,Bisa beli satu paket motif anak untuk keponakan?,beli_eceran
+INT-0050,Apakah pembelian satu paket bisa dilakukan melalui toko Shopee?,beli_eceran
+INT-0051,"Kak, aku mau beli yang hitam satu paket ya.",beli_eceran
+INT-0052,"Min, aku tertarik sama produk ini. Mau order.",beli_eceran
+INT-0053,Aku mau checkout yang ini dong.,beli_eceran
+INT-0054,"Kak, pesan satu paket ukuran L ya.",beli_eceran
+INT-0055,"Mau beli kaos kaki jempolnya, min.",beli_eceran
+INT-0056,Aku mau ambil dua paket buat di rumah.,beli_eceran
+INT-0057,"Min, saya mau pesan motif yang di gambar pertama.",beli_eceran
+INT-0058,"Kak, aku mau beli satu set buat anakku.",beli_eceran
+INT-0059,"Boleh order yang warna hitam dua paket, kak?",beli_eceran
+INT-0060,Aku tertarik beli kaos kaki muslimahnya nih.,beli_eceran
+INT-0061,"Min, mau checkout sekarang.",beli_eceran
+INT-0062,"Kak, aku mau pesan ukuran XL Long.",beli_eceran
+INT-0063,Aku mau beli buat dipakai sehari-hari.,beli_eceran
+INT-0064,"Min, pesan satu paket nylon polos ya.",beli_eceran
+INT-0065,"Kak, aku mau beli dua warna yang berbeda.",beli_eceran
+INT-0066,"Mau order satu paket dulu, kak.",beli_eceran
+INT-0067,"Min, saya tertarik dengan kaos kaki anak yang ini.",beli_eceran
+INT-0068,"Kak, aku mau beli buat hadiah ibu.",beli_eceran
+INT-0069,Aku mau pesan satu paket warna hitam ukuran M ya.,beli_eceran
+INT-0070,"Min, mau beli produk Afitria yang ini.",beli_eceran
+INT-0071,Tolong bantu proses pesanan satu paket kaos kaki.,beli_eceran
+INT-0072,Saya ingin memesan satu paket warna hitam ukuran L.,beli_eceran
+INT-0073,Mohon bantu checkout dua paket dengan motif berbeda.,beli_eceran
+INT-0074,Tolong pesan satu set kaos kaki untuk anak saya.,beli_eceran
+INT-0075,Saya ingin membeli varian ukuran M sebanyak satu paket.,beli_eceran
+INT-0076,Bantu saya melakukan pemesanan kaos kaki jempol ini.,beli_eceran
+INT-0077,Tolong masukkan dua paket ke pesanan saya.,beli_eceran
+INT-0078,Saya ingin memesan kaos kaki polos untuk penggunaan pribadi.,beli_eceran
+INT-0079,Mohon bantu saya membeli produk yang ada di etalase.,beli_eceran
+INT-0080,Tolong siapkan satu paket kaos kaki motif anak untuk saya pesan.,beli_eceran
+INT-0081,Mau yang hitam satu paket.,beli_eceran
+INT-0082,Pesan dua paket ya.,beli_eceran
+INT-0083,Saya ambil yang ukuran M.,beli_eceran
+INT-0084,Satu set yang motif anak.,beli_eceran
+INT-0085,Mau checkout yang ini.,beli_eceran
+INT-0086,Beli satu paket dulu.,beli_eceran
+INT-0087,"Yang nylon polos, saya pesan satu.",beli_eceran
+INT-0088,Saya mau yang warna hitam.,beli_eceran
+INT-0089,Ambil dua varian berbeda.,beli_eceran
+INT-0090,"Satu paket ukuran L, ya.",beli_eceran
+INT-0091,"Saya mau beli kaos kaki untuk diri sendiri, bukan untuk dijual lagi.",beli_eceran
+INT-0092,Saya ingin memesan beberapa paket untuk kebutuhan keluarga.,beli_eceran
+INT-0093,Mau beli satu paket dulu untuk mencoba produknya.,beli_eceran
+INT-0094,Saya tertarik membeli kaos kaki ini setelah melihat etalasenya.,beli_eceran
+INT-0095,Saya ingin membeli satu paket untuk dipakai saat bekerja.,beli_eceran
+INT-0096,Tolong bantu saya order kaos kaki warna hitam untuk pemakaian pribadi.,beli_eceran
+INT-0097,"Saya mau beli dua paket, satu untuk saya dan satu untuk saudara.",beli_eceran
+INT-0098,Produk yang motif anak itu ingin saya pesan satu set.,beli_eceran
+INT-0099,Saya ingin checkout beberapa kaos kaki untuk dibagikan kepada keluarga.,beli_eceran
+INT-0100,Saya mau membeli kaos kaki Afitria satu paket melalui Shopee.,beli_eceran
+INT-0101,Saya ingin memesan kaos kaki dalam jumlah banyak.,order_grosir
+INT-0102,Apakah toko ini menerima pesanan grosir?,order_grosir
+INT-0103,Saya mau order kaos kaki sebanyak 20 lusin.,order_grosir
+INT-0104,Kami sedang mencari supplier kaos kaki untuk dijual kembali.,order_grosir
+INT-0105,Saya tertarik menjadi reseller produk Afitria.,order_grosir
+INT-0106,Mau pesan kaos kaki untuk kebutuhan toko saya.,order_grosir
+INT-0107,Saya ingin membeli produk ini dalam jumlah besar.,order_grosir
+INT-0108,Apakah tersedia harga khusus untuk pembelian grosir?,order_grosir
+INT-0109,Saya berencana mengambil banyak paket untuk stok toko.,order_grosir
+INT-0110,Kami ingin bekerja sama untuk pengadaan kaos kaki.,order_grosir
+INT-0111,Saya mau pesan kaos kaki untuk dijual lagi.,order_grosir
+INT-0112,Apakah bisa menerima pesanan puluhan lusin?,order_grosir
+INT-0113,Saya ingin mengambil stok kaos kaki untuk usaha saya.,order_grosir
+INT-0114,Mau order dalam jumlah banyak untuk dijual kembali.,order_grosir
+INT-0115,Saya sedang mencari tempat kulakan kaos kaki.,order_grosir
+INT-0116,Bisa pesan kaos kaki sebanyak 50 lusin?,order_grosir
+INT-0117,Saya ingin menjadi pelanggan grosir di toko ini.,order_grosir
+INT-0118,Kami membutuhkan pasokan kaos kaki untuk toko perlengkapan muslimah.,order_grosir
+INT-0119,Saya mau membeli banyak varian sekaligus untuk dijual kembali.,order_grosir
+INT-0120,Ada penawaran untuk pembelian dalam jumlah besar?,order_grosir
+INT-0121,Saya ingin memesan 10 lusin kaos kaki jempol.,order_grosir
+INT-0122,Mau ambil stok kaos kaki motif anak untuk toko.,order_grosir
+INT-0123,Saya tertarik membeli produk Afitria sebagai barang dagangan.,order_grosir
+INT-0124,Kami ingin memesan kaos kaki untuk kebutuhan toko cabang.,order_grosir
+INT-0125,Saya berencana membeli ratusan pasang kaos kaki.,order_grosir
+INT-0126,Apakah bisa melayani pembelian untuk distributor?,order_grosir
+INT-0127,Saya ingin memesan kaos kaki untuk stok toko online.,order_grosir
+INT-0128,Mau ambil barang dalam jumlah besar untuk usaha.,order_grosir
+INT-0129,Saya sedang mencari supplier kaos kaki muslimah.,order_grosir
+INT-0130,Kami ingin melakukan pemesanan rutin untuk toko kami.,order_grosir
+INT-0131,Berapa jumlah minimal pemesanan grosir di sini?,order_grosir
+INT-0132,"Kalau pesan 20 lusin, apakah bisa mendapatkan harga grosir?",order_grosir
+INT-0133,Apakah ada potongan harga jika membeli dalam jumlah banyak?,order_grosir
+INT-0134,Bagaimana prosedur untuk melakukan pemesanan partai?,order_grosir
+INT-0135,Apakah toko ini melayani pembelian untuk reseller?,order_grosir
+INT-0136,Bisa pesan ratusan pasang sekaligus?,order_grosir
+INT-0137,"Kalau saya mengambil 30 lusin, apakah ada harga khusus?",order_grosir
+INT-0138,Apakah tersedia katalog untuk pembelian grosir?,order_grosir
+INT-0139,Bagaimana cara mendaftar menjadi reseller Afitria?,order_grosir
+INT-0140,Bisa mendapatkan daftar harga untuk pembelian partai?,order_grosir
+INT-0141,Apakah bisa memesan beberapa lusin dengan motif berbeda?,order_grosir
+INT-0142,"Kalau pesan dalam jumlah banyak, apakah bisa memilih ukuran sendiri?",order_grosir
+INT-0143,Apakah ada harga berbeda untuk pembelian grosir dan eceran?,order_grosir
+INT-0144,Bagaimana cara mengambil stok kaos kaki untuk dijual kembali?,order_grosir
+INT-0145,Apakah toko menerima kerja sama sebagai supplier toko lain?,order_grosir
+INT-0146,Bisa melakukan pemesanan 100 lusin untuk kebutuhan usaha?,order_grosir
+INT-0147,Apakah tersedia paket khusus untuk pembelian reseller?,order_grosir
+INT-0148,"Kalau saya ingin mengambil banyak produk, harus menghubungi siapa?",order_grosir
+INT-0149,Apakah ada ketentuan khusus untuk pemesanan dalam jumlah besar?,order_grosir
+INT-0150,Bisakah saya mendapatkan penawaran harga untuk pesanan 50 lusin?,order_grosir
+INT-0151,"Kak, saya mau kulakan kaos kaki buat dijual lagi.",order_grosir
+INT-0152,"Min, toko ini bisa buat order grosir nggak?",order_grosir
+INT-0153,Aku mau ambil stok banyak buat toko.,order_grosir
+INT-0154,"Kak, tertarik jadi reseller nih.",order_grosir
+INT-0155,"Min, kalau pesan puluhan lusin bisa?",order_grosir
+INT-0156,Saya mau ambil barang banyak buat jualan online.,order_grosir
+INT-0157,"Kak, ada harga khusus buat yang beli banyak?",order_grosir
+INT-0158,Aku lagi cari supplier kaos kaki untuk usaha.,order_grosir
+INT-0159,"Min, mau order 20 lusin untuk stok toko.",order_grosir
+INT-0160,"Kak, saya mau ambil produk ini untuk dijual lagi.",order_grosir
+INT-0161,Mau kulakan kaos kaki di sini.,order_grosir
+INT-0162,Aku mau jadi reseller Afitria.,order_grosir
+INT-0163,"Min, bisa melayani pesanan partai?",order_grosir
+INT-0164,"Mau ambil 50 lusin ya, kak.",order_grosir
+INT-0165,Saya mau stok banyak untuk toko offline.,order_grosir
+INT-0166,"Kak, mau kerja sama jualan kaos kaki.",order_grosir
+INT-0167,Aku butuh supplier tetap untuk toko saya.,order_grosir
+INT-0168,"Min, mau pesan banyak varian sekaligus.",order_grosir
+INT-0169,Saya mau ambil produk Afitria untuk usaha reseller.,order_grosir
+INT-0170,"Kak, bisa kasih penawaran untuk pesanan banyak?",order_grosir
+INT-0171,Tolong siapkan penawaran harga untuk pembelian 30 lusin.,order_grosir
+INT-0172,Saya ingin mengajukan pemesanan grosir untuk toko saya.,order_grosir
+INT-0173,Mohon informasikan prosedur kerja sama reseller.,order_grosir
+INT-0174,Tolong bantu proses pesanan 100 lusin kaos kaki.,order_grosir
+INT-0175,Saya ingin mengajukan kerja sama sebagai distributor produk Afitria.,order_grosir
+INT-0176,Mohon berikan informasi harga untuk pembelian partai.,order_grosir
+INT-0177,Tolong hubungkan saya dengan pihak yang menangani pesanan grosir.,order_grosir
+INT-0178,Saya ingin melakukan pengadaan kaos kaki untuk beberapa cabang toko.,order_grosir
+INT-0179,Mohon bantu saya membuat pesanan dalam jumlah besar.,order_grosir
+INT-0180,Tolong kirimkan informasi penawaran untuk kebutuhan stok usaha saya.,order_grosir
+INT-0181,Saya mau pesan 20 lusin.,order_grosir
+INT-0182,Butuh stok 100 lusin.,order_grosir
+INT-0183,Mau ambil barang partai.,order_grosir
+INT-0184,"Order grosir, kak.",order_grosir
+INT-0185,Saya mau kulakan.,order_grosir
+INT-0186,Butuh supplier kaos kaki.,order_grosir
+INT-0187,Mau jadi reseller.,order_grosir
+INT-0188,Pesan 50 lusin ya.,order_grosir
+INT-0189,Cari harga grosir.,order_grosir
+INT-0190,Mau ambil stok toko.,order_grosir
+INT-0191,Kami membutuhkan pasokan kaos kaki dalam jumlah besar untuk toko baru.,order_grosir
+INT-0192,Saya ingin menjadikan produk Afitria sebagai salah satu barang dagangan di toko saya.,order_grosir
+INT-0193,Rencananya saya akan mengambil stok kaos kaki secara rutin setiap bulan.,order_grosir
+INT-0194,Saya sedang mencari mitra pemasok untuk usaha penjualan kaos kaki.,order_grosir
+INT-0195,Kami ingin memesan berbagai ukuran dan motif untuk persediaan toko.,order_grosir
+INT-0196,Saya tertarik membeli produk Afitria dalam jumlah lusinan untuk dijual kembali.,order_grosir
+INT-0197,Kami ingin mengajukan pembelian dalam jumlah besar untuk kebutuhan acara toko.,order_grosir
+INT-0198,Saya berencana membuka usaha kaos kaki dan sedang mencari pemasok produk.,order_grosir
+INT-0199,Saya ingin mengambil produk ini dalam jumlah banyak sebagai persediaan dagangan.,order_grosir
+INT-0200,Kami berminat menjalin kerja sama pengadaan kaos kaki dengan Afitria.,order_grosir
+INT-0201,Kaos kaki jempol ini bahannya apa?,tanya_product
+INT-0202,Saya ingin tahu bahan yang digunakan untuk produk ini.,tanya_product
+INT-0203,Apakah kaos kaki ini terbuat dari nylon?,tanya_product
+INT-0204,Bahannya menggunakan spandex juga atau tidak?,tanya_product
+INT-0205,Penasaran sama bahan kaos kaki muslimahnya.,tanya_product
+INT-0206,Kaos kaki ini menggunakan bahan apa saja?,tanya_product
+INT-0207,Apakah bahannya campuran nylon dan spandex?,tanya_product
+INT-0208,Saya sedang mencari informasi mengenai material produk ini.,tanya_product
+INT-0209,Bahan kaos kakinya terasa seperti apa?,tanya_product
+INT-0210,Ini bahan katun atau nylon ya?,tanya_product
+INT-0211,Saya mau tahu komposisi bahan kaos kaki ini.,tanya_product
+INT-0212,Apakah semua varian menggunakan bahan yang sama?,tanya_product
+INT-0213,Kaos kaki polos hitam ini bahannya apa?,tanya_product
+INT-0214,"Min, boleh info material kaos kakinya?",tanya_product
+INT-0215,Bahannya nylon semua atau ada campuran lain?,tanya_product
+INT-0216,Saya ingin mengetahui jenis kain yang digunakan.,tanya_product
+INT-0217,"Produk ini dibuat dari bahan apa, kak?",tanya_product
+INT-0218,Apakah bahan kaos kakinya mengandung spandex?,tanya_product
+INT-0219,Boleh dijelaskan bahan dasar produk ini?,tanya_product
+INT-0220,Kaos kaki ini menggunakan material apa ya?,tanya_product
+INT-0221,Ukuran kaos kaki ini tersedia apa saja?,tanya_product
+INT-0222,"Saya ingin tahu ukuran S, M, dan L untuk produk ini.",tanya_product
+INT-0223,Ukuran M cocok untuk panjang kaki berapa cm?,tanya_product
+INT-0224,Berapa panjang kaos kaki untuk ukuran L?,tanya_product
+INT-0225,Saya sedang mencari informasi ukuran kaos kaki jempol.,tanya_product
+INT-0226,Apakah tersedia ukuran XL Long?,tanya_product
+INT-0227,Ukuran S panjangnya berapa sentimeter?,tanya_product
+INT-0228,Saya mau tahu perbedaan ukuran M dan L.,tanya_product
+INT-0229,Kaos kaki ini bisa digunakan untuk ukuran kaki berapa?,tanya_product
+INT-0230,Ada panduan ukuran untuk memilih kaos kaki?,tanya_product
+INT-0231,"Kalau panjang kaki 27 cm, ukuran apa yang sesuai?",tanya_product
+INT-0232,Berapa panjang kaos kaki varian XL Long?,tanya_product
+INT-0233,Ukuran yang tersedia sampai ukuran berapa?,tanya_product
+INT-0234,Saya ingin mengetahui detail ukuran setiap varian.,tanya_product
+INT-0235,"Kak, ukuran kaos kaki anak ini berapa saja?",tanya_product
+INT-0236,Apakah ukuran kaos kaki muslimah tersedia dari S sampai XL?,tanya_product
+INT-0237,Ukuran Comp-M panjangnya berapa cm?,tanya_product
+INT-0238,"Bisa jelaskan ukuran Comp-S, Comp-M, dan Comp-L?",tanya_product
+INT-0239,Saya kurang paham perbedaan ukuran yang tersedia.,tanya_product
+INT-0240,"Untuk kaos kaki yang panjang, tersedia ukuran apa saja?",tanya_product
+INT-0241,Apakah bahan kaos kaki ini tebal?,tanya_product
+INT-0242,Saya ingin tahu ketebalan bahan produknya.,tanya_product
+INT-0243,Kaos kakinya tipis atau cukup tebal?,tanya_product
+INT-0244,Apakah bahannya cocok digunakan sehari-hari?,tanya_product
+INT-0245,Bahan kaos kakinya terasa panas atau tidak?,tanya_product
+INT-0246,Saya penasaran dengan tekstur bahan kaos kaki ini.,tanya_product
+INT-0247,Apakah bahan produknya lembut saat digunakan?,tanya_product
+INT-0248,Kaos kaki ini bahannya adem nggak?,tanya_product
+INT-0249,Apakah kainnya cukup nyaman untuk dipakai lama?,tanya_product
+INT-0250,Boleh info apakah bahan kaos kaki ini tebal atau tipis?,tanya_product
+INT-0251,Apakah bahan nylon-nya terasa lembut?,tanya_product
+INT-0252,Saya ingin mengetahui tingkat ketebalan kaos kaki.,tanya_product
+INT-0253,Bahannya nyaman untuk dipakai dalam sepatu?,tanya_product
+INT-0254,Apakah kaos kaki ini cocok untuk penggunaan harian?,tanya_product
+INT-0255,Tekstur kainnya halus atau agak kasar?,tanya_product
+INT-0256,Kaos kaki ini mudah melar atau tidak?,tanya_product
+INT-0257,Apakah bahannya elastis saat dipakai?,tanya_product
+INT-0258,Saya ingin tahu tingkat kelenturan bahan produk ini.,tanya_product
+INT-0259,Bahannya bisa mengikuti bentuk kaki?,tanya_product
+INT-0260,Apakah bagian karetnya cukup lentur?,tanya_product
+INT-0261,Kaos kaki ini ketat atau lentur saat digunakan?,tanya_product
+INT-0262,Apakah bahannya mudah kembali ke bentuk semula?,tanya_product
+INT-0263,Saya penasaran apakah kaos kaki ini mudah melar.,tanya_product
+INT-0264,Bahan spandex-nya membuat kaos kaki lebih elastis?,tanya_product
+INT-0265,Apakah kaos kaki ini nyaman mengikuti bentuk kaki?,tanya_product
+INT-0266,Seberapa lentur bahan kaos kaki jempol ini?,tanya_product
+INT-0267,Apakah bagian pergelangan kaki terasa elastis?,tanya_product
+INT-0268,Bahannya bisa meregang dengan baik nggak?,tanya_product
+INT-0269,Saya ingin tahu apakah kaos kaki ini terasa ketat saat dipakai.,tanya_product
+INT-0270,Apakah materialnya cukup fleksibel untuk berbagai ukuran kaki?,tanya_product
+INT-0271,Warna apa saja yang tersedia untuk kaos kaki ini?,tanya_product
+INT-0272,Saya ingin tahu pilihan warna produknya.,tanya_product
+INT-0273,Apakah ada varian warna selain hitam?,tanya_product
+INT-0274,Kaos kaki ini tersedia warna putih juga?,tanya_product
+INT-0275,Pilihan warna untuk varian muslimah apa saja?,tanya_product
+INT-0276,Saya penasaran dengan pilihan motif kaos kaki anak.,tanya_product
+INT-0277,Motif yang tersedia ada apa saja?,tanya_product
+INT-0278,Apakah semua motif kaos kaki anak berbeda-beda?,tanya_product
+INT-0279,Saya mau melihat pilihan model kaos kakinya.,tanya_product
+INT-0280,Ada model polos dan bermotif atau hanya satu jenis?,tanya_product
+INT-0281,Kaos kaki jempol ini modelnya seperti apa?,tanya_product
+INT-0282,Apa perbedaan kaos kaki jempol dengan kaos kaki biasa?,tanya_product
+INT-0283,Saya ingin tahu bentuk bagian jempol pada kaos kaki ini.,tanya_product
+INT-0284,Apakah kaos kaki muslimah ini modelnya panjang?,tanya_product
+INT-0285,Seberapa panjang model kaos kaki yang tersedia?,tanya_product
+INT-0286,Produk ini tersedia dalam model polos saja?,tanya_product
+INT-0287,Motif kaos kaki anaknya seperti apa ya?,tanya_product
+INT-0288,Saya ingin mengetahui detail desain produknya.,tanya_product
+INT-0289,Apakah ada perbedaan model antara setiap varian?,tanya_product
+INT-0290,Kaos kaki yang ini termasuk model panjang atau pendek?,tanya_product
+INT-0291,Satu paket kaos kaki ini berisi berapa pasang?,tanya_product
+INT-0292,Saya ingin tahu isi kemasan produk ini.,tanya_product
+INT-0293,Apakah tersedia kemasan isi 6 pasang dan 12 pasang?,tanya_product
+INT-0294,"Kalau paket nylon polos, isinya berapa pasang?",tanya_product
+INT-0295,Apa perbedaan paket isi 6 dan 12 pasang?,tanya_product
+INT-0296,Saya masih bingung dengan pilihan paket yang tersedia.,tanya_product
+INT-0297,Satu set produk ini terdiri dari berapa pasang kaos kaki?,tanya_product
+INT-0298,Apakah isi paketnya sama untuk semua ukuran?,tanya_product
+INT-0299,Boleh jelaskan spesifikasi lengkap kaos kaki jempol muslimah ini?,tanya_product
+INT-0300,"Saya ingin mengetahui detail bahan, ukuran, dan model produk Afitria.",tanya_product
+INT-0301,Kaos kaki jempol ini masih tersedia?,stock_check
+INT-0302,Apakah produk ini masih ready stock?,stock_check
+INT-0303,Saya mau memastikan apakah kaos kaki ini masih ada.,stock_check
+INT-0304,Stok kaos kaki muslimahnya masih tersedia nggak?,stock_check
+INT-0305,Produk yang di foto masih dijual?,stock_check
+INT-0306,Apakah semua varian kaos kaki masih tersedia?,stock_check
+INT-0307,Kaos kaki warna hitam masih ada stoknya?,stock_check
+INT-0308,Saya ingin tahu ketersediaan produk ini.,stock_check
+INT-0309,Varian nylon polos masih ready?,stock_check
+INT-0310,Apakah kaos kaki motif anak masih tersedia?,stock_check
+INT-0311,Untuk ukuran M masih ada?,stock_check
+INT-0312,Ukuran S masih ready stock nggak?,stock_check
+INT-0313,Kaos kaki ukuran L masih tersedia?,stock_check
+INT-0314,Apakah ukuran XL masih ada?,stock_check
+INT-0315,Stok ukuran XL Long masih tersedia?,stock_check
+INT-0316,Saya mau cek stok ukuran M.,stock_check
+INT-0317,Ukuran S sampai XL masih lengkap?,stock_check
+INT-0318,Apakah ukuran L sedang kosong?,stock_check
+INT-0319,Ukuran M tersedia untuk varian warna hitam?,stock_check
+INT-0320,Masih ada kaos kaki ukuran S untuk varian ini?,stock_check
+INT-0321,Warna hitam masih ready nggak?,stock_check
+INT-0322,Apakah tersedia warna putih?,stock_check
+INT-0323,Saya mau cek apakah warna lain masih ada.,stock_check
+INT-0324,Varian warna hitam stoknya masih banyak?,stock_check
+INT-0325,Kaos kaki polos tersedia dalam warna apa saja saat ini?,stock_check
+INT-0326,Apakah motif anak yang ini masih tersedia?,stock_check
+INT-0327,Motif yang ada di gambar masih ready?,stock_check
+INT-0328,Saya ingin memastikan motif ini belum habis.,stock_check
+INT-0329,Semua pilihan motif masih tersedia?,stock_check
+INT-0330,Ada stok untuk motif yang warna biru?,stock_check
+INT-0331,Apakah stok kaos kaki jempol masih lengkap?,stock_check
+INT-0332,Varian nylon hitam ukuran L masih tersedia?,stock_check
+INT-0333,Ukuran XL Long warna hitam masih ada?,stock_check
+INT-0334,Stok paket isi 12 pasang masih tersedia?,stock_check
+INT-0335,Paket isi 6 pasang masih ready?,stock_check
+INT-0336,Apakah varian Comp-M masih tersedia?,stock_check
+INT-0337,Saya mau cek ketersediaan kaos kaki muslimah ukuran L.,stock_check
+INT-0338,Motif kaos kaki anak yang ini masih ada stoknya?,stock_check
+INT-0339,Apakah produk dengan ukuran berbeda masih tersedia?,stock_check
+INT-0340,Varian yang warna hitam dan ukuran M masih ready?,stock_check
+INT-0341,"Kak, kaos kaki ini masih ada nggak?",stock_check
+INT-0342,"Min, yang hitam masih ready?",stock_check
+INT-0343,"Kak, ukuran L masih tersedia kah?",stock_check
+INT-0344,"Yang motif anak masih ada, min?",stock_check
+INT-0345,Aku mau cek stok yang ukuran M.,stock_check
+INT-0346,"Min, varian nylon polos masih ready nggak?",stock_check
+INT-0347,"Kak, warna putihnya masih ada?",stock_check
+INT-0348,Yang XL Long masih ready ya?,stock_check
+INT-0349,"Motif yang ini masih tersedia kah, kak?",stock_check
+INT-0350,"Min, stoknya masih lengkap semua?",stock_check
+INT-0351,"Kak, paket 12 pasang masih ada?",stock_check
+INT-0352,Aku mau tahu ukuran S masih ready atau sudah habis.,stock_check
+INT-0353,Yang polos hitam masih tersedia nggak ya?,stock_check
+INT-0354,"Min, stok kaos kaki muslimahnya masih ada?",stock_check
+INT-0355,"Kak, varian ini lagi kosong atau masih tersedia?",stock_check
+INT-0356,"Aku cari yang ukuran XL, masih ada?",stock_check
+INT-0357,"Motif ini masih ready stock, kan?",stock_check
+INT-0358,"Min, yang ukuran M warna hitam masih ada?",stock_check
+INT-0359,"Kak, kaos kaki anak yang motif lucu masih tersedia?",stock_check
+INT-0360,Aku mau cek yang paket isi 6 pasang.,stock_check
+INT-0361,Tolong cek apakah ukuran L masih tersedia.,stock_check
+INT-0362,Mohon informasikan ketersediaan warna hitam.,stock_check
+INT-0363,Bisa bantu periksa stok varian nylon polos?,stock_check
+INT-0364,Tolong pastikan apakah ukuran XL Long masih ada.,stock_check
+INT-0365,Saya ingin mengetahui apakah motif ini masih tersedia.,stock_check
+INT-0366,Mohon cek stok kaos kaki jempol ukuran M.,stock_check
+INT-0367,Bisa diperiksa apakah paket isi 12 masih tersedia?,stock_check
+INT-0368,Tolong cek ketersediaan varian warna putih.,stock_check
+INT-0369,Saya ingin memastikan stok produk ini belum habis.,stock_check
+INT-0370,Mohon bantu cek apakah semua ukuran masih tersedia.,stock_check
+INT-0371,Masih ada stok?,stock_check
+INT-0372,Ready nggak?,stock_check
+INT-0373,Ukuran M ada?,stock_check
+INT-0374,Yang hitam masih ada?,stock_check
+INT-0375,Masih ready stock?,stock_check
+INT-0376,Motif ini tersedia?,stock_check
+INT-0377,XL Long masih ada?,stock_check
+INT-0378,Paket 6 pasang ready?,stock_check
+INT-0379,Stoknya masih lengkap?,stock_check
+INT-0380,Varian ini sudah habis?,stock_check
+INT-0381,"Saya mau memastikan stok untuk dua ukuran sekaligus, M dan L.",stock_check
+INT-0382,Apakah ukuran S dan XL masih tersedia bersamaan?,stock_check
+INT-0383,"Saya mencari varian hitam ukuran L, apakah masih ada?",stock_check
+INT-0384,Apakah semua pilihan ukuran pada produk ini masih bisa dipilih?,stock_check
+INT-0385,"Untuk motif anak yang berbeda-beda, apakah semuanya masih tersedia?",stock_check
+INT-0386,Stok kaos kaki nylon warna hitam ukuran XL masih ada berapa?,stock_check
+INT-0387,Saya ingin tahu apakah varian isi 6 dan isi 12 masih tersedia.,stock_check
+INT-0388,Apakah produk yang sedang saya lihat ini sedang kehabisan stok?,stock_check
+INT-0389,"Kalau ukuran M kosong, apakah ukuran L masih tersedia?",stock_check
+INT-0390,Saya mau memastikan varian Comp-S masih bisa dipesan.,stock_check
+INT-0391,Apakah kaos kaki warna hitam tersedia untuk ukuran S sampai XL?,stock_check
+INT-0392,Varian motif yang ada di etalase masih bisa dipilih semua?,stock_check
+INT-0393,Saya mau cek apakah stok kaos kaki muslimah sedang kosong.,stock_check
+INT-0394,Apakah paket kaos kaki jempol ukuran L masih ready?,stock_check
+INT-0395,"Untuk varian yang saya pilih, apakah stoknya masih tersedia?",stock_check
+INT-0396,Saya ingin memastikan ukuran XL Long belum habis terjual.,stock_check
+INT-0397,Apakah ada stok untuk kaos kaki motif anak dengan ukuran yang tersedia?,stock_check
+INT-0398,Saya mau tahu apakah produk ini masih bisa dipesan dari etalase.,stock_check
+INT-0399,Apakah varian nylon hitam tersedia dalam paket 12 pasang?,stock_check
+INT-0400,Bisa bantu cek apakah produk dan ukuran yang saya inginkan masih tersedia?,stock_check
+INT-0401,Apakah toko ini melayani pengiriman ke luar Pulau Jawa?,shipping_info
+INT-0402,Berapa ongkir untuk pengiriman ke Jakarta?,shipping_info
+INT-0403,Saya ingin tahu pilihan kurir yang tersedia.,shipping_info
+INT-0404,"Kalau pesan hari ini, biasanya dikirim kapan?",shipping_info
+INT-0405,"Kak, bisa kirim sampai ke Surabaya nggak?",shipping_info
+INT-0406,Pengiriman ke luar Pulau Jawa bisa?,shipping_info
+INT-0407,Berapa biaya kirim kaos kaki ke Bandung?,shipping_info
+INT-0408,Apakah tersedia layanan pengiriman instan?,shipping_info
+INT-0409,Saya mau cek estimasi pengiriman ke Denpasar.,shipping_info
+INT-0410,Paket biasanya sampai berapa hari setelah dikirim?,shipping_info
+INT-0411,"Kak, pengirimannya pakai ekspedisi apa saja?",shipping_info
+INT-0412,Apakah bisa menggunakan kurir pilihan pembeli?,shipping_info
+INT-0413,Tolong informasikan ongkos kirim ke Yogyakarta.,shipping_info
+INT-0414,Kalau ke Kalimantan bisa dikirim juga?,shipping_info
+INT-0415,Saya mau tahu apakah pengiriman tersedia ke seluruh Indonesia.,shipping_info
+INT-0416,"Untuk pengiriman ke Makassar, estimasinya berapa lama?",shipping_info
+INT-0417,"Kak, ada pilihan J&T atau JNE?",shipping_info
+INT-0418,Bisa dikirim menggunakan SiCepat?,shipping_info
+INT-0419,Saya ingin mengetahui biaya pengiriman sebelum memesan.,shipping_info
+INT-0420,Ongkir ke Lombok berapa ya?,shipping_info
+INT-0421,Apakah pesanan dikirim langsung setelah pembayaran?,shipping_info
+INT-0422,"Saya sudah memesan, bagaimana cara mengetahui nomor resinya?",shipping_info
+INT-0423,Resi pengiriman bisa dicek di mana?,shipping_info
+INT-0424,"Kak, paket saya sudah dikirim belum?",shipping_info
+INT-0425,"Pesanan saya belum sampai, bagaimana cara melacaknya?",shipping_info
+INT-0426,Saya mau tahu status pengiriman pesanan.,shipping_info
+INT-0427,Nomor resi pesanan saya belum muncul.,shipping_info
+INT-0428,Apakah nomor resi diberikan setelah paket dikirim?,shipping_info
+INT-0429,Paket saya sedang dalam perjalanan atau belum?,shipping_info
+INT-0430,Tolong bantu cek status pengiriman pesanan saya.,shipping_info
+INT-0431,"Kalau alamatnya di daerah pedesaan, apakah bisa dikirim?",shipping_info
+INT-0432,Apakah bisa mengirim pesanan ke alamat kantor?,shipping_info
+INT-0433,Saya ingin mengubah alamat pengiriman sebelum paket dikirim.,shipping_info
+INT-0434,Apakah alamat penerima masih bisa diganti setelah checkout?,shipping_info
+INT-0435,"Kak, kalau alamat pengiriman salah harus bagaimana?",shipping_info
+INT-0436,Apakah paket bisa dikirim ke luar negeri?,shipping_info
+INT-0437,Bisa kirim kaos kaki ke Papua?,shipping_info
+INT-0438,Pengiriman ke Sumatra tersedia tidak?,shipping_info
+INT-0439,Saya mau tahu ongkir ke wilayah Kalimantan.,shipping_info
+INT-0440,Berapa lama pengiriman dari Bekasi ke Jakarta?,shipping_info
+INT-0441,Apakah ada layanan pengiriman same day?,shipping_info
+INT-0442,Bisa menggunakan layanan instant courier?,shipping_info
+INT-0443,"Kalau pesan sekarang, apakah bisa dikirim hari ini?",shipping_info
+INT-0444,"Pesanan saya perlu segera dikirim, apakah ada layanan cepat?",shipping_info
+INT-0445,Saya ingin memilih pengiriman reguler saja.,shipping_info
+INT-0446,Apakah tersedia pengiriman kargo untuk pesanan banyak?,shipping_info
+INT-0447,"Untuk pesanan grosir, apakah biaya kirimnya berbeda?",shipping_info
+INT-0448,Ongkir dihitung berdasarkan berat paket atau jumlah barang?,shipping_info
+INT-0449,Apakah biaya pengiriman sudah termasuk dalam harga produk?,shipping_info
+INT-0450,"Kalau beli beberapa paket, ongkirnya jadi lebih mahal?",shipping_info
+INT-0451,"Kak, estimasi sampainya berapa hari?",shipping_info
+INT-0452,Pengiriman ke Jawa Timur biasanya berapa lama?,shipping_info
+INT-0453,Saya mau tahu estimasi paket sampai ke rumah.,shipping_info
+INT-0454,Apakah pengiriman bisa memakan waktu lebih dari seminggu?,shipping_info
+INT-0455,"Kalau pengiriman terlambat, harus menghubungi siapa?",shipping_info
+INT-0456,Paket saya belum sampai padahal sudah melewati estimasi.,shipping_info
+INT-0457,Kenapa status pengiriman belum berubah?,shipping_info
+INT-0458,Status paket saya masih tertahan di gudang ekspedisi.,shipping_info
+INT-0459,Bagaimana kalau paket mengalami keterlambatan pengiriman?,shipping_info
+INT-0460,Saya ingin menanyakan perkembangan pengiriman barang.,shipping_info
+INT-0461,Apakah toko mengirim pesanan setiap hari?,shipping_info
+INT-0462,Hari Minggu bisa melakukan pengiriman pesanan?,shipping_info
+INT-0463,"Kalau checkout saat akhir pekan, kapan paket diproses?",shipping_info
+INT-0464,Apakah ada jadwal khusus untuk pengiriman barang?,shipping_info
+INT-0465,Pesanan yang masuk malam hari dikirim kapan?,shipping_info
+INT-0466,Saya ingin tahu jam operasional pengiriman pesanan.,shipping_info
+INT-0467,"Kak, paketnya sudah diserahkan ke kurir?",shipping_info
+INT-0468,Apakah barang langsung dikirim setelah pesanan dikemas?,shipping_info
+INT-0469,Saya mau memastikan kapan pesanan mulai dikirim.,shipping_info
+INT-0470,"Kalau pembayaran sudah berhasil, berapa lama sampai paket diproses?",shipping_info
+INT-0471,Bisa minta informasi biaya kirim ke luar kota?,shipping_info
+INT-0472,"Saya tinggal di daerah terpencil, apakah pengiriman tetap tersedia?",shipping_info
+INT-0473,Apakah kurir bisa mengantarkan paket sampai depan rumah?,shipping_info
+INT-0474,"Kalau penerima tidak ada di rumah, bagaimana pengiriman paketnya?",shipping_info
+INT-0475,Apakah paket bisa dikirim ke alamat kos?,shipping_info
+INT-0476,Saya ingin mengirim pesanan langsung ke alamat teman.,shipping_info
+INT-0477,Bisa tuliskan nama penerima yang berbeda dari nama akun?,shipping_info
+INT-0478,Pengiriman ke alamat berbeda bisa dilakukan?,shipping_info
+INT-0479,Apakah tersedia layanan pengiriman dengan asuransi?,shipping_info
+INT-0480,"Kalau paket hilang saat pengiriman, bagaimana prosedurnya?",shipping_info
+INT-0481,Mau tanya ongkir ke Medan dong.,shipping_info
+INT-0482,"Kak, bisa kirim ke luar pulau?",shipping_info
+INT-0483,Kirimnya pakai ekspedisi apa ya?,shipping_info
+INT-0484,Paketnya kapan berangkat?,shipping_info
+INT-0485,Bisa cek resi saya?,shipping_info
+INT-0486,Ongkir ke Bali berapa kak?,shipping_info
+INT-0487,Ada pengiriman cepat nggak?,shipping_info
+INT-0488,Paket belum sampai nih.,shipping_info
+INT-0489,Mau tanya estimasi pengiriman.,shipping_info
+INT-0490,Bisa kirim ke alamat rumah?,shipping_info
+INT-0491,Info biaya kirim ke Surakarta dong.,shipping_info
+INT-0492,Kalau ke Nusa Tenggara Timur bisa dikirim?,shipping_info
+INT-0493,Saya mau tahu apakah tersedia layanan reguler.,shipping_info
+INT-0494,"Pesanan sudah dikirim, tetapi saya belum menerima nomor resi.",shipping_info
+INT-0495,Apakah nomor resi bisa digunakan untuk melacak posisi paket?,shipping_info
+INT-0496,Saya ingin mengetahui alasan paket belum bergerak dari lokasi ekspedisi.,shipping_info
+INT-0497,Tolong jelaskan bagaimana proses pengiriman setelah checkout.,shipping_info
+INT-0498,Apakah pembeli bisa menentukan ekspedisi saat melakukan pemesanan?,shipping_info
+INT-0499,Saya mau memastikan apakah ongkir berubah sesuai lokasi tujuan.,shipping_info
+INT-0500,"Kak, bagaimana cara mengetahui perkiraan tanggal paket tiba?",shipping_info
+INT-0501,Metode pembayaran apa saja yang tersedia di toko ini?,payment_info
+INT-0502,Bisa bayar pakai transfer bank?,payment_info
+INT-0503,Apakah toko ini menerima pembayaran melalui QRIS?,payment_info
+INT-0504,Bisa melakukan pembayaran menggunakan e-wallet?,payment_info
+INT-0505,Apakah bisa bayar menggunakan GoPay?,payment_info
+INT-0506,Toko ini menerima pembayaran lewat DANA nggak?,payment_info
+INT-0507,Apakah bisa menggunakan OVO untuk pembayaran?,payment_info
+INT-0508,Bisa bayar pakai ShopeePay?,payment_info
+INT-0509,Apakah tersedia pembayaran melalui virtual account?,payment_info
+INT-0510,Bisa bayar menggunakan kartu debit?,payment_info
+INT-0511,Apakah toko menerima pembayaran kartu kredit?,payment_info
+INT-0512,Bisa melakukan pembayaran secara COD?,payment_info
+INT-0513,Apakah pembayaran hanya bisa dilakukan melalui transfer?,payment_info
+INT-0514,Saya bisa membayar pesanan melalui aplikasi mobile banking?,payment_info
+INT-0515,Apakah tersedia pilihan pembayaran lewat ATM?,payment_info
+INT-0516,Bagaimana cara melakukan pembayaran pesanan?,payment_info
+INT-0517,"Setelah checkout, bagaimana cara membayar pesanan saya?",payment_info
+INT-0518,Tolong jelaskan langkah-langkah pembayaran di toko ini.,payment_info
+INT-0519,Bagaimana cara mendapatkan nomor rekening untuk transfer?,payment_info
+INT-0520,Di mana saya bisa melihat informasi pembayaran pesanan?,payment_info
+INT-0521,Apakah nomor rekening pembayaran akan diberikan setelah memesan?,payment_info
+INT-0522,Bagaimana cara membayar jika saya sudah membuat pesanan?,payment_info
+INT-0523,Apakah saya harus membayar terlebih dahulu sebelum pesanan diproses?,payment_info
+INT-0524,Pembayaran dilakukan sebelum atau sesudah barang dikirim?,payment_info
+INT-0525,Apakah saya harus menyelesaikan pembayaran setelah checkout?,payment_info
+INT-0526,Berapa lama batas waktu untuk menyelesaikan pembayaran?,payment_info
+INT-0527,"Kalau belum bayar, berapa lama pesanan bisa bertahan?",payment_info
+INT-0528,Apakah ada batas waktu pembayaran setelah order dibuat?,payment_info
+INT-0529,"Jika terlambat membayar, apakah pesanan otomatis dibatalkan?",payment_info
+INT-0530,Apakah saya bisa membayar pesanan besok?,payment_info
+INT-0531,Apakah pembayaran bisa dicicil?,payment_info
+INT-0532,Bisa bayar sebagian dulu dan sisanya nanti?,payment_info
+INT-0533,Apakah toko menyediakan sistem pembayaran DP?,payment_info
+INT-0534,Berapa minimal uang muka untuk memesan produk?,payment_info
+INT-0535,Apakah saya bisa melunasi pembayaran setelah barang siap?,payment_info
+INT-0536,Apakah ada biaya tambahan saat melakukan pembayaran?,payment_info
+INT-0537,Apakah pembayaran melalui transfer dikenakan biaya admin?,payment_info
+INT-0538,Berapa biaya admin jika membayar menggunakan QRIS?,payment_info
+INT-0539,Apakah ada biaya tambahan untuk pembayaran melalui e-wallet?,payment_info
+INT-0540,Apakah harga produk sudah termasuk biaya pembayaran?,payment_info
+INT-0541,Kenapa jumlah pembayaran saya lebih besar dari harga produk?,payment_info
+INT-0542,Apakah biaya transfer ditanggung oleh pembeli?,payment_info
+INT-0543,Apakah ada biaya layanan ketika checkout?,payment_info
+INT-0544,Apakah pembayaran menggunakan kartu kredit dikenakan biaya tambahan?,payment_info
+INT-0545,Apakah saya perlu membayar pajak tambahan saat transaksi?,payment_info
+INT-0546,"Saya sudah transfer, apakah perlu melakukan konfirmasi pembayaran?",payment_info
+INT-0547,Bagaimana cara mengonfirmasi pembayaran setelah transfer?,payment_info
+INT-0548,Apakah saya harus mengirimkan bukti transfer kepada admin?,payment_info
+INT-0549,Ke mana saya harus mengirim bukti pembayaran?,payment_info
+INT-0550,Apakah bukti transfer perlu dikirim melalui WhatsApp?,payment_info
+INT-0551,"Setelah membayar, apakah saya akan mendapatkan notifikasi?",payment_info
+INT-0552,Bagaimana cara mengetahui pembayaran saya sudah diterima?,payment_info
+INT-0553,Apakah pembayaran akan langsung terverifikasi setelah transfer?,payment_info
+INT-0554,Berapa lama proses verifikasi pembayaran biasanya?,payment_info
+INT-0555,Kenapa status pembayaran saya masih belum terverifikasi?,payment_info
+INT-0556,Saya sudah membayar tetapi status pesanan masih menunggu pembayaran.,payment_info
+INT-0557,Apakah admin perlu memeriksa pembayaran secara manual?,payment_info
+INT-0558,Bagaimana jika bukti pembayaran saya belum mendapat balasan?,payment_info
+INT-0559,Apakah saya bisa mengecek status pembayaran sendiri?,payment_info
+INT-0560,Di mana saya dapat melihat riwayat pembayaran?,payment_info
+INT-0561,Kenapa transaksi pembayaran saya gagal?,payment_info
+INT-0562,Bagaimana jika pembayaran melalui QRIS mengalami kegagalan?,payment_info
+INT-0563,"Saya tidak bisa melakukan pembayaran melalui mobile banking, kenapa?",payment_info
+INT-0564,Apa yang harus dilakukan jika saldo sudah terpotong tetapi pembayaran gagal?,payment_info
+INT-0565,Apakah uang akan kembali jika transaksi pembayaran gagal?,payment_info
+INT-0566,Bagaimana jika saya salah memasukkan nominal transfer?,payment_info
+INT-0567,"Kalau saya salah transfer ke rekening toko, bagaimana solusinya?",payment_info
+INT-0568,Apakah pembayaran bisa dilakukan ulang jika transaksi sebelumnya gagal?,payment_info
+INT-0569,Kenapa kode virtual account saya tidak bisa digunakan?,payment_info
+INT-0570,Apakah metode pembayaran sedang mengalami gangguan?,payment_info
+INT-0571,Apakah saya bisa mengganti metode pembayaran setelah checkout?,payment_info
+INT-0572,Bagaimana cara mengubah metode pembayaran pesanan?,payment_info
+INT-0573,"Saya ingin mengganti pembayaran dari transfer ke QRIS, apakah bisa?",payment_info
+INT-0574,Apakah metode pembayaran bisa diubah sebelum transaksi selesai?,payment_info
+INT-0575,"Jika salah memilih metode pembayaran, apa yang harus saya lakukan?",payment_info
+INT-0576,Apakah saya bisa membayar menggunakan dua metode sekaligus?,payment_info
+INT-0577,Bisakah pembayaran dilakukan dari rekening orang lain?,payment_info
+INT-0578,Apakah nama pemilik rekening harus sama dengan nama pemesan?,payment_info
+INT-0579,Apakah transfer bisa dilakukan dari bank yang berbeda?,payment_info
+INT-0580,Apakah toko menerima transfer antarbank?,payment_info
+INT-0581,Apakah tersedia rekening pembayaran atas nama toko?,payment_info
+INT-0582,Bagaimana cara memastikan rekening tujuan transfer benar?,payment_info
+INT-0583,Apakah nomor rekening toko bisa berubah sewaktu-waktu?,payment_info
+INT-0584,Apakah pembayaran bisa dilakukan di luar jam operasional toko?,payment_info
+INT-0585,Apakah pembayaran tetap bisa diproses saat hari libur?,payment_info
+INT-0586,Apakah saya akan mendapatkan invoice setelah melakukan pembayaran?,payment_info
+INT-0587,Bisakah saya meminta nota atau bukti transaksi?,payment_info
+INT-0588,Apakah toko menyediakan kuitansi pembayaran?,payment_info
+INT-0589,Bagaimana cara mendapatkan invoice pesanan saya?,payment_info
+INT-0590,Apakah bukti pembayaran bisa digunakan sebagai tanda transaksi?,payment_info
+INT-0591,"Jika saya membayar dua kali, bagaimana cara mengatasinya?",payment_info
+INT-0592,"Saya tidak sengaja melakukan pembayaran ganda, apakah bisa dikembalikan?",payment_info
+INT-0593,Apakah kelebihan pembayaran akan dikembalikan?,payment_info
+INT-0594,Bagaimana prosedur pengembalian dana akibat kelebihan transfer?,payment_info
+INT-0595,Berapa lama proses pengembalian dana jika terjadi kelebihan pembayaran?,payment_info
+INT-0596,Apakah toko menerima pembayaran dari rekening bank digital?,payment_info
+INT-0597,Bisa bayar menggunakan SeaBank atau bank digital lainnya?,payment_info
+INT-0598,Apakah pembayaran melalui LinkAja tersedia?,payment_info
+INT-0599,Apakah saya bisa membayar pesanan menggunakan saldo PayPal?,payment_info
+INT-0600,"Kalau pembayaran sudah berhasil, apakah saya masih perlu menghubungi admin?",payment_info
+INT-0601,Saya ingin membatalkan pesanan saya.,cancel_order
+INT-0602,Tolong batalkan order saya.,cancel_order
+INT-0603,Apakah pesanan yang sudah dibuat bisa dibatalkan?,cancel_order
+INT-0604,Saya mau membatalkan pembelian ini.,cancel_order
+INT-0605,Bisa bantu batalkan pesanan saya?,cancel_order
+INT-0606,Saya berubah pikiran dan tidak jadi membeli produk ini.,cancel_order
+INT-0607,Saya tidak ingin melanjutkan pesanan yang sudah dibuat.,cancel_order
+INT-0608,Bagaimana cara membatalkan pesanan di toko ini?,cancel_order
+INT-0609,Saya mau mengajukan pembatalan order.,cancel_order
+INT-0610,Mohon bantu proses pembatalan pesanan saya.,cancel_order
+INT-0611,"Saya salah memilih produk, jadi ingin membatalkan pesanan.",cancel_order
+INT-0612,Saya tidak sengaja melakukan checkout dua kali.,cancel_order
+INT-0613,Tolong batalkan salah satu pesanan saya yang terduplikasi.,cancel_order
+INT-0614,Saya keliru memilih jumlah produk saat memesan.,cancel_order
+INT-0615,Saya salah memilih warna dan ingin membatalkan order.,cancel_order
+INT-0616,"Tadi saya tidak sengaja menekan tombol pesan, bisa dibatalkan?",cancel_order
+INT-0617,Saya salah memasukkan detail pesanan dan ingin membatalkannya.,cancel_order
+INT-0618,Pesanan yang saya buat ternyata bukan produk yang diinginkan.,cancel_order
+INT-0619,Saya ingin membatalkan pesanan karena salah memilih varian.,cancel_order
+INT-0620,Bisa hapus pesanan yang salah saya buat tadi?,cancel_order
+INT-0621,"Saya belum melakukan pembayaran, apakah bisa membatalkan pesanan?",cancel_order
+INT-0622,Bagaimana cara membatalkan pesanan yang belum dibayar?,cancel_order
+INT-0623,"Kalau belum transfer, apakah order bisa dibatalkan?",cancel_order
+INT-0624,Saya tidak jadi membayar pesanan tersebut.,cancel_order
+INT-0625,Apakah pesanan yang masih menunggu pembayaran bisa dibatalkan?,cancel_order
+INT-0626,Tolong batalkan pesanan saya yang belum dibayar.,cancel_order
+INT-0627,Saya ingin membatalkan order sebelum melakukan transfer.,cancel_order
+INT-0628,"Kalau pembayaran belum dikonfirmasi, bisa membatalkan pesanan?",cancel_order
+INT-0629,Apakah pesanan yang belum diproses bisa dibatalkan?,cancel_order
+INT-0630,Saya belum menyelesaikan pembayaran dan ingin membatalkan checkout.,cancel_order
+INT-0631,"Saya sudah transfer, tetapi ingin membatalkan pesanan.",cancel_order
+INT-0632,Apakah pesanan yang sudah dibayar masih bisa dibatalkan?,cancel_order
+INT-0633,"Saya sudah melakukan pembayaran, bagaimana cara membatalkan order?",cancel_order
+INT-0634,"Kalau sudah bayar lalu berubah pikiran, apakah bisa dibatalkan?",cancel_order
+INT-0635,Saya ingin membatalkan pesanan meskipun sudah transfer.,cancel_order
+INT-0636,Apakah uang saya bisa dikembalikan jika pesanan yang sudah dibayar dibatalkan?,cancel_order
+INT-0637,Bagaimana prosedur pembatalan pesanan yang sudah lunas?,cancel_order
+INT-0638,"Saya sudah membayar pesanan, tetapi tidak jadi membeli.",cancel_order
+INT-0639,Bisa bantu batalkan order yang sudah saya transfer?,cancel_order
+INT-0640,Apakah pembatalan pesanan setelah pembayaran membutuhkan persetujuan admin?,cancel_order
+INT-0641,Apakah saya masih bisa membatalkan pesanan yang sedang diproses?,cancel_order
+INT-0642,"Pesanan saya belum dikirim, apakah masih bisa dibatalkan?",cancel_order
+INT-0643,Saya ingin membatalkan pesanan sebelum barang dikemas.,cancel_order
+INT-0644,"Kalau barang sudah dikemas, apakah order masih bisa dibatalkan?",cancel_order
+INT-0645,"Pesanan saya sudah masuk proses pengemasan, bisakah dibatalkan?",cancel_order
+INT-0646,Apakah order yang sudah disiapkan bisa dibatalkan?,cancel_order
+INT-0647,Saya ingin membatalkan pesanan sebelum dikirim oleh toko.,cancel_order
+INT-0648,"Kalau pesanan sudah diserahkan ke kurir, apakah masih bisa dibatalkan?",cancel_order
+INT-0649,"Barang belum sampai, tetapi saya ingin membatalkan pembelian.",cancel_order
+INT-0650,Apakah pesanan yang sedang dalam perjalanan masih bisa dibatalkan?,cancel_order
+INT-0651,"Saya tidak membutuhkan produk ini lagi, jadi ingin membatalkannya.",cancel_order
+INT-0652,Saya ingin membatalkan pesanan karena sudah membeli di tempat lain.,cancel_order
+INT-0653,Saya tidak jadi membeli karena menemukan produk yang lebih cocok.,cancel_order
+INT-0654,Tolong batalkan order karena saya sudah tidak membutuhkannya.,cancel_order
+INT-0655,Saya ingin membatalkan pembelian karena alasan pribadi.,cancel_order
+INT-0656,Saya harus membatalkan pesanan karena ada perubahan rencana.,cancel_order
+INT-0657,Saya tidak jadi membeli karena anggaran sedang tidak mencukupi.,cancel_order
+INT-0658,Bisa batalkan pesanan karena saya ingin menunda pembelian?,cancel_order
+INT-0659,Saya ingin membatalkan order karena sudah tidak berminat.,cancel_order
+INT-0660,Mohon batalkan pesanan karena saya berubah keputusan.,cancel_order
+INT-0661,Apakah ada batas waktu untuk membatalkan pesanan?,cancel_order
+INT-0662,Berapa lama waktu yang diberikan untuk mengajukan pembatalan?,cancel_order
+INT-0663,Apakah pembatalan pesanan dikenakan biaya?,cancel_order
+INT-0664,Apakah ada denda jika saya membatalkan order?,cancel_order
+INT-0665,Apakah saya perlu memberikan alasan saat membatalkan pesanan?,cancel_order
+INT-0666,Apakah pembatalan pesanan harus melalui admin?,cancel_order
+INT-0667,Bisakah saya membatalkan pesanan sendiri tanpa bantuan admin?,cancel_order
+INT-0668,Apakah pembatalan bisa dilakukan melalui WhatsApp?,cancel_order
+INT-0669,Apa saja informasi yang harus diberikan untuk membatalkan pesanan?,cancel_order
+INT-0670,Apakah saya perlu menyebutkan nomor order saat mengajukan pembatalan?,cancel_order
+INT-0671,"Saya sudah mengajukan pembatalan, apakah sudah berhasil?",cancel_order
+INT-0672,Bagaimana cara mengecek status pembatalan pesanan saya?,cancel_order
+INT-0673,Kenapa permintaan pembatalan saya belum diproses?,cancel_order
+INT-0674,Berapa lama proses pembatalan pesanan biasanya?,cancel_order
+INT-0675,Apakah saya akan mendapatkan pemberitahuan setelah pesanan dibatalkan?,cancel_order
+INT-0676,Saya belum menerima konfirmasi pembatalan dari admin.,cancel_order
+INT-0677,Bagaimana jika permintaan pembatalan saya ditolak?,cancel_order
+INT-0678,Apakah saya bisa mengetahui alasan pembatalan pesanan ditolak?,cancel_order
+INT-0679,Pesanan saya masih aktif padahal sudah mengajukan pembatalan.,cancel_order
+INT-0680,Apakah pembatalan pesanan saya sudah tercatat di sistem?,cancel_order
+INT-0681,Saya ingin membatalkan hanya satu produk dari beberapa produk yang dipesan.,cancel_order
+INT-0682,Apakah bisa membatalkan sebagian item dalam satu pesanan?,cancel_order
+INT-0683,Saya hanya ingin membatalkan satu pasang kaos kaki dari order saya.,cancel_order
+INT-0684,Bisa batalkan satu item saja tanpa membatalkan seluruh pesanan?,cancel_order
+INT-0685,Saya ingin menghapus salah satu produk dari pesanan yang sudah dibuat.,cancel_order
+INT-0686,"Kalau saya memesan beberapa varian, apakah salah satunya bisa dibatalkan?",cancel_order
+INT-0687,Saya ingin membatalkan dua item dari total lima item pesanan.,cancel_order
+INT-0688,Apakah pembatalan sebagian pesanan diperbolehkan?,cancel_order
+INT-0689,"Saya tidak jadi membeli varian hitam, tolong batalkan item tersebut.",cancel_order
+INT-0690,Bisa bantu membatalkan satu produk saja dari checkout saya?,cancel_order
+INT-0691,Saya ingin membatalkan pesanan dengan nomor order yang kemarin.,cancel_order
+INT-0692,Tolong batalkan order nomor 12345 milik saya.,cancel_order
+INT-0693,Apakah pesanan atas nama saya bisa dibatalkan sekarang?,cancel_order
+INT-0694,Saya ingin membatalkan semua pesanan yang sudah saya buat hari ini.,cancel_order
+INT-0695,Tolong batalkan pesanan terakhir yang saya lakukan.,cancel_order
+INT-0696,Saya mau membatalkan order yang tadi pagi dibuat.,cancel_order
+INT-0697,Bisa cek apakah pesanan saya masih bisa dibatalkan?,cancel_order
+INT-0698,Saya ingin mengajukan pembatalan untuk pesanan yang sudah masuk sistem.,cancel_order
+INT-0699,Mohon hentikan proses pesanan saya karena ingin membatalkannya.,cancel_order
+INT-0700,"Saya tidak ingin pesanan tersebut dilanjutkan, tolong batalkan.",cancel_order
+INT-0701,Saya ingin mengajukan komplain mengenai produk yang saya terima.,complain_return
+INT-0702,Saya kurang puas dengan barang yang dikirim oleh toko.,complain_return
+INT-0703,Mau komplain mengenai pesanan saya.,complain_return
+INT-0704,Bagaimana cara mengajukan keluhan terhadap produk?,complain_return
+INT-0705,Saya mengalami masalah dengan barang yang baru diterima.,complain_return
+INT-0706,Produk yang saya terima ternyata rusak.,complain_return
+INT-0707,Barang yang datang kondisinya tidak bagus.,complain_return
+INT-0708,Saya mau melaporkan masalah pada produk yang dibeli.,complain_return
+INT-0709,"Ada masalah dengan pesanan saya, bisa dibantu?",complain_return
+INT-0710,Saya ingin menyampaikan keluhan terkait barang pesanan.,complain_return
+INT-0711,Kaos kaki yang saya terima ternyata sobek.,complain_return
+INT-0712,Ada lubang pada kaos kaki yang baru saya beli.,complain_return
+INT-0713,Produk yang dikirim memiliki jahitan yang terlepas.,complain_return
+INT-0714,Kaos kaki yang datang ternyata cacat produksi.,complain_return
+INT-0715,Barang yang saya terima memiliki bagian yang rusak.,complain_return
+INT-0716,Ada benang yang terurai pada produk yang saya beli.,complain_return
+INT-0717,Kaos kaki yang saya terima rusak di bagian ujungnya.,complain_return
+INT-0718,Produk terlihat cacat dan tidak layak digunakan.,complain_return
+INT-0719,Saya menemukan noda pada kaos kaki yang baru datang.,complain_return
+INT-0720,Barang yang dikirim kondisinya sudah rusak sejak diterima.,complain_return
+INT-0721,"Saya pesan warna hitam, tetapi yang datang justru warna putih.",complain_return
+INT-0722,Produk yang diterima tidak sesuai dengan pesanan saya.,complain_return
+INT-0723,"Saya memesan motif polos, tetapi dikirim motif bergambar.",complain_return
+INT-0724,Warna barang yang dikirim berbeda dari yang saya pilih.,complain_return
+INT-0725,"Saya pesan ukuran tertentu, tetapi yang datang ukurannya berbeda.",complain_return
+INT-0726,Motif kaos kaki yang saya terima tidak sesuai foto produk.,complain_return
+INT-0727,Barang yang datang bukan produk yang saya pesan.,complain_return
+INT-0728,Saya menerima varian produk yang salah.,complain_return
+INT-0729,Pesanan saya tidak sesuai dengan detail yang sudah disepakati.,complain_return
+INT-0730,Produk yang dikirim berbeda dari deskripsi di toko.,complain_return
+INT-0731,"Saya pesan lima pasang, tetapi yang datang hanya tiga pasang.",complain_return
+INT-0732,Jumlah barang yang diterima kurang dari pesanan.,complain_return
+INT-0733,Ada satu produk yang belum ikut dikirim dalam paket saya.,complain_return
+INT-0734,Pesanan saya tidak lengkap saat diterima.,complain_return
+INT-0735,Saya hanya menerima sebagian dari barang yang dibeli.,complain_return
+INT-0736,"Seharusnya ada empat pasang, tetapi hanya ada dua di dalam paket.",complain_return
+INT-0737,Ada produk yang tertinggal dari pesanan saya.,complain_return
+INT-0738,Isi paket tidak sesuai dengan jumlah yang saya pesan.,complain_return
+INT-0739,Saya merasa ada barang yang kurang dalam pengiriman.,complain_return
+INT-0740,Tolong periksa karena jumlah produk yang dikirim tidak lengkap.,complain_return
+INT-0741,Kualitas bahan kaos kaki yang saya terima kurang bagus.,complain_return
+INT-0742,Bahannya terlalu tipis dan berbeda dari ekspektasi saya.,complain_return
+INT-0743,Produk ini mudah melar setelah sekali dipakai.,complain_return
+INT-0744,Kaos kaki yang dibeli cepat berbulu setelah digunakan.,complain_return
+INT-0745,Bahannya terasa kasar dan tidak nyaman dipakai.,complain_return
+INT-0746,Kualitas produk tidak sesuai dengan harga yang dibayarkan.,complain_return
+INT-0747,Warna kaos kaki cepat pudar setelah dicuci.,complain_return
+INT-0748,Produk yang saya terima kualitasnya jauh berbeda dari foto.,complain_return
+INT-0749,Kaos kaki ini mudah robek padahal baru digunakan sekali.,complain_return
+INT-0750,Saya kecewa dengan kualitas bahan produk ini.,complain_return
+INT-0751,Paket saya datang dalam kondisi kemasan yang rusak.,complain_return
+INT-0752,Bungkus produk saya sobek saat diterima.,complain_return
+INT-0753,Kemasan pesanan terlihat sudah terbuka sebelum sampai.,complain_return
+INT-0754,Paket saya penyok dan beberapa barang di dalamnya rusak.,complain_return
+INT-0755,Barang diterima dalam keadaan basah.,complain_return
+INT-0756,Plastik pembungkus produk saya robek.,complain_return
+INT-0757,Kemasan pesanan tidak rapi dan terlihat rusak.,complain_return
+INT-0758,Ada kerusakan pada barang akibat pengiriman.,complain_return
+INT-0759,Saya menerima paket dengan kondisi yang kurang baik.,complain_return
+INT-0760,Produk di dalam paket rusak karena kemasannya tidak terlindungi.,complain_return
+INT-0761,Saya ingin mengembalikan barang yang sudah diterima.,complain_return
+INT-0762,Bagaimana prosedur retur produk di toko ini?,complain_return
+INT-0763,Apakah barang yang sudah dibeli bisa dikembalikan?,complain_return
+INT-0764,Saya mau mengajukan pengembalian barang karena rusak.,complain_return
+INT-0765,Bisa bantu proses retur untuk pesanan saya?,complain_return
+INT-0766,Saya ingin mengembalikan produk yang tidak sesuai pesanan.,complain_return
+INT-0767,Bagaimana cara mengirim kembali barang yang salah dikirim?,complain_return
+INT-0768,Apakah saya bisa melakukan retur jika produk cacat?,complain_return
+INT-0769,Saya ingin mengajukan pengembalian barang yang kualitasnya buruk.,complain_return
+INT-0770,Tolong bantu saya untuk proses pengembalian produk.,complain_return
+INT-0771,Apakah barang yang rusak bisa ditukar dengan yang baru?,complain_return
+INT-0772,Saya ingin menukar kaos kaki yang salah ukuran.,complain_return
+INT-0773,Bisa tukar produk yang saya terima dengan warna lain?,complain_return
+INT-0774,Saya mau menukar barang yang cacat dengan produk normal.,complain_return
+INT-0775,Apakah tersedia layanan penukaran barang?,complain_return
+INT-0776,Bagaimana prosedur menukar produk yang tidak sesuai?,complain_return
+INT-0777,Saya ingin mengganti produk yang salah dikirim.,complain_return
+INT-0778,Bisakah ukuran produk ditukar dengan ukuran yang lebih besar?,complain_return
+INT-0779,"Saya menerima motif yang salah, apakah bisa ditukar?",complain_return
+INT-0780,Tolong bantu proses penukaran barang pesanan saya.,complain_return
+INT-0781,Apakah biaya pengiriman retur ditanggung oleh toko?,complain_return
+INT-0782,"Kalau ingin retur, apakah saya harus membayar ongkir sendiri?",complain_return
+INT-0783,Berapa lama proses pengembalian barang biasanya?,complain_return
+INT-0784,Apakah ada batas waktu untuk mengajukan retur?,complain_return
+INT-0785,Apa saja syarat untuk mengembalikan produk?,complain_return
+INT-0786,Apakah produk harus masih memiliki label saat diretur?,complain_return
+INT-0787,Apakah barang yang sudah dibuka kemasannya masih bisa dikembalikan?,complain_return
+INT-0788,Apakah saya perlu menyertakan foto produk yang rusak sebagai bukti?,complain_return
+INT-0789,Ke mana saya harus mengirim barang yang ingin diretur?,complain_return
+INT-0790,Apakah saya akan mendapatkan penggantian uang setelah retur disetujui?,complain_return
+INT-0791,"Saya sudah mengajukan retur, tetapi belum mendapat tanggapan.",complain_return
+INT-0792,Bagaimana cara mengecek status pengajuan retur saya?,complain_return
+INT-0793,Kenapa permintaan pengembalian barang saya belum diproses?,complain_return
+INT-0794,Apakah pengajuan komplain saya sudah diterima oleh admin?,complain_return
+INT-0795,"Saya sudah mengirim foto barang rusak, tetapi belum ada respons.",complain_return
+INT-0796,Bagaimana jika pengajuan retur saya ditolak oleh toko?,complain_return
+INT-0797,Saya belum menerima barang pengganti setelah mengajukan penukaran.,complain_return
+INT-0798,Kapan barang pengganti akan dikirim setelah retur disetujui?,complain_return
+INT-0799,Saya ingin menanyakan perkembangan komplain pesanan saya.,complain_return
+INT-0800,Tolong bantu tindak lanjuti pengembalian barang yang sudah saya ajukan.,complain_return
+INT-0801,Halo!,greeting_chitchat
+INT-0802,"Hai, admin!",greeting_chitchat
+INT-0803,Hiii!,greeting_chitchat
+INT-0804,Selamat pagi.,greeting_chitchat
+INT-0805,"Selamat siang, kak.",greeting_chitchat
+INT-0806,Selamat sore!,greeting_chitchat
+INT-0807,"Selamat malam, admin.",greeting_chitchat
+INT-0808,"Permisi, kak.",greeting_chitchat
+INT-0809,"Hai, apakah ada admin?",greeting_chitchat
+INT-0810,"Halo, selamat datang!",greeting_chitchat
+INT-0811,"Pagi kak, semoga harinya menyenangkan.",greeting_chitchat
+INT-0812,"Hai kak, apa kabar?",greeting_chitchat
+INT-0813,"Halo, bagaimana kabarnya hari ini?",greeting_chitchat
+INT-0814,Selamat pagi semuanya!,greeting_chitchat
+INT-0815,"Assalamualaikum, kak.",greeting_chitchat
+INT-0816,Waalaikumsalam.,greeting_chitchat
+INT-0817,"Halo min, lagi online?",greeting_chitchat
+INT-0818,"Hai admin, boleh menyapa sebentar?",greeting_chitchat
+INT-0819,"Kak, apa kabar nih?",greeting_chitchat
+INT-0820,"Heii, ada orang di sana?",greeting_chitchat
+INT-0821,"Terima kasih, kak!",greeting_chitchat
+INT-0822,"Makasih banyak ya, admin.",greeting_chitchat
+INT-0823,Terima kasih atas bantuannya.,greeting_chitchat
+INT-0824,Thanks kak!,greeting_chitchat
+INT-0825,Thank you so much!,greeting_chitchat
+INT-0826,Makasih infonya ya.,greeting_chitchat
+INT-0827,Terima kasih sudah merespons pesan saya.,greeting_chitchat
+INT-0828,"Wah, terima kasih banyak min.",greeting_chitchat
+INT-0829,Makasih ya sudah dibantu.,greeting_chitchat
+INT-0830,Terima kasih atas pelayanannya.,greeting_chitchat
+INT-0831,"Oke, terima kasih kak.",greeting_chitchat
+INT-0832,"Siap, makasih!",greeting_chitchat
+INT-0833,"Baik, terima kasih atas penjelasannya.",greeting_chitchat
+INT-0834,"Thanks for your help, kak.",greeting_chitchat
+INT-0835,Terima kasih banyak atas waktunya.,greeting_chitchat
+INT-0836,"Makasih min, sangat membantu.",greeting_chitchat
+INT-0837,"Thank you, admin!",greeting_chitchat
+INT-0838,Terima kasih sudah meluangkan waktu.,greeting_chitchat
+INT-0839,"Oke kak, thanks yaa.",greeting_chitchat
+INT-0840,"Sip, terima kasih!",greeting_chitchat
+INT-0841,"Sama-sama, kak.",greeting_chitchat
+INT-0842,Dengan senang hati!,greeting_chitchat
+INT-0843,"Tidak masalah, kak.",greeting_chitchat
+INT-0844,"Oke deh, siap.",greeting_chitchat
+INT-0845,"Baik kak, saya mengerti.",greeting_chitchat
+INT-0846,"Oalah, begitu ya.",greeting_chitchat
+INT-0847,"Ohh, oke kak.",greeting_chitchat
+INT-0848,"Iya, baik.",greeting_chitchat
+INT-0849,"Siap min, noted!",greeting_chitchat
+INT-0850,"Oke, paham sekarang.",greeting_chitchat
+INT-0851,"Baiklah, kak.",greeting_chitchat
+INT-0852,"Hehehe, oke kak.",greeting_chitchat
+INT-0853,"Wkwkwk, siap min.",greeting_chitchat
+INT-0854,"Okeee, makasih ya!",greeting_chitchat
+INT-0855,"Yapp, terima kasih.",greeting_chitchat
+INT-0856,"Oh begitu, terima kasih infonya.",greeting_chitchat
+INT-0857,"Baik, nanti saya cek lagi.",greeting_chitchat
+INT-0858,"Oke kak, tidak apa-apa.",greeting_chitchat
+INT-0859,"Siap, semoga harinya menyenangkan.",greeting_chitchat
+INT-0860,"Mantap, makasih banyak!",greeting_chitchat
+INT-0861,"Sampai jumpa, kak!",greeting_chitchat
+INT-0862,Dadah admin!,greeting_chitchat
+INT-0863,"Selamat tinggal, min.",greeting_chitchat
+INT-0864,Sampai nanti ya.,greeting_chitchat
+INT-0865,"Oke, sampai bertemu lagi.",greeting_chitchat
+INT-0866,"Bye bye, kak!",greeting_chitchat
+INT-0867,"Have a nice day, admin!",greeting_chitchat
+INT-0868,"Selamat beraktivitas ya, kak.",greeting_chitchat
+INT-0869,Semoga harimu menyenangkan!,greeting_chitchat
+INT-0870,Sampai jumpa di lain waktu.,greeting_chitchat
+INT-0871,"Maaf mengganggu waktunya, kak.",greeting_chitchat
+INT-0872,Mohon maaf sebelumnya ya.,greeting_chitchat
+INT-0873,Maaf kalau saya merepotkan.,greeting_chitchat
+INT-0874,"Sorry ya, kak.",greeting_chitchat
+INT-0875,Maaf atas kesalahpahaman tadi.,greeting_chitchat
+INT-0876,"Tidak apa-apa kok, kak.",greeting_chitchat
+INT-0877,"Santai saja, tidak masalah.",greeting_chitchat
+INT-0878,Maaf ya kalau pesannya terlalu banyak.,greeting_chitchat
+INT-0879,Mohon maaf sudah mengganggu.,greeting_chitchat
+INT-0880,"Maaf sebelumnya, kak.",greeting_chitchat
+INT-0881,"Adminnya ramah banget, hehe.",greeting_chitchat
+INT-0882,"Wah, pelayanannya menyenangkan!",greeting_chitchat
+INT-0883,Senang bisa ngobrol dengan admin.,greeting_chitchat
+INT-0884,Adminnya baik sekali.,greeting_chitchat
+INT-0885,Terima kasih sudah melayani dengan ramah.,greeting_chitchat
+INT-0886,"Semangat terus ya, min!",greeting_chitchat
+INT-0887,Semoga tokonya makin sukses!,greeting_chitchat
+INT-0888,Sukses selalu untuk tokonya.,greeting_chitchat
+INT-0889,Semoga jualannya lancar terus.,greeting_chitchat
+INT-0890,Senang bisa berkomunikasi dengan toko ini.,greeting_chitchat
+INT-0891,"Hehe, baiklah kak.",greeting_chitchat
+INT-0892,"Oke sip, aman!",greeting_chitchat
+INT-0893,"Wah, baik sekali.",greeting_chitchat
+INT-0894,"Noted kak, terima kasih.",greeting_chitchat
+INT-0895,"Oke deh, sampai sini dulu ya.",greeting_chitchat
+INT-0896,"Baik, saya pamit dulu.",greeting_chitchat
+INT-0897,"Terima kasih, semoga sehat selalu.",greeting_chitchat
+INT-0898,"Salam kenal ya, admin.",greeting_chitchat
+INT-0899,Senang berkenalan dengan toko ini.,greeting_chitchat
+INT-0900,"Halo lagi, admin!",greeting_chitchat
+INT-0901,Siapa presiden Indonesia sekarang?,out_of_scope
+INT-0902,Berapa jumlah penduduk Indonesia?,out_of_scope
+INT-0903,Apa ibu kota negara Jepang?,out_of_scope
+INT-0904,Mengapa langit berwarna biru?,out_of_scope
+INT-0905,Bagaimana proses terjadinya hujan?,out_of_scope
+INT-0906,Apa penyebab terjadinya gempa bumi?,out_of_scope
+INT-0907,Berapa jumlah planet di tata surya?,out_of_scope
+INT-0908,Siapa penemu lampu listrik?,out_of_scope
+INT-0909,Apa bahasa resmi negara Brasil?,out_of_scope
+INT-0910,Mengapa air laut rasanya asin?,out_of_scope
+INT-0911,Tolong jelaskan rumus Pythagoras.,out_of_scope
+INT-0912,Berapa hasil dari 25 dikali 48?,out_of_scope
+INT-0913,Bagaimana cara menghitung luas segitiga?,out_of_scope
+INT-0914,Apa perbedaan bilangan prima dan komposit?,out_of_scope
+INT-0915,Tolong bantu kerjakan soal matematika saya.,out_of_scope
+INT-0916,Apa pengertian dari algoritma?,out_of_scope
+INT-0917,Jelaskan apa itu pemrograman Python.,out_of_scope
+INT-0918,Bagaimana cara membuat website menggunakan HTML?,out_of_scope
+INT-0919,Apa fungsi database dalam sebuah aplikasi?,out_of_scope
+INT-0920,Bagaimana cara belajar bahasa pemrograman Java?,out_of_scope
+INT-0921,Rekomendasi film horor yang bagus dong.,out_of_scope
+INT-0922,Film apa yang sedang populer sekarang?,out_of_scope
+INT-0923,Siapa aktor utama film Titanic?,out_of_scope
+INT-0924,Ada rekomendasi drama Korea yang seru?,out_of_scope
+INT-0925,Tolong ceritakan sinopsis film Avengers.,out_of_scope
+INT-0926,Anime apa yang bagus untuk ditonton?,out_of_scope
+INT-0927,Siapa karakter utama dalam One Piece?,out_of_scope
+INT-0928,Apa film terbaru yang akan tayang di bioskop?,out_of_scope
+INT-0929,Rekomendasi serial Netflix yang menarik dong.,out_of_scope
+INT-0930,Siapa sutradara film Interstellar?,out_of_scope
+INT-0931,Lagu apa yang sedang viral di TikTok?,out_of_scope
+INT-0932,Siapa penyanyi lagu Hati-Hati di Jalan?,out_of_scope
+INT-0933,Tolong rekomendasikan lagu untuk belajar.,out_of_scope
+INT-0934,Apa genre musik yang paling populer?,out_of_scope
+INT-0935,Siapa anggota grup musik BTS?,out_of_scope
+INT-0936,Ada rekomendasi playlist untuk olahraga?,out_of_scope
+INT-0937,Apa arti dari lirik lagu tersebut?,out_of_scope
+INT-0938,Bagaimana cara membuat lagu sendiri?,out_of_scope
+INT-0939,Siapa penyanyi favorit kamu?,out_of_scope
+INT-0940,Lagu apa yang cocok untuk menemani perjalanan?,out_of_scope
+INT-0941,Siapa pemenang Piala Dunia terakhir?,out_of_scope
+INT-0942,Kapan pertandingan sepak bola berikutnya?,out_of_scope
+INT-0943,Tim mana yang memenangkan Liga Champions?,out_of_scope
+INT-0944,Bagaimana cara bermain bulu tangkis?,out_of_scope
+INT-0945,Siapa pemain basket terbaik di dunia?,out_of_scope
+INT-0946,Apa aturan dasar permainan bola voli?,out_of_scope
+INT-0947,Tolong berikan tips bermain Mobile Legends.,out_of_scope
+INT-0948,Game online apa yang sedang populer?,out_of_scope
+INT-0949,Bagaimana cara meningkatkan rank di PUBG?,out_of_scope
+INT-0950,Apa rekomendasi game offline untuk Android?,out_of_scope
+INT-0951,Bagaimana cuaca di Jakarta hari ini?,out_of_scope
+INT-0952,Berapa suhu udara di Bali sekarang?,out_of_scope
+INT-0953,Apakah besok akan turun hujan?,out_of_scope
+INT-0954,Tolong rekomendasikan tempat wisata di Bandung.,out_of_scope
+INT-0955,Di mana lokasi wisata pantai yang bagus di Bali?,out_of_scope
+INT-0956,Berapa harga tiket pesawat ke Singapura?,out_of_scope
+INT-0957,Apa makanan khas dari Yogyakarta?,out_of_scope
+INT-0958,Rekomendasi tempat makan enak di Denpasar dong.,out_of_scope
+INT-0959,Bagaimana cara membuat nasi goreng?,out_of_scope
+INT-0960,Apa resep sederhana untuk membuat brownies?,out_of_scope
+INT-0961,Bagaimana cara mengatasi sakit kepala?,out_of_scope
+INT-0962,Apa manfaat olahraga secara rutin?,out_of_scope
+INT-0963,Mengapa kita harus tidur cukup?,out_of_scope
+INT-0964,Apa makanan yang mengandung banyak protein?,out_of_scope
+INT-0965,Bagaimana cara menjaga kesehatan kulit?,out_of_scope
+INT-0966,Apa manfaat minum air putih setiap hari?,out_of_scope
+INT-0967,Tolong berikan tips agar tidak mudah stres.,out_of_scope
+INT-0968,Bagaimana cara menurunkan berat badan dengan sehat?,out_of_scope
+INT-0969,Apa penyebab seseorang mengalami insomnia?,out_of_scope
+INT-0970,Bagaimana cara menjaga pola makan yang sehat?,out_of_scope
+INT-0971,Berapa harga emas hari ini?,out_of_scope
+INT-0972,Bagaimana cara mulai berinvestasi saham?,out_of_scope
+INT-0973,Apa perbedaan tabungan dan deposito?,out_of_scope
+INT-0974,Tolong jelaskan cara membuat rekening bank.,out_of_scope
+INT-0975,Apa itu cryptocurrency?,out_of_scope
+INT-0976,Bagaimana cara menggunakan Microsoft Excel?,out_of_scope
+INT-0977,Tolong buatkan contoh surat lamaran kerja.,out_of_scope
+INT-0978,Apa saja tips menghadapi wawancara kerja?,out_of_scope
+INT-0979,Bagaimana cara membuat CV yang menarik?,out_of_scope
+INT-0980,Tolong terjemahkan kalimat ini ke bahasa Inggris.,out_of_scope
+INT-0981,wkwkwkwkwkwkwk,out_of_scope
+INT-0982,asdfghjklqwerty,out_of_scope
+INT-0983,123456789000000,out_of_scope
+INT-0984,!!!!!!!!!!,out_of_scope
+INT-0985,??????!!!!????,out_of_scope
+INT-0986,Hahahahahahahahaha,out_of_scope
+INT-0987,test test test test,out_of_scope
+INT-0988,lalalalalalalalala,out_of_scope
+INT-0989,ajskdhasjkdhaksjdh,out_of_scope
+INT-0990,qwertyuiopasdfghjkl,out_of_scope
+INT-0991,Klik link ini untuk mendapatkan hadiah gratis sekarang!!!,out_of_scope
+INT-0992,"Selamat! Anda memenangkan hadiah jutaan rupiah, klik sekarang!",out_of_scope
+INT-0993,Dapatkan uang gratis dengan mengirimkan data pribadi Anda.,out_of_scope
+INT-0994,"Promo investasi untung 1000% tanpa risiko, buruan daftar!",out_of_scope
+INT-0995,Jangan lewatkan kesempatan mendapatkan hadiah gratis hari ini!,out_of_scope
+INT-0996,Kunjungi website kami untuk mendapatkan bonus eksklusif.,out_of_scope
+INT-0997,Kirim pesan ini ke sepuluh orang untuk mendapatkan keberuntungan.,out_of_scope
+INT-0998,GRATIS GRATIS GRATIS!!! Buruan klik link sekarang!!!,out_of_scope
+INT-0999,Mau jadi kaya dalam satu malam? Hubungi nomor ini sekarang!,out_of_scope
+INT-1000,"Beli sekarang juga, jangan sampai ketinggalan kesempatan emas!!!",out_of_scope
+INT-1001,Saya tertarik membeli kaos kaki jempol muslimah yang warna hitam.,beli_eceran
+INT-1002,"Kak, aku mau pesan satu paket kaos kaki motif anak.",beli_eceran
+INT-1003,Apakah saya bisa membeli kaos kaki untuk pemakaian sendiri?,beli_eceran
+INT-1004,Mau checkout satu paket yang warna putih.,beli_eceran
+INT-1005,Saya ingin membeli kaos kaki jempol untuk dipakai sehari-hari.,beli_eceran
+INT-1006,"Kak, kalau beli satu bungkus bisa?",beli_eceran
+INT-1007,Saya mau pesan kaos kaki motif bunga satu paket.,beli_eceran
+INT-1008,Bisa beli satu varian saja tanpa harus grosir?,beli_eceran
+INT-1009,"Aku mau beli yang model jempol, satu paket ya.",beli_eceran
+INT-1010,"Saya tertarik dengan produk kaos kaki anak, mau pesan satu paket.",beli_eceran
+INT-1011,Tolong siapkan satu paket kaos kaki warna hitam.,beli_eceran
+INT-1012,Saya mau membeli beberapa pasang untuk kebutuhan pribadi.,beli_eceran
+INT-1013,Kalau hanya membeli satu paket apakah tetap bisa dilayani?,beli_eceran
+INT-1014,Mau order kaos kaki muslimah satu bungkus.,beli_eceran
+INT-1015,"Kak, saya mau beli satu paket yang motifnya lucu.",beli_eceran
+INT-1016,Saya ingin mencoba membeli produknya satu paket terlebih dahulu.,beli_eceran
+INT-1017,Bisa pesan satu paket kaos kaki jempol sekarang?,beli_eceran
+INT-1018,"Aku mau beli kaos kaki buat dipakai sendiri, bukan untuk dijual lagi.",beli_eceran
+INT-1019,Saya mau checkout satu paket untuk anak saya.,beli_eceran
+INT-1020,"Boleh pesan satu bungkus saja, Kak?",beli_eceran
+INT-1021,Saya ingin membeli kaos kaki dengan motif yang tersedia di toko.,beli_eceran
+INT-1022,Mau beli satu paket dulu untuk dicoba.,beli_eceran
+INT-1023,Apakah pembelian satu paket bisa langsung melalui Shopee?,beli_eceran
+INT-1024,Saya mau pesan kaos kaki untuk koleksi pribadi.,beli_eceran
+INT-1025,"Kak, saya tertarik beli satu paket yang model panjang.",beli_eceran
+INT-1026,Saya ingin membeli kaos kaki jempol untuk keperluan sehari-hari.,beli_eceran
+INT-1027,"Kalau saya hanya butuh satu paket, bisa langsung pesan?",beli_eceran
+INT-1028,Mau beli yang motif anak satu paket ya.,beli_eceran
+INT-1029,Saya mau memesan satu paket kaos kaki sebagai hadiah.,beli_eceran
+INT-1030,Bisa bantu proses pembelian satu paket kaos kaki?,beli_eceran
+INT-1031,Saya mau beli produk yang ada di etalase toko.,beli_eceran
+INT-1032,"Kak, aku mau checkout kaos kaki satu bungkus.",beli_eceran
+INT-1033,Saya ingin membeli satu paket untuk digunakan sendiri.,beli_eceran
+INT-1034,Apakah bisa memesan kaos kaki tanpa minimum pembelian grosir?,beli_eceran
+INT-1035,Mau pesan satu paket kaos kaki muslimah warna netral.,beli_eceran
+INT-1036,Saya tertarik membeli kaos kaki anak untuk kebutuhan pribadi.,beli_eceran
+INT-1037,"Kak, saya mau ambil satu paket yang tersedia di toko.",beli_eceran
+INT-1038,"Saya mau beli satu paket dulu, nanti kalau cocok baru pesan lagi.",beli_eceran
+INT-1039,Bisa bantu arahkan cara membeli satu paket produk ini?,beli_eceran
+INT-1040,Saya ingin memesan kaos kaki untuk dipakai ke sekolah.,beli_eceran
+INT-1041,"Satu paket kaos kaki jempol untuk saya ya, Kak.",beli_eceran
+INT-1042,Saya mau beli kaos kaki motif anak untuk anak di rumah.,beli_eceran
+INT-1043,Apakah pembelian eceran tersedia di toko ini?,beli_eceran
+INT-1044,"Mau pesan satu paket saja, tidak perlu banyak.",beli_eceran
+INT-1045,Saya ingin membeli kaos kaki yang ada di katalog produk.,beli_eceran
+INT-1046,"Kak, saya mau order satu paket untuk pemakaian pribadi.",beli_eceran
+INT-1047,Boleh saya beli satu paket kaos kaki jempol?,beli_eceran
+INT-1048,Saya mau membeli produk ini dalam jumlah kecil saja.,beli_eceran
+INT-1049,"Pesan satu paket kaos kaki untuk saya, ya.",beli_eceran
+INT-1050,Saya ingin melakukan pembelian satu paket melalui toko ini.,beli_eceran
+INT-1051,Saya ingin memesan kaos kaki dalam jumlah grosir untuk dijual kembali.,order_grosir
+INT-1052,Apakah tersedia paket pembelian khusus untuk reseller?,order_grosir
+INT-1053,Saya mau order 10 lusin kaos kaki jempol.,order_grosir
+INT-1054,"Kak, saya sedang mencari supplier kaos kaki untuk toko saya.",order_grosir
+INT-1055,Bisa menerima pesanan kaos kaki dalam jumlah ratusan pasang?,order_grosir
+INT-1056,Saya tertarik menjadi reseller produk kaos kaki dari toko ini.,order_grosir
+INT-1057,Mau kulakan kaos kaki untuk stok toko.,order_grosir
+INT-1058,Apakah bisa pesan kaos kaki sebanyak 30 lusin?,order_grosir
+INT-1059,Saya membutuhkan pemasok kaos kaki untuk usaha online.,order_grosir
+INT-1060,Tolong informasikan cara melakukan pemesanan grosir.,order_grosir
+INT-1061,Saya ingin membeli kaos kaki untuk dijual kembali di toko offline.,order_grosir
+INT-1062,"Kalau pesan dalam jumlah banyak, apakah bisa dilayani?",order_grosir
+INT-1063,Saya mau mengambil stok kaos kaki untuk usaha reseller.,order_grosir
+INT-1064,"Kak, saya ingin memesan 50 lusin kaos kaki motif anak.",order_grosir
+INT-1065,Apakah toko menerima pembelian untuk kebutuhan distributor?,order_grosir
+INT-1066,Saya sedang mencari produk kaos kaki untuk dijadikan stok jualan.,order_grosir
+INT-1067,Bisa pesan kaos kaki dalam jumlah besar dengan beberapa varian?,order_grosir
+INT-1068,Saya mau bekerja sama sebagai reseller kaos kaki.,order_grosir
+INT-1069,"Untuk kebutuhan toko, saya ingin membeli 100 lusin.",order_grosir
+INT-1070,Apakah ada layanan pemesanan khusus untuk pedagang?,order_grosir
+INT-1071,Saya ingin mengambil barang langsung dalam jumlah grosir.,order_grosir
+INT-1072,"Kak, apakah bisa menjadi supplier untuk usaha kecil saya?",order_grosir
+INT-1073,Saya membutuhkan stok kaos kaki jempol untuk dijual di marketplace.,order_grosir
+INT-1074,Mau pesan kaos kaki beberapa karton untuk persediaan toko.,order_grosir
+INT-1075,Apakah bisa melakukan pemesanan grosir secara rutin?,order_grosir
+INT-1076,Saya ingin membeli kaos kaki untuk dijual lagi dengan merek toko sendiri.,order_grosir
+INT-1077,Ada kesempatan kerja sama untuk menjadi reseller?,order_grosir
+INT-1078,Saya mau order 20 lusin kaos kaki muslimah.,order_grosir
+INT-1079,Kami membutuhkan pasokan kaos kaki untuk toko perlengkapan busana.,order_grosir
+INT-1080,Bagaimana prosedur pembelian dalam jumlah partai?,order_grosir
+INT-1081,Saya ingin membeli stok kaos kaki untuk usaha grosir.,order_grosir
+INT-1082,Bisa melayani pesanan untuk kebutuhan toko cabang?,order_grosir
+INT-1083,Saya berencana mengambil kaos kaki sebanyak 200 pasang.,order_grosir
+INT-1084,"Kak, saya mau kulakan beberapa lusin untuk dijual lagi.",order_grosir
+INT-1085,Apakah ada penawaran untuk pembelian dalam jumlah besar?,order_grosir
+INT-1086,Saya sedang mencari mitra pemasok kaos kaki jangka panjang.,order_grosir
+INT-1087,Mau daftar sebagai reseller Afitria Socks.,order_grosir
+INT-1088,Saya ingin memesan kaos kaki untuk stok toko grosir.,order_grosir
+INT-1089,Apakah toko menerima pesanan dari pedagang eceran yang ingin kulakan?,order_grosir
+INT-1090,Kami ingin memesan 25 lusin untuk kebutuhan penjualan kembali.,order_grosir
+INT-1091,Saya membutuhkan kaos kaki dalam jumlah banyak untuk usaha.,order_grosir
+INT-1092,Bisa bantu proses order grosir untuk toko saya?,order_grosir
+INT-1093,Saya mau mengambil beberapa lusin kaos kaki motif anak.,order_grosir
+INT-1094,Apakah tersedia kerja sama pasokan produk untuk toko online?,order_grosir
+INT-1095,Saya ingin membeli produk ini sebagai persediaan dagangan.,order_grosir
+INT-1096,Rencananya saya mau pesan 15 lusin untuk dijual kembali.,order_grosir
+INT-1097,"Kak, saya tertarik mengambil produk dalam jumlah partai.",order_grosir
+INT-1098,Apakah bisa melayani kebutuhan stok untuk beberapa outlet?,order_grosir
+INT-1099,Saya ingin menjadikan kaos kaki Afitria sebagai produk jualan saya.,order_grosir
+INT-1100,Mau pesan kaos kaki grosir untuk persediaan usaha ke depannya.,order_grosir
+INT-1101,Kaos kaki jempol muslimah ini menutupi bagian betis sampai mana?,tanya_product
+INT-1102,Apakah bagian ujung kaos kaki memiliki jahitan yang tebal?,tanya_product
+INT-1103,Saya ingin tahu komposisi bahan yang digunakan pada produk ini.,tanya_product
+INT-1104,Kaos kaki ini modelnya menutupi mata kaki atau lebih panjang?,tanya_product
+INT-1105,Apakah motif pada kaos kaki anak tersedia dalam beberapa pilihan?,tanya_product
+INT-1106,"Bagian jempolnya terpisah dari bagian jari lainnya, ya?",tanya_product
+INT-1107,Kaos kaki muslimah ini memiliki panjang berapa sentimeter?,tanya_product
+INT-1108,Apakah bahan kaos kakinya cukup lentur saat ditarik?,tanya_product
+INT-1109,Saya ingin mengetahui detail ukuran produk sebelum membeli.,tanya_product
+INT-1110,Kaos kaki anak ini cocok untuk usia berapa?,tanya_product
+INT-1111,Apakah bagian atas kaos kaki menggunakan karet elastis?,tanya_product
+INT-1112,Bahannya terdiri dari satu jenis serat atau campuran beberapa bahan?,tanya_product
+INT-1113,Apakah kaos kaki ini memiliki tekstur yang halus?,tanya_product
+INT-1114,Motif kaos kaki anaknya berupa gambar apa saja?,tanya_product
+INT-1115,Saya mau tahu apakah tersedia model kaos kaki tanpa motif.,tanya_product
+INT-1116,Apakah kaos kaki ini menutupi seluruh bagian jari kaki?,tanya_product
+INT-1117,Ukuran kaos kaki ini mengikuti ukuran kaki dalam satuan cm atau ukuran umum?,tanya_product
+INT-1118,Apakah panjang kaos kaki muslimah berbeda untuk setiap ukuran?,tanya_product
+INT-1119,Kaos kaki anak ini bahannya tebal atau tipis?,tanya_product
+INT-1120,Satu kemasan berisi berapa buah kaos kaki?,tanya_product
+INT-1121,Apakah produk ini memiliki bagian tumit yang dibentuk khusus?,tanya_product
+INT-1122,Saya ingin tahu perbedaan model kaos kaki jempol dan kaos kaki biasa.,tanya_product
+INT-1123,Kaos kaki ini tersedia dalam ukuran apa saja?,tanya_product
+INT-1124,Apakah bahan produknya mudah melar setelah digunakan?,tanya_product
+INT-1125,Warna kaos kaki muslimahnya cenderung polos atau memiliki corak?,tanya_product
+INT-1126,Apakah setiap pasang kaos kaki dalam satu paket memiliki motif yang sama?,tanya_product
+INT-1127,Bagian pergelangan kaos kaki apakah memiliki karet yang cukup lebar?,tanya_product
+INT-1128,Saya ingin mengetahui apakah kaos kaki anak tersedia dalam model pendek.,tanya_product
+INT-1129,Berapa ukuran panjang telapak kaki yang sesuai untuk produk ini?,tanya_product
+INT-1130,Apakah kaos kaki jempol ini memiliki pemisah khusus untuk ibu jari?,tanya_product
+INT-1131,Bahan kaos kaki muslimahnya apakah termasuk jenis nylon?,tanya_product
+INT-1132,Apakah ketebalan bahan di bagian telapak dan punggung kaki sama?,tanya_product
+INT-1133,Saya mau tahu detail bentuk kaos kaki motif anak ini.,tanya_product
+INT-1134,Apakah produk ini memiliki pilihan warna gelap?,tanya_product
+INT-1135,Kaos kaki ini ukurannya bisa menyesuaikan bentuk kaki?,tanya_product
+INT-1136,Apakah terdapat perbedaan ukuran antara produk anak dan muslimah?,tanya_product
+INT-1137,Kaos kaki muslimah ini panjangnya sampai bawah lutut atau di atas lutut?,tanya_product
+INT-1138,Apakah bahan kaos kaki terasa cukup tebal di bagian telapak?,tanya_product
+INT-1139,Saya ingin tahu apakah produk ini menggunakan bahan rajut.,tanya_product
+INT-1140,Dalam satu paket terdapat berapa pasang dengan warna berbeda?,tanya_product
+INT-1141,Apakah kaos kaki motif anak memiliki gambar di seluruh permukaannya?,tanya_product
+INT-1142,Bagaimana bentuk bagian ujung jari pada kaos kaki jempol ini?,tanya_product
+INT-1143,Apakah kaos kaki ini memiliki ukuran khusus untuk kaki yang lebar?,tanya_product
+INT-1144,Saya mau mengetahui apakah bahan kaos kaki mudah meregang.,tanya_product
+INT-1145,Apakah tersedia kaos kaki dengan model polos tanpa gambar?,tanya_product
+INT-1146,Kaos kaki anak ini panjangnya sampai mata kaki atau betis?,tanya_product
+INT-1147,Apakah produk ini memiliki jahitan di bagian tumit?,tanya_product
+INT-1148,Saya ingin tahu apakah satu paket berisi warna dan motif yang bervariasi.,tanya_product
+INT-1149,Apa perbedaan karakteristik bahan pada kaos kaki muslimah dan kaos kaki anak?,tanya_product
+INT-1150,Bisa jelaskan spesifikasi lengkap kaos kaki jempol yang dijual?,tanya_product
+INT-1151,Kaos kaki jempol muslimah warna hitam masih ada stoknya?,stock_check
+INT-1152,Saya mau memastikan ukuran M masih tersedia.,stock_check
+INT-1153,Apakah motif karakter untuk kaos kaki anak masih ready?,stock_check
+INT-1154,"Kak, stok kaos kaki warna putih masih banyak?",stock_check
+INT-1155,Varian kaos kaki jempol ukuran L masih bisa dipesan?,stock_check
+INT-1156,Apakah semua motif kaos kaki anak masih tersedia?,stock_check
+INT-1157,Saya mau cek ketersediaan kaos kaki muslimah.,stock_check
+INT-1158,Ukuran XL masih ada atau sudah habis?,stock_check
+INT-1159,Kaos kaki motif bunga masih ready stock nggak?,stock_check
+INT-1160,Apakah tersedia stok untuk warna abu-abu?,stock_check
+INT-1161,"Saya tertarik dengan varian hitam, apakah masih tersedia?",stock_check
+INT-1162,"Kak, ukuran S masih ada?",stock_check
+INT-1163,Apakah stok kaos kaki anak untuk motif tertentu masih tersedia?,stock_check
+INT-1164,Saya mau tahu apakah produk ini sedang kehabisan stok.,stock_check
+INT-1165,Kaos kaki jempol warna cokelat masih tersedia di toko?,stock_check
+INT-1166,Apakah varian ukuran L tersedia dalam jumlah banyak?,stock_check
+INT-1167,Stok kaos kaki muslimah yang panjang masih ada?,stock_check
+INT-1168,Bisa cek apakah motif yang ada di foto masih tersedia?,stock_check
+INT-1169,Saya ingin memastikan paket 6 pasang masih tersedia.,stock_check
+INT-1170,Apakah paket 12 pasang masih bisa dipesan?,stock_check
+INT-1171,"Kak, warna krem masih ready nggak?",stock_check
+INT-1172,Apakah kaos kaki jempol ukuran XL masih ada stok?,stock_check
+INT-1173,Varian nylon warna hitam masih tersedia?,stock_check
+INT-1174,Saya mau cek stok kaos kaki motif anak yang warna-warni.,stock_check
+INT-1175,Apakah ukuran M dan L sama-sama masih tersedia?,stock_check
+INT-1176,Kaos kaki polos warna putih masih ada di etalase?,stock_check
+INT-1177,"Saya mau pesan, tetapi ingin memastikan stoknya terlebih dahulu.",stock_check
+INT-1178,Apakah stok untuk motif yang berbeda masih lengkap?,stock_check
+INT-1179,Kaos kaki anak ukuran kecil masih tersedia?,stock_check
+INT-1180,"Kak, stok varian ini masih ada berapa paket?",stock_check
+INT-1181,Apakah tersedia 5 paket untuk varian yang sama?,stock_check
+INT-1182,"Saya membutuhkan 10 paket, apakah stoknya mencukupi?",stock_check
+INT-1183,Varian kaos kaki muslimah warna gelap masih ready stock?,stock_check
+INT-1184,Apakah produk yang ditampilkan di katalog masih tersedia?,stock_check
+INT-1185,Ukuran kaos kaki yang paling besar masih ada?,stock_check
+INT-1186,Saya mau memastikan motif tertentu belum habis.,stock_check
+INT-1187,Apakah kaos kaki jempol dengan model panjang masih tersedia?,stock_check
+INT-1188,Warna hitam untuk ukuran M masih ready?,stock_check
+INT-1189,"Kalau mau beli dua paket, stoknya masih cukup?",stock_check
+INT-1190,Apakah stok kaos kaki anak untuk beberapa motif masih lengkap?,stock_check
+INT-1191,"Kak, varian yang ini masih bisa dibeli?",stock_check
+INT-1192,Produk ukuran L sedang kosong atau masih tersedia?,stock_check
+INT-1193,Saya ingin tahu apakah stok kaos kaki warna netral masih ada.,stock_check
+INT-1194,Apakah tersedia stok tambahan untuk varian ini?,stock_check
+INT-1195,Kaos kaki muslimah dengan ukuran paling kecil masih tersedia?,stock_check
+INT-1196,Saya mau cek apakah paket dengan isi 6 pasang masih ready.,stock_check
+INT-1197,Motif yang ada di gambar kedua masih tersedia tidak?,stock_check
+INT-1198,Apakah varian kaos kaki anak yang baru ditampilkan sudah tersedia untuk dibeli?,stock_check
+INT-1199,Stok warna putih untuk produk ini masih ada berapa?,stock_check
+INT-1200,Bisa bantu periksa ketersediaan ukuran dan warna yang saya inginkan?,stock_check
+INT-1201,Berapa ongkir dari Bekasi ke Denpasar?,shipping_info
+INT-1202,"Kalau dikirim ke Surabaya, biasanya membutuhkan waktu berapa hari?",shipping_info
+INT-1203,Saya ingin mengetahui biaya pengiriman dari Bekasi ke Bandung.,shipping_info
+INT-1204,Apakah bisa mengirim pesanan sampai ke Kalimantan Selatan?,shipping_info
+INT-1205,"Kak, pengiriman dari Bekasi ke Medan pakai ekspedisi apa?",shipping_info
+INT-1206,Saya mau cek perkiraan biaya kirim ke Makassar.,shipping_info
+INT-1207,Berapa lama paket dari Bekasi sampai ke Yogyakarta?,shipping_info
+INT-1208,Apakah toko melayani pengiriman ke seluruh wilayah Indonesia?,shipping_info
+INT-1209,Bisa kirim kaos kaki sampai ke Nusa Tenggara Barat?,shipping_info
+INT-1210,Tolong bantu perkirakan ongkos kirim ke Semarang.,shipping_info
+INT-1211,Apakah tersedia pilihan JNE untuk pengiriman pesanan?,shipping_info
+INT-1212,"Kak, bisa menggunakan jasa ekspedisi J&T?",shipping_info
+INT-1213,Saya ingin memilih kurir sendiri saat melakukan checkout.,shipping_info
+INT-1214,Ada pilihan pengiriman selain ekspedisi reguler?,shipping_info
+INT-1215,Apakah toko menyediakan layanan pengiriman instan?,shipping_info
+INT-1216,Saya mau tahu pilihan jasa pengiriman yang bisa digunakan.,shipping_info
+INT-1217,Bisa menggunakan layanan pengiriman kargo untuk pesanan banyak?,shipping_info
+INT-1218,Pengiriman ke Papua tersedia menggunakan ekspedisi apa?,shipping_info
+INT-1219,Apakah ada pilihan pengiriman dengan estimasi lebih cepat?,shipping_info
+INT-1220,"Kurir yang tersedia bisa dilihat sebelum checkout, kan?",shipping_info
+INT-1221,"Kalau saya checkout malam ini, kapan pesanan mulai diproses?",shipping_info
+INT-1222,Apakah pesanan yang masuk hari Sabtu akan dikirim pada hari yang sama?,shipping_info
+INT-1223,Saya ingin mengetahui jadwal pengiriman dari toko.,shipping_info
+INT-1224,Biasanya pesanan dikemas berapa lama sebelum diserahkan ke kurir?,shipping_info
+INT-1225,"Kak, barangnya dikirim dari gudang Bekasi, ya?",shipping_info
+INT-1226,Apakah pesanan langsung dikirim setelah pembayaran dikonfirmasi?,shipping_info
+INT-1227,Saya mau memastikan kapan paket diserahkan kepada ekspedisi.,shipping_info
+INT-1228,"Kalau memesan saat hari libur, pengirimannya bagaimana?",shipping_info
+INT-1229,Apakah toko melakukan pengiriman setiap hari kerja?,shipping_info
+INT-1230,"Paket saya belum mendapatkan nomor resi, bagaimana ya?",shipping_info
+INT-1231,Bagaimana cara melacak pesanan yang sudah dikirim?,shipping_info
+INT-1232,"Kak, boleh minta nomor resi pengiriman saya?",shipping_info
+INT-1233,Saya ingin mengetahui posisi paket yang sedang dikirim.,shipping_info
+INT-1234,Status pengiriman masih belum diperbarui sejak kemarin.,shipping_info
+INT-1235,Apakah nomor resi bisa digunakan untuk melihat lokasi paket?,shipping_info
+INT-1236,Paket saya sudah dua hari tidak bergerak dari gudang ekspedisi.,shipping_info
+INT-1237,Saya mau mengecek apakah pesanan sudah masuk proses pengiriman.,shipping_info
+INT-1238,"Kalau paket tertahan di ekspedisi, bagaimana cara menindaklanjutinya?",shipping_info
+INT-1239,Apakah saya bisa mendapatkan informasi terbaru mengenai pengiriman?,shipping_info
+INT-1240,Pesanan saya belum sampai meskipun statusnya sudah dalam perjalanan.,shipping_info
+INT-1241,Bisa kirim pesanan langsung ke alamat penerima yang berbeda?,shipping_info
+INT-1242,Saya ingin mengganti alamat tujuan sebelum barang dikirim.,shipping_info
+INT-1243,Apakah alamat pengiriman bisa diubah setelah checkout?,shipping_info
+INT-1244,"Kalau saya sedang tidak di rumah, apakah paket bisa dititipkan kepada orang lain?",shipping_info
+INT-1245,Apakah kurir bisa mengantarkan pesanan ke alamat kantor?,shipping_info
+INT-1246,Saya mau tahu apakah pengiriman ke daerah pelosok bisa dilakukan.,shipping_info
+INT-1247,Ongkir ke luar Pulau Jawa dihitung berdasarkan apa?,shipping_info
+INT-1248,Apakah biaya pengiriman berubah jika jumlah pesanan bertambah?,shipping_info
+INT-1249,"Kak, estimasi paket dari Bekasi ke Bali berapa lama?",shipping_info
+INT-1250,Saya ingin memastikan perkiraan tanggal barang sampai sebelum memesan.,shipping_info
+INT-1251,Bagaimana cara membayar pesanan saya?,payment_info
+INT-1252,Bisa bayar pesanan lewat transfer bank?,payment_info
+INT-1253,Apakah tersedia pembayaran menggunakan QRIS?,payment_info
+INT-1254,"Saya mau bayar pakai e-wallet, bisa?",payment_info
+INT-1255,Metode pembayaran apa saja yang tersedia?,payment_info
+INT-1256,Apakah bisa membayar menggunakan OVO?,payment_info
+INT-1257,Apakah toko menerima pembayaran melalui GoPay?,payment_info
+INT-1258,Bisa menggunakan DANA untuk pembayaran?,payment_info
+INT-1259,Apakah pembayaran bisa dilakukan melalui ShopeePay?,payment_info
+INT-1260,Apakah bisa membayar menggunakan kartu debit?,payment_info
+INT-1261,Apakah toko menerima kartu kredit?,payment_info
+INT-1262,Bagaimana cara melihat nomor rekening untuk transfer?,payment_info
+INT-1263,Nomor rekening pembayarannya berapa?,payment_info
+INT-1264,Apakah toko menyediakan pembayaran melalui gerai minimarket?,payment_info
+INT-1265,Apakah pembayaran bisa dilakukan setelah barang diterima?,payment_info
+INT-1266,Bisa bayar di tempat atau COD?,payment_info
+INT-1267,Apakah tersedia pilihan pembayaran tunai?,payment_info
+INT-1268,Apakah pembayaran dapat dilakukan menggunakan mata uang asing?,payment_info
+INT-1269,Apakah ada pilihan pembayaran dengan cicilan tanpa kartu kredit?,payment_info
+INT-1270,Berapa lama batas waktu untuk melakukan pembayaran?,payment_info
+INT-1271,Bisakah saya menggunakan kode voucher saat melakukan pembayaran?,payment_info
+INT-1272,Bagaimana cara memastikan pembayaran saya berhasil?,payment_info
+INT-1273,"Saya sudah transfer, tetapi status pembayaran belum berubah. Kenapa?",payment_info
+INT-1274,Apakah saya perlu mengirim bukti transfer?,payment_info
+INT-1275,Apakah bukti pembayaran bisa dikirimkan melalui email?,payment_info
+INT-1276,Bagaimana cara mengunggah bukti pembayaran?,payment_info
+INT-1277,Apakah pembayaran bisa dilakukan dari rekening bank lain?,payment_info
+INT-1278,Apakah ada biaya tambahan saat melakukan transfer?,payment_info
+INT-1279,Apakah nominal yang harus dibayar sudah termasuk ongkos kirim?,payment_info
+INT-1280,Kenapa jumlah pembayaran saya berbeda dengan total pesanan?,payment_info
+INT-1281,Apakah harga yang tertera sudah termasuk pajak?,payment_info
+INT-1282,Apakah ada biaya administrasi untuk pembayaran?,payment_info
+INT-1283,Apakah saya bisa menggunakan dua metode pembayaran sekaligus?,payment_info
+INT-1284,Bisakah saya membayar sebagian terlebih dahulu?,payment_info
+INT-1285,Apakah ada minimum nominal transaksi untuk pembayaran?,payment_info
+INT-1286,Apakah satu kode pembayaran bisa digunakan untuk beberapa pesanan sekaligus?,payment_info
+INT-1287,Bagaimana cara membayar menggunakan virtual account?,payment_info
+INT-1288,Apakah kode pembayaran memiliki batas waktu penggunaan?,payment_info
+INT-1289,"Kode pembayaran saya sudah kedaluwarsa, bagaimana solusinya?",payment_info
+INT-1290,Apakah saya bisa meminta ulang kode pembayaran?,payment_info
+INT-1291,Bagaimana jika saya tidak menerima kode OTP saat melakukan pembayaran melalui mobile banking?,payment_info
+INT-1292,"Saya sudah membayar dua kali untuk pesanan yang sama, bagaimana?",payment_info
+INT-1293,Apakah pembayaran yang gagal akan otomatis dikembalikan?,payment_info
+INT-1294,Bagaimana cara mengecek riwayat pembayaran?,payment_info
+INT-1295,Apakah saya bisa mendapatkan bukti atau invoice pembayaran?,payment_info
+INT-1296,Di mana saya bisa mengunduh invoice transaksi?,payment_info
+INT-1297,Apakah pembayaran bisa dilakukan melalui mobile banking?,payment_info
+INT-1298,Bisa melakukan pembayaran melalui internet banking?,payment_info
+INT-1299,Apakah transaksi pembayaran saya aman?,payment_info
+INT-1300,Apakah saya akan mendapatkan notifikasi setelah pembayaran berhasil?,payment_info
+INT-1301,Bagaimana cara membatalkan pesanan saya?,cancel_order
+INT-1302,Saya ingin membatalkan order yang sudah dibuat.,cancel_order
+INT-1303,Apakah pesanan saya masih bisa dibatalkan?,cancel_order
+INT-1304,Tolong batalkan pesanan saya.,cancel_order
+INT-1305,"Saya salah memilih produk, bisa membatalkan pesanan?",cancel_order
+INT-1306,Bagaimana prosedur pembatalan pesanan?,cancel_order
+INT-1307,Apakah pembatalan pesanan bisa dilakukan melalui aplikasi?,cancel_order
+INT-1308,Saya berubah pikiran dan tidak jadi membeli barangnya.,cancel_order
+INT-1309,Bisakah saya membatalkan pesanan sebelum dikirim?,cancel_order
+INT-1310,"Pesanan saya belum diproses, apakah bisa dibatalkan?",cancel_order
+INT-1311,Bagaimana jika saya ingin membatalkan pesanan yang sudah dibayar?,cancel_order
+INT-1312,Apakah uang saya akan dikembalikan jika pesanan dibatalkan?,cancel_order
+INT-1313,Berapa lama proses pengembalian dana setelah pembatalan?,cancel_order
+INT-1314,Apakah saya bisa membatalkan salah satu produk dalam pesanan?,cancel_order
+INT-1315,"Saya tidak sengaja memesan barang dua kali, bagaimana membatalkan salah satunya?",cancel_order
+INT-1316,Bagaimana cara membatalkan pesanan yang salah alamat?,cancel_order
+INT-1317,"Saya ingin mengubah pesanan, apakah harus dibatalkan dulu?",cancel_order
+INT-1318,Apakah pesanan yang sedang dikemas masih bisa dibatalkan?,cancel_order
+INT-1319,Bisakah membatalkan pesanan yang sudah masuk proses pengiriman?,cancel_order
+INT-1320,"Kalau barang sudah dikirim, apakah pesanan masih bisa dibatalkan?",cancel_order
+INT-1321,Saya ingin membatalkan pesanan karena pengiriman terlalu lama.,cancel_order
+INT-1322,Bagaimana cara mengajukan pembatalan karena barang tidak tersedia?,cancel_order
+INT-1323,Apakah pesanan yang dibuat saat promo memiliki aturan pembatalan khusus?,cancel_order
+INT-1324,"Jika toko membatalkan pesanan, apakah saya akan mendapat pemberitahuan?",cancel_order
+INT-1325,Mengapa tombol pembatalan pesanan tidak muncul?,cancel_order
+INT-1326,Kenapa permintaan pembatalan saya ditolak?,cancel_order
+INT-1327,Bagaimana cara mengetahui apakah pembatalan berhasil?,cancel_order
+INT-1328,"Saya sudah mengajukan pembatalan, tetapi statusnya belum berubah.",cancel_order
+INT-1329,Apakah saya bisa membatalkan pesanan tanpa menghubungi penjual?,cancel_order
+INT-1330,Bisakah penjual membatalkan pesanan saya secara langsung?,cancel_order
+INT-1331,Apa yang harus dilakukan jika penjual belum menyetujui pembatalan?,cancel_order
+INT-1332,Saya ingin membatalkan pesanan karena salah memilih ukuran.,cancel_order
+INT-1333,Bisakah pesanan dibatalkan karena salah memilih warna?,cancel_order
+INT-1334,"Saya salah memasukkan jumlah barang, bagaimana cara membatalkannya?",cancel_order
+INT-1335,Apakah pesanan yang belum dibayar bisa dibatalkan?,cancel_order
+INT-1336,"Jika saya tidak melakukan pembayaran, apakah pesanan otomatis dibatalkan?",cancel_order
+INT-1337,Bagaimana cara membatalkan pesanan yang sudah melewati batas pembayaran?,cancel_order
+INT-1338,Apakah saya bisa menarik kembali permintaan pembatalan?,cancel_order
+INT-1339,"Saya sudah membatalkan pesanan, tetapi ingin memesannya kembali.",cancel_order
+INT-1340,Apakah pesanan yang dibatalkan bisa diaktifkan kembali?,cancel_order
+INT-1341,Bagaimana jika saya tidak sengaja menekan tombol batalkan pesanan?,cancel_order
+INT-1342,Apakah pembatalan pesanan bisa dilakukan oleh pihak toko?,cancel_order
+INT-1343,Saya ingin membatalkan seluruh barang dalam keranjang pesanan.,cancel_order
+INT-1344,Bisakah saya membatalkan pesanan karena menemukan harga yang lebih murah?,cancel_order
+INT-1345,Apakah pesanan bisa dibatalkan jika pembayaran masih dalam proses?,cancel_order
+INT-1346,Bagaimana cara membatalkan pesanan yang dibuat melalui website?,cancel_order
+INT-1347,Apakah saya akan menerima notifikasi setelah pesanan dibatalkan?,cancel_order
+INT-1348,Ke mana saya harus menghubungi pihak toko untuk membatalkan pesanan?,cancel_order
+INT-1349,Saya ingin tahu alasan pesanan saya dibatalkan oleh sistem.,cancel_order
+INT-1350,Apakah saya bisa meminta pembatalan jika pesanan belum sampai ke alamat saya?,cancel_order
+INT-1351,Bagaimana cara mengajukan komplain terhadap pesanan?,complain_return
+INT-1352,Apakah pengembalian barang dapat dilakukan langsung di alamat toko?,complain_return
+INT-1353,Bagaimana prosedur retur barang?,complain_return
+INT-1354,"Barang yang saya terima ternyata rusak, bagaimana solusinya?",complain_return
+INT-1355,Saya menerima produk yang tidak sesuai dengan pesanan.,complain_return
+INT-1356,Bagaimana cara melaporkan barang yang cacat?,complain_return
+INT-1357,Apakah barang yang sudah dibeli bisa ditukar?,complain_return
+INT-1358,Saya ingin menukar barang karena ukurannya tidak sesuai.,complain_return
+INT-1359,Bagaimana jika warna barang yang dikirim berbeda dari pesanan?,complain_return
+INT-1360,"Saya menerima barang yang salah, apakah bisa dikembalikan?",complain_return
+INT-1361,Apakah saya bisa meminta pengembalian uang untuk barang yang rusak?,complain_return
+INT-1362,Berapa lama proses pengajuan retur barang?,complain_return
+INT-1363,Apakah ada batas waktu untuk mengajukan komplain?,complain_return
+INT-1364,Bagaimana cara mengirimkan barang kembali ke toko?,complain_return
+INT-1365,Siapa yang menanggung ongkos kirim untuk retur barang?,complain_return
+INT-1366,Apakah biaya pengiriman retur akan diganti oleh toko?,complain_return
+INT-1367,Apakah saya perlu menyertakan bukti kerusakan produk?,complain_return
+INT-1368,Bagaimana cara mengirimkan foto barang yang rusak?,complain_return
+INT-1369,Apakah video unboxing diperlukan untuk mengajukan komplain?,complain_return
+INT-1370,"Saya menerima paket dalam kondisi terbuka, bagaimana cara melaporkannya?",complain_return
+INT-1371,Barang yang datang jumlahnya kurang dari pesanan.,complain_return
+INT-1372,"Saya hanya menerima sebagian produk, bagaimana cara mengajukan komplain?",complain_return
+INT-1373,Produk yang saya terima tidak berfungsi dengan baik.,complain_return
+INT-1374,Saya menemukan bagian produk yang rusak setelah membuka paket.,complain_return
+INT-1375,Apakah barang yang sudah digunakan masih bisa dikembalikan?,complain_return
+INT-1376,Apakah kemasan asli harus disertakan saat melakukan retur?,complain_return
+INT-1377,Bagaimana jika saya tidak memiliki kemasan asli produk?,complain_return
+INT-1378,Apakah barang yang sudah dicuci masih bisa ditukar?,complain_return
+INT-1379,Saya ingin mengajukan komplain karena kualitas barang tidak sesuai deskripsi.,complain_return
+INT-1380,Produk yang diterima berbeda dari foto yang ditampilkan.,complain_return
+INT-1381,Bagaimana jika barang yang diterima ternyata kedaluwarsa?,complain_return
+INT-1382,Saya menerima produk yang sudah pernah digunakan.,complain_return
+INT-1383,Apakah saya bisa meminta penggantian produk yang rusak?,complain_return
+INT-1384,Apakah saya bisa melihat riwayat komplain yang pernah diajukan?,complain_return
+INT-1385,Pengajuan pengembalian barang saya belum mendapat tanggapan.,complain_return
+INT-1386,Mengapa permintaan retur saya ditolak?,complain_return
+INT-1387,Apa yang harus dilakukan jika penjual tidak merespons komplain?,complain_return
+INT-1388,Apakah saya bisa mengajukan komplain setelah pesanan selesai?,complain_return
+INT-1389,Bagaimana jika barang rusak saat dalam perjalanan?,complain_return
+INT-1390,Kurir mengirimkan barang yang berbeda dari pesanan saya.,complain_return
+INT-1391,Apakah saya bisa mengembalikan barang karena berubah pikiran?,complain_return
+INT-1392,Apakah produk diskon tetap bisa diajukan retur?,complain_return
+INT-1393,Berapa lama waktu yang dibutuhkan untuk menerima barang pengganti?,complain_return
+INT-1394,Kapan dana saya akan dikembalikan setelah retur disetujui?,complain_return
+INT-1395,Bagaimana jika barang yang saya kembalikan belum diterima oleh toko?,complain_return
+INT-1396,Apakah saya akan mendapatkan bukti penerimaan barang retur?,complain_return
+INT-1397,Saya ingin mengajukan komplain karena pesanan tidak lengkap.,complain_return
+INT-1398,Apakah ada formulir khusus untuk pengajuan pengembalian barang?,complain_return
+INT-1399,Ke mana saya harus menghubungi pihak toko untuk menyampaikan keluhan?,complain_return
+INT-1400,Bagaimana cara mendapatkan solusi jika produk yang diterima tidak sesuai harapan?,complain_return
+INT-1401,"Permisi, apakah saya boleh bergabung dalam percakapan ini?",greeting_chitchat
+INT-1402,"Hai, selamat pagi!",greeting_chitchat
+INT-1403,"Selamat siang, admin.",greeting_chitchat
+INT-1404,"Selamat malam, apa kabar?",greeting_chitchat
+INT-1405,"Halo, apakah ada orang di sana?",greeting_chitchat
+INT-1406,"Hai, saya mau bertanya.",greeting_chitchat
+INT-1407,"Permisi, boleh saya bertanya?",greeting_chitchat
+INT-1408,"Selamat sore, kak!",greeting_chitchat
+INT-1409,Hai semuanya!,greeting_chitchat
+INT-1410,"Pagi, bagaimana kabarnya hari ini?",greeting_chitchat
+INT-1411,Apa kabar hari ini?,greeting_chitchat
+INT-1412,Bagaimana keadaanmu?,greeting_chitchat
+INT-1413,"Wah, sepertinya hari ini cukup ramai ya!",greeting_chitchat
+INT-1414,Apa yang sedang kamu lakukan?,greeting_chitchat
+INT-1415,Lagi sibuk atau bisa ngobrol sebentar?,greeting_chitchat
+INT-1416,Senang bisa mengobrol denganmu.,greeting_chitchat
+INT-1417,Terima kasih sudah membantu saya.,greeting_chitchat
+INT-1418,"Makasih banyak ya, kak!",greeting_chitchat
+INT-1419,Terima kasih atas informasinya.,greeting_chitchat
+INT-1420,"Oke, terima kasih.",greeting_chitchat
+INT-1421,"Baik, saya mengerti.",greeting_chitchat
+INT-1422,"Oke deh, siap!",greeting_chitchat
+INT-1423,"Wah, baik sekali pelayanannya.",greeting_chitchat
+INT-1424,"Kamu sangat membantu, terima kasih.",greeting_chitchat
+INT-1425,Maaf mengganggu waktunya.,greeting_chitchat
+INT-1426,"Tidak apa-apa, terima kasih.",greeting_chitchat
+INT-1427,Sampai jumpa lagi!,greeting_chitchat
+INT-1428,"Selamat tinggal, semoga harimu menyenangkan.",greeting_chitchat
+INT-1429,"Dadah, sampai nanti!",greeting_chitchat
+INT-1430,"Oke, sampai bertemu kembali.",greeting_chitchat
+INT-1431,"Terima kasih, saya pamit dulu.",greeting_chitchat
+INT-1432,Selamat beristirahat ya.,greeting_chitchat
+INT-1433,Semoga harimu lancar.,greeting_chitchat
+INT-1434,Sudah lama saya tidak mengunjungi toko ini.,greeting_chitchat
+INT-1435,"Halo admin, semoga sehat selalu.",greeting_chitchat
+INT-1436,"Permisi, saya ingin menyapa.",greeting_chitchat
+INT-1437,"Wah, akhirnya bisa menghubungi toko ini.",greeting_chitchat
+INT-1438,Senang sekali bisa berbicara dengan admin.,greeting_chitchat
+INT-1439,Adminnya sedang bertugas shift pagi atau sore?,greeting_chitchat
+INT-1440,"Oke, sip! Terima kasih banyak.",greeting_chitchat
+INT-1441,"Baiklah, semoga sukses selalu.",greeting_chitchat
+INT-1442,"Halo, apakah layanan pelanggan sedang aktif?",greeting_chitchat
+INT-1443,"Hai, boleh kenalan dengan adminnya?",greeting_chitchat
+INT-1444,Apa kabar tim toko hari ini?,greeting_chitchat
+INT-1445,"Selamat pagi, semoga aktivitasnya lancar.",greeting_chitchat
+INT-1446,Terima kasih atas respons cepatnya.,greeting_chitchat
+INT-1447,"Oke, saya tunggu informasinya ya.",greeting_chitchat
+INT-1448,"Baik, nanti saya hubungi lagi.",greeting_chitchat
+INT-1449,"Sampai nanti, terima kasih atas bantuannya.",greeting_chitchat
+INT-1450,Sepertinya menyenangkan bisa berbincang santai seperti ini.,greeting_chitchat
+INT-1451,Mengapa langit terlihat berwarna biru pada siang hari?,out_of_scope
+INT-1452,Bagaimana proses terjadinya pelangi?,out_of_scope
+INT-1453,Apa fungsi akar pada tumbuhan?,out_of_scope
+INT-1454,Mengapa air laut terasa asin?,out_of_scope
+INT-1455,Berapa jumlah planet dalam tata surya?,out_of_scope
+INT-1456,Bagaimana cara kerja mesin kendaraan bermotor?,out_of_scope
+INT-1457,Apa perbedaan cuaca dan iklim?,out_of_scope
+INT-1458,Mengapa bulan bisa terlihat berubah bentuk?,out_of_scope
+INT-1459,Apa fungsi vitamin C bagi tubuh?,out_of_scope
+INT-1460,Bagaimana cara membuat kompos dari sampah organik?,out_of_scope
+INT-1461,Mengapa daun tanaman bisa berubah menjadi kuning?,out_of_scope
+INT-1462,Apa yang dimaksud dengan energi terbarukan?,out_of_scope
+INT-1463,Bagaimana cara kerja kamera digital?,out_of_scope
+INT-1464,Mengapa manusia membutuhkan oksigen?,out_of_scope
+INT-1465,Apa perbedaan hewan herbivora dan karnivora?,out_of_scope
+INT-1466,Bagaimana proses terbentuknya gunung berapi?,out_of_scope
+INT-1467,Apa fungsi otak kecil pada manusia?,out_of_scope
+INT-1468,Mengapa es bisa mengapung di atas air?,out_of_scope
+INT-1469,Apa saja jenis-jenis awan di atmosfer?,out_of_scope
+INT-1470,Bagaimana cara kerja mesin pencuci pakaian?,out_of_scope
+INT-1471,Mengapa kita bisa mengalami cegukan?,out_of_scope
+INT-1472,Apa yang menyebabkan rambut menjadi beruban?,out_of_scope
+INT-1473,Bagaimana proses fotosintesis berlangsung?,out_of_scope
+INT-1474,Apa fungsi satelit yang mengorbit bumi?,out_of_scope
+INT-1475,Mengapa burung dapat terbang di udara?,out_of_scope
+INT-1476,Bagaimana cara kerja sistem pendingin ruangan?,out_of_scope
+INT-1477,Apa perbedaan planet dan bintang?,out_of_scope
+INT-1478,Mengapa logam dapat menghantarkan listrik?,out_of_scope
+INT-1479,Bagaimana proses pembuatan kertas dari kayu?,out_of_scope
+INT-1480,Apa yang dimaksud dengan rantai makanan?,out_of_scope
+INT-1481,Mengapa manusia memiliki sidik jari yang berbeda?,out_of_scope
+INT-1482,Apa penyebab terjadinya pasang surut air laut?,out_of_scope
+INT-1483,Bagaimana cara kerja pembangkit listrik tenaga air?,out_of_scope
+INT-1484,Apa fungsi lapisan ozon bagi bumi?,out_of_scope
+INT-1485,Mengapa beberapa hewan melakukan hibernasi?,out_of_scope
+INT-1486,Bagaimana cara lebah menghasilkan madu?,out_of_scope
+INT-1487,Apa perbedaan magnet permanen dan elektromagnet?,out_of_scope
+INT-1488,Mengapa kaca bisa pecah ketika terkena benturan keras?,out_of_scope
+INT-1489,Bagaimana proses pembentukan batu bara?,out_of_scope
+INT-1490,Apa yang menyebabkan suara petir terdengar setelah kilat?,out_of_scope
+INT-1491,Mengapa tanaman membutuhkan sinar matahari?,out_of_scope
+INT-1492,Bagaimana cara kerja barcode pada produk?,out_of_scope
+INT-1493,Apa kegunaan mikroskop dalam penelitian?,out_of_scope
+INT-1494,Mengapa manusia bisa bermimpi ketika tidur?,out_of_scope
+INT-1495,Bagaimana proses daur ulang botol plastik?,out_of_scope
+INT-1496,Apa perbedaan gempa tektonik dan gempa vulkanik?,out_of_scope
+INT-1497,Mengapa beberapa benda dapat tenggelam di air?,out_of_scope
+INT-1498,Bagaimana cara kerja panel layar sentuh?,out_of_scope
+INT-1499,Apa fungsi akar tunggang pada tanaman?,out_of_scope
+INT-1500,Mengapa suhu udara di pegunungan lebih dingin daripada di pantai?,out_of_scope
