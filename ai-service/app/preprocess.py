@@ -1,4 +1,17 @@
 import re
+from Sastrawi.StopWordRemover.StopWordRemoverFactory import StopWordRemoverFactory
+
+factory = StopWordRemoverFactory()
+DEFAULT_STOPWORDS = set(factory.get_stop_words())
+
+KEEP_WORDS = {
+    "tidak", "bukan", "belum", "jangan", "batal",
+    "berapa", "apa", "gimana", "bagaimana", "kapan",
+    "halo", "hai", "hi", "pagi", "siang", "sore", "malam",
+    "ada", "kosong", "habis", "ready"
+}
+
+CUSTOM_STOPWORDS = DEFAULT_STOPWORDS - KEEP_WORDS
 
 SLANG_MAP = {
     "yg": "yang",
@@ -44,4 +57,5 @@ def clean_text(text: str) -> str:
     text = re.sub(r"http\S+|www\S+", "", text)
     text = re.sub(r"[^a-z0-9\s]", " ", text)
     words = [SLANG_MAP.get(word, word) for word in text.split()]
+    words = [w for w in words if w not in CUSTOM_STOPWORDS]
     return " ".join(words)

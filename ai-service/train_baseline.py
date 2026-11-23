@@ -10,6 +10,7 @@ from sklearn.model_selection import train_test_split, StratifiedKFold, cross_val
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.svm import LinearSVC
+from sklearn.calibration import CalibratedClassifierCV
 from sklearn.metrics import classification_report, confusion_matrix, f1_score, accuracy_score
 from app.preprocess import clean_text
 from pathlib import Path
@@ -27,28 +28,33 @@ def main():
     X = df['clean'].astype(str)
     y = df['intent']
 
-    stop_words_id = [
-        "min", "admin", "kak", "ya", "dong", "nih", "sih", "deh",
-        "yang", "di", "ke", "dari", "ini", "itu", "untuk", "buat",
-        "dan", "atau", "kalau", "kalo", "bisa", "ada"
-    ]
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, 
+        y, 
+        test_size=0.2, 
+        random_state=42, 
+        stratify=y
+    )
 
-    pipeline_lr = Pipeline([
-        ("tfidf", TfidfVectorizer(ngram_range=(1, 2), stop_words=stop_words_id, sublinear_tf=True, max_features=5000,)),
-        ("classifier", LogisticRegression(C=3.0,max_iter=1000, random_state=42))
+    base_pipeline = Pipeline([
+        ("tfidf", TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True, max_features=3000,)),
+        ("classifier", LinearSVC(C=1.0, random_state=42))
     ])
 
-    skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
 
-    y_pred = cross_val_predict(pipeline_lr, X.to_numpy(), y, cv=skf)
-    y_proba = cross_val_predict(pipeline_lr, X.to_numpy(), y, cv=skf, method="predict_proba")
+    calibrated_svm = CalibratedClassifierCV(estimator=base_pipeline, method='sigmoid', cv=3)
+    calibrated_svm.fit(X_train, y_train)
 
-    print(f"Accuracy      : {accuracy_score(y, y_pred):.4f}")
-    print(f"Macro F1-Score: {f1_score(y, y_pred, average='macro'):.4f}\n")
-    print(classification_report(y, y_pred))
+    y_test_pred_svm = calibrated_svm.predict(X_test)
+    y_proba_svm = calibrated_svm.predict_proba(X_test)
+    max_probas_svm = np.max(y_proba_svm, axis=1)
 
-    labels = sorted(y.unique())
-    cm = confusion_matrix(y, y_pred, labels=labels)
+    print(f"Accuracy      : {accuracy_score(y_test, y_test_pred_svm):.4f}")
+    print(f"Macro F1-Score: {f1_score(y_test, y_test_pred_svm, average='macro'):.4f}\n")
+    print(classification_report(y_test, y_test_pred_svm))
+
+    labels = sorted(y_test.unique())
+    cm = confusion_matrix(y_test, y_test_pred_svm, labels=labels)
 
     plt.figure(figsize=(10, 8))
     sns.heatmap(cm, annot=True, fmt="d", cmap="Blues", xticklabels=labels, yticklabels=labels)
@@ -59,18 +65,19 @@ def main():
     plt.tight_layout()
     plt.show()
 
-    max_probas = np.max(y_proba, axis=1)
+    threshold = 0.6
+    max_probas = np.max(y_proba_svm, axis=1)
     hasil_df = pd.DataFrame({
-        "text": X.values,
-        "true_label": y.values,
-        "predicted_intent": y_pred,
+        "text": X_test.values,
+        "true_label": y_test.values,
+        "predicted_intent": y_test_pred_svm,
         "confidence": np.round(max_probas, 2),
-        "is_fallback": max_probas < 0.20
+        "is_fallback": max_probas < threshold
     })
     print(hasil_df.head(15))
 
-    pipeline_lr.fit(X.to_numpy(), y)
+    calibrated_svm.fit(X_train, y_train)
     os.makedirs(MODEL_DIR, exist_ok=True)
-    joblib.dump(pipeline_lr, MODEL_PATH)
+    joblib.dump(calibrated_svm, MODEL_PATH)
 if __name__ == "__main__":
     main()
