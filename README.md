@@ -40,3 +40,4 @@ Seluruh eksperimen dievaluasi pada dataset klasifikasi 10 intent Afitria Socks (
 
 **Key Takeaways:**
 * **Pemilihan Model Aktif:** `LinearSVC` (dengan kalibrasi sigmoid via `CalibratedClassifierCV`) dipilih sebagai model baseline untuk endpoint `POST /predict-intent` karena memberikan pemisahan hyperplane yang lebih baik pada fitur TF-IDF berdimensi tinggi dibanding `LogisticRegression` standar.
+* Penambahan augmentasi data pada data training untuk meningkatkan accuracy dan confidence score label intent pada model
