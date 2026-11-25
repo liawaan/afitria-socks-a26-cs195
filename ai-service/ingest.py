@@ -30,6 +30,15 @@ DEFAULT_KNOWLEDGE_JSON = (
 )
 DEFAULT_OUTPUT_DIR = AI_SERVICE_DIR / "vector_store"
 MAX_PRODUCT_CHUNK_CHARS = 1500
+EXCLUDED_PRODUCT_IDS = {"22100396680"}  # GIFT (Grade B), hadiah, tidak dijual
+OBSOLETE_GAP_IDS = {"ukuran-cm"}
+EXTRA_FACTS: list[dict[str, Any]] = [
+    {
+        "id": "ukuran-cm",
+        "title": "Fakta Toko: Ukuran Cm",
+        "text": "Ukuran dalam cm berbeda tiap produk; lihat deskripsi produk.",
+    }
+]
 
 
 def _clean_whitespace(value: str | None) -> str:
@@ -102,7 +111,7 @@ def load_product_chunks(
         reader = csv.DictReader(f)
         for row in reader:
             pid = (row.get("id_produk") or "").strip()
-            if not pid:
+            if not pid or pid in EXCLUDED_PRODUCT_IDS:
                 continue
             products_by_id[pid] = row
             nama = (row.get("nama_produk") or "").strip()
@@ -179,7 +188,7 @@ def load_price_chunks(
         reader = csv.DictReader(f)
         for row in reader:
             pid = (row.get("id_produk") or "").strip()
-            if not pid:
+            if not pid or pid in EXCLUDED_PRODUCT_IDS:
                 continue
             if pid not in grouped:
                 order.append(pid)
@@ -250,8 +259,20 @@ def load_knowledge_chunks(knowledge_json: Path) -> list[dict[str, Any]]:
             }
         )
 
+    for extra in EXTRA_FACTS:
+        chunks.append(
+            {
+                "id": f"fact-{extra['id']}",
+                "type": "fact",
+                "title": extra["title"],
+                "text": extra["text"],
+            }
+        )
+
     for item in data.get("gaps", []):
         gid = str(item["id"]).strip()
+        if gid in OBSOLETE_GAP_IDS:
+            continue
         answer = str(item.get("answer", "")).strip()
         keywords = ", ".join(item.get("keywords", []))
         text_lines = [f"INFORMASI BELUM TERSEDIA: {answer}"]

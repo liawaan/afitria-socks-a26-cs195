@@ -287,13 +287,6 @@
     "url": "https://shopee.co.id/Afitria-12-Pasang-kaos-kaki-Jempol-Muslimah-Nylon-MIX-Motif-Gelap-Terang-Ukuran-L-B-nilonjari-ademlembutlenturelastis-pelengkaphijabsyari-travelhajuumroh-penutupaurataorot-hennahena-i.132193950.25169336405?extraParams=%7B%22display_model_id%22%3A440777129941%2C%22model_selection_logic%22%3A3%7D&image_ids=id-11134207-7r992-lsxk77lcxgp994"
   },
   {
-    "id": "prod-22100396680",
-    "type": "product",
-    "title": "GIFT (Grade B) Dari Pembelian Produk tertentu",
-    "text": "Produk: GIFT (Grade B) Dari Pembelian Produk tertentu\nKategori: Pakaian Wanita, Kaos Kaki & Stocking, Kaos Kaki\nBahan: tidak dicantumkan\nHarga eceran: Rp11,111\nTerjual: 919 · Rating: 4.9 (332 ulasan)\nPengiriman: tidak dicantumkan\nDeskripsi & ukuran: * Ini produk claim ...\nDengan pembelian Jenis kaos kaki tertentu ( TDK Semua produk masuk dlm promo ) Bisa klaim Gift Random kaos kaki Atau Manset dari kami GRATIS\n\"GIFT TDK BISA RIQUEST JENIS UKURAN ATAUPUN WARNA (murni kebijakan seller)\"\n\n*Caranya: Tambahkan ke keranjang *(produk2 yg masuk dalam promo)* sebelum check out! Harga produk otomatis Rp 0,-",
-    "url": "https://shopee.co.id/GIFT-(Grade-B)-Dari-Pembelian-Produk-tertentu-i.132193950.22100396680?extraParams=%7B%22display_model_id%22%3A202756161482%2C%22model_selection_logic%22%3A3%7D&image_ids=sg-11134201-22100-c7qcuu1r5riv62"
-  },
-  {
     "id": "prod-5500247640",
     "type": "product",
     "title": "PerPasang Kaos Kaki Jempol Nilon Anak motif Karakter lucu",
@@ -780,6 +773,12 @@
     "text": "Harga eceran tercantum pada tiap produk di etalase. Untuk harga partai besar, silakan isi form kebutuhan agar pengelola menghubungi Anda.\nSumber: Katalog Shopee afitria89 (harga publik)\nTopik terkait: harga, berapa harganya, price"
   },
   {
+    "id": "fact-ukuran-cm",
+    "type": "fact",
+    "title": "Fakta Toko: Ukuran Cm",
+    "text": "Ukuran dalam cm berbeda tiap produk; lihat deskripsi produk."
+  },
+  {
     "id": "gap-ketebalan",
     "type": "gap",
     "title": "Informasi Belum Tersedia: Ketebalan",
@@ -790,12 +789,6 @@
     "type": "gap",
     "title": "Informasi Belum Tersedia: Elastisitas",
     "text": "INFORMASI BELUM TERSEDIA: Informasi elastisitas belum tercantum di etalase. Silakan konfirmasi ke pengelola lewat WhatsApp.\nTopik terkait: elastis, melar, karet"
-  },
-  {
-    "id": "gap-ukuran-cm",
-    "type": "gap",
-    "title": "Informasi Belum Tersedia: Ukuran Cm",
-    "text": "INFORMASI BELUM TERSEDIA: Ukuran tertulis pada tiap produk di etalase; detail panjang dalam cm untuk semua varian belum terdokumentasi lengkap. Silakan konfirmasi ke pengelola lewat WhatsApp.\nTopik terkait: ukuran, size, cm, panjang"
   },
   {
     "id": "gap-minimal-grosir",
