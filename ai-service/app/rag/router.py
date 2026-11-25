@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import asyncio
+from contextlib import asynccontextmanager
 import logging
+import os
 import time
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, FastAPI, HTTPException
 from pydantic import BaseModel, Field, StringConstraints
 
 from .config import RAGConfig
@@ -17,11 +19,11 @@ from .store import VectorStore
 
 logger = logging.getLogger("uvicorn.error")
 
-router = APIRouter(tags=["rag"])
-
 
 class AnswerRequest(BaseModel):
-    question: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=400)]
+    question: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=400)
+    ]
 
 
 class SourceItem(BaseModel):
@@ -76,6 +78,32 @@ class RAGService:
 
         return cls(config=config, store=store, gemini=gemini)
 
+    async def warmup(self) -> None:
+        """Warm up TLS/HTTP connections with 1 dummy embed + 1 dummy generate."""
+        if self.gemini is None or not self.config.gemini_api_key:
+            return
+        t0 = time.perf_counter()
+        try:
+            await asyncio.to_thread(
+                self.gemini.embed,
+                "warmup",
+                task_type="RETRIEVAL_QUERY",
+            )
+            await asyncio.to_thread(
+                self.gemini.generate,
+                "Balas OK.",
+                "warmup",
+                max_output_tokens=8,
+            )
+            elapsed_ms = (time.perf_counter() - t0) * 1000.0
+            logger.info("RAG startup warm-up completed in %.1fms", elapsed_ms)
+        except Exception as exc:
+            logger.warning(
+                "RAG startup warm-up failed (continuing startup): %s: %s",
+                type(exc).__name__,
+                exc,
+            )
+
 
 _default_service: RAGService | None = None
 
@@ -92,6 +120,16 @@ def set_rag_service(service: RAGService | None) -> None:
     global _default_service
     _default_service = service
 
+
+@asynccontextmanager
+async def rag_lifespan(_app: FastAPI):
+    if os.getenv("RAG_SKIP_WARMUP", "").strip().lower() not in ("1", "true", "yes"):
+        service = get_rag_service()
+        await service.warmup()
+    yield
+
+
+router = APIRouter(tags=["rag"], lifespan=rag_lifespan)
 
 # Eagerly load vector store and Gemini client once on router import (startup).
 _default_service = RAGService.from_env()
