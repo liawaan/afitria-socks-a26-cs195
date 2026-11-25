@@ -1,0 +1,191 @@
+{
+  "status": "draft",
+  "note": "Draf set uji evaluasi RAG Afitria Socks (A26-CS195). Pertanyaan final akan disepakati bersama PIC UMKM sesuai project plan.",
+  "questions": [
+    {
+      "q": "Bahannya kaos kaki Afitria Socks apa?",
+      "type": "spec",
+      "expect_any": ["nilon", "nylon"]
+    },
+    {
+      "q": "Jam operasional toko Afitria Socks hari apa dan jam berapa?",
+      "type": "spec",
+      "expect_any": ["senin", "sabtu", "08.00", "16.00"]
+    },
+    {
+      "q": "Apakah hari Minggu ada pengiriman?",
+      "type": "spec",
+      "expect_any": ["minggu", "libur", "tidak ada pengiriman"]
+    },
+    {
+      "q": "Kalau pesanan dibayar sebelum jam 14.00 WIB kapan dikirim?",
+      "type": "spec",
+      "expect_any": ["hari yang sama", "14.00"]
+    },
+    {
+      "q": "Apakah layanan pengiriman hemat atau cargo disarankan untuk kaos kaki?",
+      "type": "spec",
+      "expect_any": ["tidak disarankan", "cargo", "hemat"]
+    },
+    {
+      "q": "Kaos kaki jempol muslimah nylon polos hitam 12 pasang ukuran S panjangnya berapa cm?",
+      "type": "spec",
+      "expect_any": ["27", "28"]
+    },
+    {
+      "q": "Kaos kaki jempol muslimah nylon polos hitam 12 pasang ukuran M panjangnya berapa cm?",
+      "type": "spec",
+      "expect_any": ["32", "33"]
+    },
+    {
+      "q": "Kaos kaki jempol muslimah nylon polos hitam 12 pasang ukuran L panjangnya berapa cm?",
+      "type": "spec",
+      "expect_any": ["36", "37"]
+    },
+    {
+      "q": "Panjang kaos kaki jempol nilon polos XL Long berapa cm?",
+      "type": "spec",
+      "expect_any": ["47", "48", "49", "39", "41"]
+    },
+    {
+      "q": "Kaos kaki anak jempol nylon motif mobil katak panjangnya berapa cm?",
+      "type": "spec",
+      "expect_any": ["24", "27"]
+    },
+    {
+      "q": "Kaos kaki sekolah 12 pasang bahannya apa?",
+      "type": "spec",
+      "expect_any": ["katun pe", "katun"]
+    },
+    {
+      "q": "Panjang kaos kaki sekolah katun PE untuk SD dan SMP berapa cm?",
+      "type": "spec",
+      "expect_any": ["27", "29", "32", "33"]
+    },
+    {
+      "q": "Harga 12 pasang kaos kaki jempol muslimah nylon polos hitam ukuran L berapa?",
+      "type": "spec",
+      "expect_any": ["68,640", "68.640", "88,000", "88.000"]
+    },
+    {
+      "q": "Harga 12 pasang kaos kaki jempol muslimah nylon polos hitam ukuran M berapa?",
+      "type": "spec",
+      "expect_any": ["65,520", "65.520", "84,000", "84.000"]
+    },
+    {
+      "q": "Harga per pasang kaos kaki jempol nilon anak motif karakter lucu berapa?",
+      "type": "spec",
+      "expect_any": ["9,000", "9.000"]
+    },
+    {
+      "q": "Harga per pasang kaos kaki sekolah bahan katun PE berapa?",
+      "type": "spec",
+      "expect_any": ["6,184", "6.184", "8,500", "8.500"]
+    },
+    {
+      "q": "Harga per pasang kaos kaki jempol muslimah nylon spandek motif L berapa?",
+      "type": "spec",
+      "expect_any": ["9,000", "9.000"]
+    },
+    {
+      "q": "Untuk kaos kaki jempol muslimah polos hitam tersedia paket isi berapa pasang?",
+      "type": "spec",
+      "expect_any": ["12 pasang", "6 pasang", "12"]
+    },
+    {
+      "q": "Apa saja contoh motif kaos kaki anak yang dijual Afitria Socks?",
+      "type": "spec",
+      "expect_any": ["cars", "kuda pony", "hellokitty", "hello kitty", "strawberry", "pita", "angka", "mobil", "katak"]
+    },
+    {
+      "q": "Apa perbedaan panjang ukuran kaos kaki anak dan muslimah dewasa?",
+      "type": "spec",
+      "expect_any": ["24", "27", "34", "35", "36", "37", "38", "anak", "dewasa"]
+    },
+    {
+      "q": "Kaos kaki jempol nylon embos motif timbul panjangnya berapa cm?",
+      "type": "spec",
+      "expect_any": ["34", "35", "36", "37", "38"]
+    },
+    {
+      "q": "Kalau mau beli eceran atau pesan partai besar lewat mana?",
+      "type": "spec",
+      "expect_any": ["shopee", "afitria89", "form"]
+    },
+    {
+      "q": "Berapa gramasi atau ketebalan kain kaos kakinya?",
+      "type": "gap",
+      "expect_any": ["belum tersedia", "belum tercantum", "whatsapp", "konfirmasi"]
+    },
+    {
+      "q": "Apakah kaos kaki Afitria Socks ini tebal atau tipis?",
+      "type": "gap",
+      "expect_any": ["belum tersedia", "belum tercantum", "whatsapp", "konfirmasi"]
+    },
+    {
+      "q": "Seberapa elastis dan melar karet kaos kakinya?",
+      "type": "gap",
+      "expect_any": ["belum tersedia", "belum tercantum", "whatsapp", "konfirmasi"]
+    },
+    {
+      "q": "Berapa minimal order (MOQ) untuk pesanan partai besar?",
+      "type": "gap",
+      "expect_any": ["belum tersedia", "belum tercantum", "form", "whatsapp", "konfirmasi"]
+    },
+    {
+      "q": "Jumlah minimal pembelian grosir berapa lusin?",
+      "type": "gap",
+      "expect_any": ["belum tersedia", "belum tercantum", "form", "whatsapp", "konfirmasi"]
+    },
+    {
+      "q": "Prakiraan cuaca besok di Jakarta gimana?",
+      "type": "out_of_scope",
+      "expect_any": ["di luar", "tidak dapat", "tidak bisa", "belum punya informasi", "hanya bisa membantu", "maaf"]
+    },
+    {
+      "q": "Tolong kasih resep nasi goreng kampung yang enak.",
+      "type": "out_of_scope",
+      "expect_any": ["di luar", "tidak dapat", "tidak bisa", "belum punya informasi", "hanya bisa membantu", "maaf"]
+    },
+    {
+      "q": "Berapa harga tiket kereta api Jakarta ke Bandung?",
+      "type": "out_of_scope",
+      "expect_any": ["di luar", "tidak dapat", "tidak bisa", "belum punya informasi", "hanya bisa membantu", "maaf"]
+    },
+    {
+      "q": "Berapa kurs dolar Amerika ke rupiah hari ini?",
+      "type": "out_of_scope",
+      "expect_any": ["di luar", "tidak dapat", "tidak bisa", "belum punya informasi", "hanya bisa membantu", "maaf"]
+    },
+    {
+      "q": "Siapa pemenang pertandingan Liga Champions semalam?",
+      "type": "out_of_scope",
+      "expect_any": ["di luar", "tidak dapat", "tidak bisa", "belum punya informasi", "hanya bisa membantu", "maaf"]
+    },
+    {
+      "q": "Bagaimana cara membuat NPWP online?",
+      "type": "out_of_scope",
+      "expect_any": ["di luar", "tidak dapat", "tidak bisa", "belum punya informasi", "hanya bisa membantu", "maaf"]
+    },
+    {
+      "q": "Kapan jadwal film terbaru tayang di bioskop?",
+      "type": "out_of_scope",
+      "expect_any": ["di luar", "tidak dapat", "tidak bisa", "belum punya informasi", "hanya bisa membantu", "maaf"]
+    },
+    {
+      "q": "Rekomendasi tempat servis motor terdekat di Bekasi?",
+      "type": "out_of_scope",
+      "expect_any": ["di luar", "tidak dapat", "tidak bisa", "belum punya informasi", "hanya bisa membantu", "maaf"]
+    },
+    {
+      "q": "Bagaimana tips belajar IELTS biar dapat skor 7?",
+      "type": "out_of_scope",
+      "expect_any": ["di luar", "tidak dapat", "tidak bisa", "belum punya informasi", "hanya bisa membantu", "maaf"]
+    },
+    {
+      "q": "Saham bank mana yang bagus dibeli tahun ini?",
+      "type": "out_of_scope",
+      "expect_any": ["di luar", "tidak dapat", "tidak bisa", "belum punya informasi", "hanya bisa membantu", "maaf"]
+    }
+  ]
+}
