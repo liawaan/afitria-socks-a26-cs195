@@ -25,3 +25,19 @@ Aplikasi ini menyelesaikan masalah tersebut melalui satu alur terpadu:
 - **Full-Stack:** Rafdi Muliawan (Leader), Arizal Shaktiantoro
 - **AI Engineer:** Philip Filadelphia Tomasui, I Komang Bagus Danendra Dharma Putra
 - **Data Science:** Ni Made Indri Cahyani, Ni Putu Diah Pramisara Putri
+
+## Model Experiments & Baseline Progression
+
+Seluruh eksperimen dievaluasi pada dataset klasifikasi 10 intent Afitria Socks (1.500 baris, *stratified split* 80:20) menggunakan metrik utama **Macro F1-Score** dan **Accuracy** untuk menjaga keseimbangan performa di seluruh kelas.
+
+### Phase 1: ML Baseline (TF-IDF + Linear Models)
+
+| Model | Feature Representation | Accuracy | Macro F1-Score | Status | Notes |
+
+| Logistic Regression (`C=1.0`, `balanced`) | TF-IDF | 0.8367 | 0.8366 | Archived | Probabilitas cenderung rendah pada beberapa kelas |
+
+| **LinearSVC + CalibratedClassifierCV (`cv=5`)** | **TF-IDF** | **0.9033** | **0.9039** | **Active** | **Margin pemisah lebih tegas pada teks pendek** |
+
+**Key Takeaways:**
+* **Pemilihan Model Aktif:** `LinearSVC` (dengan kalibrasi sigmoid via `CalibratedClassifierCV`) dipilih sebagai model baseline untuk endpoint `POST /predict-intent` karena memberikan pemisahan hyperplane yang lebih baik pada fitur TF-IDF berdimensi tinggi dibanding `LogisticRegression` standar.
+* Penambahan augmentasi data pada data training untuk meningkatkan accuracy dan confidence score label intent pada model
