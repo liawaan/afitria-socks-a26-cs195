@@ -71,3 +71,7 @@ def predict_intent(payload: PredictRequest, api_key: str = Depends(verify_api_ke
         intent=predicted_intent,
         confidence=round(confidence, 4)
     )
+
+
+from .rag.router import router as rag_router
+app.include_router(rag_router, dependencies=[Depends(verify_api_key)])
