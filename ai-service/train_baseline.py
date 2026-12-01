@@ -7,7 +7,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 from sklearn.pipeline import Pipeline
-from sklearn.model_selection import train_test_split, StratifiedKFold, cross_val_predict
+from sklearn.model_selection import train_test_split, GridSearchCV
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.svm import LinearSVC
@@ -33,7 +33,7 @@ def main():
     X_train, X_test, y_train, y_test = train_test_split(
         X, 
         y, 
-        test_size=0.2, 
+        test_size=0.3, 
         random_state=42, 
         stratify=y
     )
@@ -67,7 +67,7 @@ def main():
         return augmented_texts
 
     # Menjalankan proses augmentasi data
-    target_intents = ['tanya_product', 'order_grosir', 'shipping_info', 'greeting_chitchat']
+    target_intents = ['tanya_product', 'order_grosir', 'shipping_info', 'greeting_chitchat', 'stock_check']
     augmented_records = []
 
     for text, intent in zip(X_train, y_train):
@@ -87,7 +87,7 @@ def main():
         ("tfidf", TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True, max_features=3000,)),
         ("classifier", LinearSVC(C=1.0, random_state=42))
     ])
-
+    
     calibrated_svm = CalibratedClassifierCV(estimator=base_pipeline, method='sigmoid', cv=3)
     calibrated_svm.fit(X_train_augmented.to_numpy(dtype=str), y_train_augmented)
 
