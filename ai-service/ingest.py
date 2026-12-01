@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import re
 import sys
 import time
 from collections import Counter, defaultdict
@@ -30,6 +31,7 @@ DEFAULT_KNOWLEDGE_JSON = (
 )
 DEFAULT_OUTPUT_DIR = AI_SERVICE_DIR / "vector_store"
 MAX_PRODUCT_CHUNK_CHARS = 1500
+MAX_PRICE_CHUNK_CHARS = 1200
 EXCLUDED_PRODUCT_IDS = {"22100396680"}  # GIFT (Grade B), hadiah, tidak dijual
 OBSOLETE_GAP_IDS = {"ukuran-cm"}
 EXTRA_FACTS: list[dict[str, Any]] = [
@@ -177,10 +179,49 @@ def _format_discount_pct(raw_discount: str) -> str:
     return f"{pct:.1f}%"
 
 
+_SEO_SLASH_RE = re.compile(r"\s*//.*$|\s+/\S*(?:/\S+)+.*$")
+_BOILERPLATE_VAR_RE = re.compile(r",?\s*tdk\s+merincikan\s+warna\b", re.IGNORECASE)
+_PACK_GROUP_RE = re.compile(r"\b(\d+)\s*(?:pasang|psg)\b", re.IGNORECASE)
+_SIZE_GROUP_RE = re.compile(
+    r"\b(xl\s*long|long\s*xl|xl|s|m|l|anak|sd|smp|sma|tk|paud)\b", re.IGNORECASE
+)
+
+
+def _compact_product_name(nama: str) -> str:
+    """Strip Shopee SEO slash-spam while keeping the readable product title."""
+    cleaned = _SEO_SLASH_RE.sub("", nama).strip()
+    cleaned = re.sub(r"\s{2,}", " ", cleaned)
+    return cleaned or nama.strip()
+
+
+def _compact_variant_label(variasi: str) -> str:
+    label = _BOILERPLATE_VAR_RE.sub("", variasi).strip(" ,-")
+    label = re.sub(r"\s{2,}", " ", label)
+    return label or "Standar"
+
+
+def _variant_group_key(variasi: str) -> str:
+    """Group variants by pack count and/or size bucket for clean splitting."""
+    pack_m = _PACK_GROUP_RE.search(variasi)
+    size_m = _SIZE_GROUP_RE.search(variasi)
+    parts: list[str] = []
+    if pack_m:
+        parts.append(f"{pack_m.group(1)} Pasang")
+    if size_m:
+        parts.append(re.sub(r"\s+", " ", size_m.group(1).upper()))
+    return " ".join(parts) if parts else "Lainnya"
+
+
 def load_price_chunks(
-    details_csv: Path, products_by_id: dict[str, dict[str, str]]
+    details_csv: Path,
+    products_by_id: dict[str, dict[str, str]],
+    max_chars: int = MAX_PRICE_CHUNK_CHARS,
 ) -> list[dict[str, Any]]:
-    """Group data/products_details.csv by id_produk into one price & variant chunk per product."""
+    """Group data/products_details.csv by id_produk into compact price & variant chunks.
+
+    Each variant is formatted as a single concise line without repetitive boilerplate.
+    If a product's price chunk exceeds `max_chars`, it is split by pack/size group.
+    """
     grouped: dict[str, list[dict[str, str]]] = defaultdict(list)
     order: list[str] = []
 
@@ -198,36 +239,104 @@ def load_price_chunks(
     for pid in order:
         rows = grouped[pid]
         prod = products_by_id.get(pid, {})
-        nama = (prod.get("nama_produk") or f"Produk {pid}").strip()
+        nama_full = (prod.get("nama_produk") or f"Produk {pid}").strip()
+        nama_short = _compact_product_name(nama_full)
         url = (prod.get("url") or "").strip()
 
-        lines = [f"Harga & varian untuk: {nama}"]
+        header = f"Harga & varian: {nama_short}"
+        entries: list[tuple[str, str]] = []
         for row in rows:
-            variasi = (row.get("variasi") or "").strip() or "Varian standar"
+            raw_var = (row.get("variasi") or "").strip()
+            variasi = _compact_variant_label(raw_var)
             harga_diskon = (row.get("harga_diskon") or "").strip()
             harga_asli = (row.get("harga_asli") or "").strip()
             diskon_pct = _format_discount_pct(row.get("diskon") or "")
 
             if not harga_asli and harga_diskon in ("", "Rp0", "0"):
-                lines.append(f"- {variasi}: harga belum tersedia di etalase")
+                line = f"- {variasi}: belum tersedia"
             elif harga_asli and diskon_pct:
-                lines.append(
-                    f"- {variasi}: {harga_diskon} (harga asli {harga_asli}, diskon {diskon_pct})"
-                )
+                line = f"- {variasi}: {harga_diskon} (asli {harga_asli}, -{diskon_pct})"
             elif harga_diskon:
-                lines.append(f"- {variasi}: {harga_diskon}")
+                line = f"- {variasi}: {harga_diskon}"
             elif harga_asli:
-                lines.append(f"- {variasi}: {harga_asli}")
+                line = f"- {variasi}: {harga_asli}"
+            else:
+                continue
+            entries.append((_variant_group_key(raw_var), line))
 
-        chunk: dict[str, Any] = {
-            "id": f"price-{pid}",
-            "type": "price",
-            "title": f"Harga & varian: {nama}",
-            "text": "\n".join(lines),
-        }
-        if url:
-            chunk["url"] = url
-        chunks.append(chunk)
+        full_text = "\n".join([header] + [line for _, line in entries])
+        if len(full_text) <= max_chars:
+            chunk: dict[str, Any] = {
+                "id": f"price-{pid}",
+                "type": "price",
+                "title": f"Harga & varian: {nama_short}",
+                "text": full_text,
+            }
+            if url:
+                chunk["url"] = url
+            chunks.append(chunk)
+            continue
+
+        # Split by pack/size groups while keeping each chunk <= max_chars.
+        by_group: dict[str, list[str]] = defaultdict(list)
+        group_order: list[str] = []
+        for gkey, line in entries:
+            if gkey not in by_group:
+                group_order.append(gkey)
+            by_group[gkey].append(line)
+
+        part_lines_list: list[tuple[list[str], list[str]]] = []
+        cur_groups: list[str] = []
+        cur_lines: list[str] = []
+        cur_len = len(header) + 20
+
+        for gkey in group_order:
+            glines = by_group[gkey]
+            g_len = sum(len(l) + 1 for l in glines)
+            if cur_lines and cur_len + g_len > max_chars:
+                part_lines_list.append((cur_groups, cur_lines))
+                cur_groups = []
+                cur_lines = []
+                cur_len = len(header) + 20
+
+            # If a single group itself exceeds max_chars, split line-by-line within that group.
+            if len(header) + 20 + g_len > max_chars:
+                for l in glines:
+                    if cur_lines and cur_len + len(l) + 1 > max_chars:
+                        part_lines_list.append((cur_groups or [gkey], cur_lines))
+                        cur_groups = []
+                        cur_lines = []
+                        cur_len = len(header) + 20
+                    if gkey not in cur_groups:
+                        cur_groups.append(gkey)
+                    cur_lines.append(l)
+                    cur_len += len(l) + 1
+            else:
+                cur_groups.append(gkey)
+                cur_lines.extend(glines)
+                cur_len += g_len
+
+        if cur_lines:
+            part_lines_list.append((cur_groups, cur_lines))
+
+        for idx, (glabels, plines) in enumerate(part_lines_list, start=1):
+            label_str = ", ".join(glabels[:4])
+            part_header = f"{header} [{label_str}]"
+            cid = f"price-{pid}" if idx == 1 else f"price-{pid}-p{idx}"
+            title = (
+                f"Harga & varian: {nama_short}"
+                if idx == 1
+                else f"Harga & varian: {nama_short} ({label_str})"
+            )
+            chunk = {
+                "id": cid,
+                "type": "price",
+                "title": title,
+                "text": "\n".join([part_header] + plines),
+            }
+            if url:
+                chunk["url"] = url
+            chunks.append(chunk)
 
     return chunks
 

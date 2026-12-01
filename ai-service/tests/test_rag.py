@@ -6,12 +6,14 @@ import os
 import sys
 import time
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import faiss
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
+from google.genai import errors as genai_errors
 
 os.environ["RAG_SKIP_WARMUP"] = "1"
 AI_SERVICE_DIR = Path(__file__).resolve().parent.parent
@@ -21,6 +23,7 @@ if str(AI_SERVICE_DIR) not in sys.path:
 import ingest
 from app.main import EXPECTED_API_KEY, app
 from app.rag.config import RAGConfig
+from app.rag.gemini_client import EMBED_CACHE_MAXSIZE, GeminiClient
 from app.rag.router import RAGService, get_rag_service
 from app.rag.store import VectorStore
 
@@ -66,8 +69,8 @@ def test_ingest_real_data_chunk_counts_and_filters():
     for c in chunks:
         counts[c["type"]] = counts.get(c["type"], 0) + 1
 
-    assert counts == {"product": 54, "price": 53, "fact": 5, "gap": 3}
-    assert len(chunks) == 115
+    assert counts == {"product": 54, "price": 55, "fact": 5, "gap": 3}
+    assert len(chunks) == 117
 
     ids = {c["id"] for c in chunks}
     # Gift product excluded from both product and price chunks.
@@ -79,18 +82,22 @@ def test_ingest_real_data_chunk_counts_and_filters():
     fact_cm = next(c for c in chunks if c["id"] == "fact-ukuran-cm")
     assert "Ukuran dalam cm berbeda tiap produk" in fact_cm["text"]
 
+    # Compact price chunks should stay around <= 1200 chars (tiny tolerance for header).
+    price_chunks = [c for c in chunks if c["type"] == "price"]
+    assert max(len(c["text"]) for c in price_chunks) <= 1250
+
 
 def test_ingest_uses_clean_deskripsi_groups_prices_and_writes_store(tmp_path: Path):
     products_csv = tmp_path / "products.csv"
     products_csv.write_text(
         "id_produk,nama_produk,url,kategori,bahan,harga_min,harga_max,stok,terjual,rating,total_ulasan,deskripsi,clean_deskripsi,info_pengiriman\n"
-        '123,Kaos Kaki Test,https://shopee.co.id/123,Kaos Kaki,Nilon,Rp30.000,Rp80.000,100,50,4.9,20,"BASA_BASI_MENTAH","Comp- M 32 s/d 34 Cm","Senin-Sabtu"\n',
+        '123,Kaos Kaki Test //nilonjari/spamseo,https://shopee.co.id/123,Kaos Kaki,Nilon,Rp30.000,Rp80.000,100,50,4.9,20,"BASA_BASI_MENTAH","Comp- M 32 s/d 34 Cm","Senin-Sabtu"\n',
         encoding="utf-8",
     )
     details_csv = tmp_path / "details.csv"
     details_csv.write_text(
         "id_produk,variasi,harga_asli,diskon,harga_diskon\n"
-        '123,"12 Pasang Hitam Uk M","Rp84,000",0.22,"Rp65,520"\n'
+        '123,"12 Pasang Hitam Uk M,Tdk Merincikan Warna","Rp84,000",0.22,"Rp65,520"\n'
         '123,"12 Pasang Hitam Uk L","Rp88,000",0.22,"Rp68,640"\n'
         '123,"6 Pasang Hitam Uk XL","","","Rp0"\n',
         encoding="utf-8",
@@ -129,9 +136,63 @@ def test_ingest_uses_clean_deskripsi_groups_prices_and_writes_store(tmp_path: Pa
 
     price_chunks = [c for c in store.chunks if c["type"] == "price"]
     assert len(price_chunks) == 1
-    assert "12 Pasang Hitam Uk M: Rp65,520 (harga asli Rp84,000, diskon 22%)" in price_chunks[0]["text"]
-    assert "12 Pasang Hitam Uk L: Rp68,640 (harga asli Rp88,000, diskon 22%)" in price_chunks[0]["text"]
-    assert "harga belum tersedia di etalase" in price_chunks[0]["text"]
+    assert "spamseo" not in price_chunks[0]["text"]
+    assert "Tdk Merincikan Warna" not in price_chunks[0]["text"]
+    assert "12 Pasang Hitam Uk M: Rp65,520 (asli Rp84,000, -22%)" in price_chunks[0]["text"]
+    assert "12 Pasang Hitam Uk L: Rp68,640 (asli Rp88,000, -22%)" in price_chunks[0]["text"]
+    assert "6 Pasang Hitam Uk XL: belum tersedia" in price_chunks[0]["text"]
+
+
+def test_ingest_splits_large_price_chunk_by_pack_size(tmp_path: Path):
+    details_csv = tmp_path / "details.csv"
+    lines = ["id_produk,variasi,harga_asli,diskon,harga_diskon"]
+    for i in range(15):
+        lines.append(f'999,"12 Pasang Muslimah Polos Warna Varian-{i:02d} Uk L","Rp95,000",0.25,"Rp71,250"')
+    for i in range(15):
+        lines.append(f'999,"6 Pasang Muslimah Polos Warna Varian-{i:02d} Uk M","Rp55,000",0.20,"Rp44,000"')
+    details_csv.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    products_by_id = {"999": {"nama_produk": "Kaos Kaki Banyak Varian", "url": "https://shopee.co.id/999"}}
+    price_chunks = ingest.load_price_chunks(details_csv, products_by_id, max_chars=1200)
+    assert len(price_chunks) >= 2
+    assert price_chunks[0]["id"] == "price-999"
+    assert price_chunks[1]["id"] == "price-999-p2"
+    assert all(len(c["text"]) <= 1250 for c in price_chunks)
+
+
+def test_gemini_client_lru_cache_and_disabled_sdk_retry():
+    fake_sdk = MagicMock()
+    fake_sdk.models.embed_content.return_value = SimpleNamespace(
+        embeddings=[SimpleNamespace(values=[1.0, 0.0, 0.0, 0.0])]
+    )
+    fake_sdk.models.generate_content.return_value = SimpleNamespace(text="Jawaban singkat.")
+
+    cfg = RAGConfig(gemini_api_key="test-key", embed_dim=4)
+    gc = GeminiClient(cfg, client=fake_sdk, disable_sdk_retry=True)
+    assert gc.embed_cache_info()["maxsize"] == EMBED_CACHE_MAXSIZE == 256
+
+    v1 = gc.embed("Bahannya apa?", task_type="RETRIEVAL_QUERY")
+    v2 = gc.embed("  bahannya   apa?  ", task_type="RETRIEVAL_QUERY")
+    assert np.allclose(v1, v2)
+    assert fake_sdk.models.embed_content.call_count == 1
+    info = gc.embed_cache_info()
+    assert info["hits"] == 1 and info["misses"] == 1 and info["currsize"] == 1
+
+    # Verify SDK internal retry is disabled (attempts == 1).
+    embed_cfg = fake_sdk.models.embed_content.call_args.kwargs["config"]
+    assert embed_cfg.http_options.retry_options.attempts == 1
+
+    out = gc.generate("sys", "user")
+    assert out == "Jawaban singkat."
+    gen_cfg = fake_sdk.models.generate_content.call_args.kwargs["config"]
+    assert gen_cfg.http_options.retry_options.attempts == 1
+
+
+def test_rag_timeout_s_configurable_with_default_2_2(monkeypatch):
+    monkeypatch.delenv("RAG_TIMEOUT_S", raising=False)
+    assert RAGConfig.from_env().timeout_s == 2.2
+    monkeypatch.setenv("RAG_TIMEOUT_S", "3.5")
+    assert RAGConfig.from_env().timeout_s == 3.5
 
 
 def test_answer_without_or_invalid_key_returns_401(client: TestClient):
@@ -159,11 +220,11 @@ def test_answer_validation_errors_return_422(client: TestClient):
 def test_answer_below_threshold_skips_llm_and_returns_ungrounded(client: TestClient):
     store = _build_in_memory_store(dim=8)
     fake_gemini = MagicMock()
-    # Orthogonal vector to stored hot_index 0 and 1 -> score == 0.0 < 0.55.
+    # Orthogonal vector to stored hot_index 0 and 1 -> score == 0.0 < 0.66.
     fake_gemini.embed.return_value = _make_unit_vector(8, 5)
     fake_gemini.generate.return_value = "SHOULD NOT BE CALLED"
 
-    cfg = RAGConfig(gemini_api_key="test-key", min_score=0.55, timeout_s=2.2)
+    cfg = RAGConfig(gemini_api_key="test-key", min_score=0.66, timeout_s=2.2)
     service = RAGService(config=cfg, store=store, gemini=fake_gemini)
     app.dependency_overrides[get_rag_service] = lambda: service
 
@@ -192,7 +253,7 @@ def test_answer_gemini_timeout_returns_504(client: TestClient):
 
     fake_gemini.generate.side_effect = _slow_generate
 
-    cfg = RAGConfig(gemini_api_key="test-key", min_score=0.55, timeout_s=0.05)
+    cfg = RAGConfig(gemini_api_key="test-key", min_score=0.66, timeout_s=0.05)
     service = RAGService(config=cfg, store=store, gemini=fake_gemini)
     app.dependency_overrides[get_rag_service] = lambda: service
 
@@ -202,6 +263,25 @@ def test_answer_gemini_timeout_returns_504(client: TestClient):
         json={"question": "bahannya apa?"},
     )
     assert res.status_code == 504
+
+
+def test_answer_upstream_gemini_error_fails_fast_with_503(client: TestClient):
+    store = _build_in_memory_store(dim=8)
+    fake_gemini = MagicMock()
+    fake_gemini.embed.side_effect = genai_errors.APIError(
+        429, {"error": {"code": 429, "message": "rate limited"}}
+    )
+
+    cfg = RAGConfig(gemini_api_key="test-key", min_score=0.66, timeout_s=2.2)
+    service = RAGService(config=cfg, store=store, gemini=fake_gemini)
+    app.dependency_overrides[get_rag_service] = lambda: service
+
+    res = client.post(
+        "/answer",
+        headers={"X-API-Key": EXPECTED_API_KEY},
+        json={"question": "bahannya apa?"},
+    )
+    assert res.status_code == 503
 
 
 def test_answer_missing_store_or_api_key_returns_503(client: TestClient):
@@ -230,7 +310,7 @@ def test_answer_200_always_returns_non_empty_answer_and_sources(client: TestClie
     fake_gemini.embed.return_value = _make_unit_vector(8, 0)
     fake_gemini.generate.return_value = "Kaos kaki ini berbahan nilon dan spandex."
 
-    cfg = RAGConfig(gemini_api_key="test-key", min_score=0.55, timeout_s=2.2)
+    cfg = RAGConfig(gemini_api_key="test-key", min_score=0.66, timeout_s=2.2)
     service = RAGService(config=cfg, store=store, gemini=fake_gemini)
     app.dependency_overrides[get_rag_service] = lambda: service
 

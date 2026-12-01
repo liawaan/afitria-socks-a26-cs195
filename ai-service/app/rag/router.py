@@ -10,6 +10,7 @@ import time
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException
+from google.genai import errors as genai_errors
 from pydantic import BaseModel, Field, StringConstraints
 
 from .config import RAGConfig
@@ -223,3 +224,12 @@ async def answer_question(
             service.config.timeout_s,
         )
         raise HTTPException(status_code=504, detail="Gemini request timed out")
+    except genai_errors.APIError as exc:
+        elapsed_ms = (time.perf_counter() - t_req_start) * 1000.0
+        code = getattr(exc, "code", None)
+        logger.warning(
+            "rag_answer upstream Gemini error (code=%s) after %.1fms",
+            code,
+            elapsed_ms,
+        )
+        raise HTTPException(status_code=503, detail="Upstream Gemini service error")
