@@ -180,6 +180,21 @@ def _md_escape(text: str, max_len: int = 120) -> str:
     return clean
 
 
+BASELINE_PREV_RUN = {
+    "date": "2026-11-25",
+    "config": "RAG_TOP_K=3, RAG_MIN_SCORE=0.66, RAG_TIMEOUT_S=2.2 (tanpa LRU cache, retry SDK aktif, chunk harga belum diringkas)",
+    "spec": "18/22 (81.8%)",
+    "gap": "3/5 (60.0%)",
+    "out_of_scope": "10/10 (100.0%)",
+    "total": "31/37 (83.8%)",
+    "timeout": "6/37 (16.2%)",
+    "p50_all_ms": 1629,
+    "p95_all_ms": 2205,
+    "p50_ok_ms": 1527,
+    "p95_ok_ms": 2024,
+}
+
+
 def write_report(
     output_path: Path,
     *,
@@ -197,11 +212,18 @@ def write_report(
     for r in results:
         by_type.setdefault(r["type"], []).append(r)
 
-    latencies = [float(r["latency_ms"]) for r in results if r["status_code"] == 200]
-    p50 = percentile(latencies, 50)
-    p95 = percentile(latencies, 95)
-    max_lat = max(latencies) if latencies else 0.0
+    all_latencies = [float(r["latency_ms"]) for r in results]
+    ok_latencies = [float(r["latency_ms"]) for r in results if r["status_code"] == 200]
+    p50_all = percentile(all_latencies, 50)
+    p95_all = percentile(all_latencies, 95)
+    max_all = max(all_latencies) if all_latencies else 0.0
+    p50_ok = percentile(ok_latencies, 50)
+    p95_ok = percentile(ok_latencies, 95)
+    max_ok = max(ok_latencies) if ok_latencies else 0.0
+
+    total_n = len(results)
     timeout_count = sum(1 for r in results if r["status_code"] == 504)
+    timeout_pct = (timeout_count / total_n * 100.0) if total_n else 0.0
     error_count = sum(1 for r in results if r["status_code"] not in (200, 504))
 
     def _rate(items: list[dict[str, Any]]) -> tuple[int, int, float]:
@@ -219,8 +241,8 @@ def write_report(
         "# Evaluasi Layanan RAG `/answer` — Afitria Socks (A26-CS195)",
         "",
         f"- **Tanggal:** {date.today().isoformat()}",
-        f"- **Model Chat:** `{chat_model}` (`temperature=0.2`, `thinking_level=minimal`, `max_output_tokens=256`)",
-        f"- **Model Embedding:** `{embed_model}` (`output_dimensionality=768`, `IndexFlatIP` cosine)",
+        f"- **Model Chat:** `{chat_model}` (`temperature=0.2`, `thinking_level=minimal`, `max_output_tokens=256`, SDK retry disabled `attempts=1`)",
+        f"- **Model Embedding:** `{embed_model}` (`output_dimensionality=768`, `IndexFlatIP` cosine, LRU cache maks 256 query)",
         f"- **Konfigurasi Retrieval:** `RAG_TOP_K={top_k}`, `RAG_MIN_SCORE={active_threshold:.2f}`, `RAG_TIMEOUT_S={timeout_s}`",
         f"- **Status Set Uji:** `{dataset_meta.get('status', 'draft')}` — {dataset_meta.get('note', '')}",
         "",
@@ -248,18 +270,22 @@ def write_report(
             f"- **Rekomendasi hasil kalibrasi:** `RAG_MIN_SCORE={recommended_threshold:.2f}` (dipakai pada run ini: `{active_threshold:.2f}`).",
             "- Nilai ini memisahkan skor pertanyaan luar konteks agar langsung ditahan oleh penjaga skor (`grounded=false`, tanpa memanggil LLM) sekaligus menjaga pertanyaan spesifikasi dan gap tetap lolos ke LLM.",
             "",
-            "## 2. Ringkasan Hasil Evaluasi",
+            "## 2. Ringkasan Hasil Evaluasi & Perbandingan vs Baseline Sebelumnya",
             "",
-            "| Metrik / Kelompok | Hasil | Target | Status |",
-            "|---|---|---|---|",
-            f"| Spesifikasi (`spec`) | {spec_p}/{spec_t} ({spec_pct:.1f}%) | ≥ 80% | {'PASS' if spec_pct >= 80.0 else 'FAIL'} |",
-            f"| Keterbatasan Info (`gap`) | {gap_p}/{gap_t} ({gap_pct:.1f}%) | Mengakui info belum tersedia | {'PASS' if gap_pct >= 80.0 else 'FAIL'} |",
-            f"| Luar Konteks (`out_of_scope`) | {oos_p}/{oos_t} ({oos_pct:.1f}%) | 10/10 (100%) ditolak | {'PASS' if oos_p == oos_t and oos_t > 0 else 'FAIL'} |",
-            f"| **Total Keseluruhan** | **{all_p}/{all_t} ({all_pct:.1f}%)** | — | — |",
-            f"| Latensi p50 (HTTP 200) | {p50:.0f} ms | — | — |",
-            f"| Latensi p95 (HTTP 200) | {p95:.0f} ms | < 2200 ms | {'PASS' if p95 < 2200.0 and latencies else 'FAIL'} |",
-            f"| Latensi Maks (HTTP 200) | {max_lat:.0f} ms | < 2200 ms | {'PASS' if max_lat < 2200.0 and latencies else 'WARN'} |",
-            f"| Timeout (HTTP 504) / Error lain | {timeout_count} / {error_count} | 0 / 0 | {'PASS' if timeout_count == 0 and error_count == 0 else 'WARN'} |",
+            f"Perbandingan run saat ini ({date.today().isoformat()}) terhadap baseline sebelumnya ({BASELINE_PREV_RUN['date']}: {BASELINE_PREV_RUN['config']}):",
+            "",
+            "| Metrik / Kelompok | Sebelumnya (`2026-11-25`) | Saat Ini | Target | Status |",
+            "|---|---|---|---|---|",
+            f"| Spesifikasi (`spec`) | {BASELINE_PREV_RUN['spec']} | **{spec_p}/{spec_t} ({spec_pct:.1f}%)** | ≥ 80% | {'PASS' if spec_pct >= 80.0 else 'FAIL'} |",
+            f"| Keterbatasan Info (`gap`) | {BASELINE_PREV_RUN['gap']} | **{gap_p}/{gap_t} ({gap_pct:.1f}%)** | Mengakui info belum tersedia | {'PASS' if gap_pct >= 80.0 else 'FAIL'} |",
+            f"| Luar Konteks (`out_of_scope`) | {BASELINE_PREV_RUN['out_of_scope']} | **{oos_p}/{oos_t} ({oos_pct:.1f}%)** | 10/10 (100%) ditolak | {'PASS' if oos_p == oos_t and oos_t > 0 else 'FAIL'} |",
+            f"| **Total Keseluruhan** | {BASELINE_PREV_RUN['total']} | **{all_p}/{all_t} ({all_pct:.1f}%)** | — | — |",
+            f"| Persentase Timeout (`HTTP 504`) | {BASELINE_PREV_RUN['timeout']} | **{timeout_count}/{total_n} ({timeout_pct:.1f}%)** | 0% | {'PASS' if timeout_count == 0 else 'WARN'} |",
+            f"| Error non-504 (`HTTP 503`/lain) | 0 | **{error_count}** | 0 | {'PASS' if error_count == 0 else 'WARN'} |",
+            f"| Latensi p50 (**semua request, termasuk timeout**) | {BASELINE_PREV_RUN['p50_all_ms']} ms | **{p50_all:.0f} ms** | — | — |",
+            f"| Latensi p95 (**semua request, termasuk timeout**) | {BASELINE_PREV_RUN['p95_all_ms']} ms | **{p95_all:.0f} ms** | < 2200 ms | {'PASS' if p95_all < 2200.0 and all_latencies else 'WARN'} |",
+            f"| Latensi Maks (**semua request**) | 2207 ms | **{max_all:.0f} ms** | < 2200 ms | {'PASS' if max_all < 2200.0 and all_latencies else 'WARN'} |",
+            f"| Latensi p50 / p95 (HTTP 200 saja) | {BASELINE_PREV_RUN['p50_ok_ms']} ms / {BASELINE_PREV_RUN['p95_ok_ms']} ms | **{p50_ok:.0f} ms / {p95_ok:.0f} ms** (maks {max_ok:.0f} ms) | < 2200 ms | {'PASS' if p95_ok < 2200.0 and ok_latencies else 'FAIL'} |",
             "",
             "## 3. Hasil Per Pertanyaan",
             "",
