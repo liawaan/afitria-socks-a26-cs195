@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { config } from '../config';
+import { logAssistantQuery } from '../db/client';
 import { querySchema } from '../schemas/query';
 import type { Action, Deps, Intent } from '../types';
 
@@ -26,6 +27,18 @@ export function assistantRouter(deps: Deps): Router {
     }
     try {
       const result = await deps.answer(value.message);
+      // Best-effort: the answer must reach the user even if the audit log fails.
+      try {
+        await logAssistantQuery({
+          query: value.message,
+          intent: result.intent,
+          confidence: result.confidence,
+          source: result.source,
+          degraded: result.degraded,
+        });
+      } catch (error) {
+        console.warn('[assistant] could not log query:', (error as Error).message);
+      }
       return res.json({
         intent: result.intent,
         confidence: result.confidence,

@@ -37,38 +37,114 @@ export async function templateAnswer(message: string): Promise<AssistantAnswer> 
   return { intent, confidence, reply: replyFor(intent, message), source: 'template', degraded: false };
 }
 
-async function post(path: string, body: unknown): Promise<never | Record<string, unknown>> {
+const INTENTS: readonly Intent[] = ['tanya_produk', 'beli_eceran', 'order_grosir', 'lainnya'];
+
+function isIntent(value: unknown): value is Intent {
+  return typeof value === 'string' && (INTENTS as readonly string[]).includes(value);
+}
+
+// Kegagalan proxy dibedakan supaya kebijakan percobaan ulang tidak menebak-nebak:
+// 5xx/429/galat jaringan layak diulang, sedangkan timeout, 4xx, dan balasan rusak tidak.
+class AiHttpError extends Error {
+  constructor(readonly status: number) {
+    super(`ai responded ${status}`);
+    this.name = 'AiHttpError';
+  }
+}
+
+class AiTimeoutError extends Error {
+  constructor(readonly timeoutMs: number) {
+    super(`ai request timed out after ${timeoutMs}ms`);
+    this.name = 'AiTimeoutError';
+  }
+}
+
+class AiInvalidResponseError extends Error {
+  constructor(detail: string) {
+    super(`invalid ai response: ${detail}`);
+    this.name = 'AiInvalidResponseError';
+  }
+}
+
+function isRetryable(err: unknown): boolean {
+  if (err instanceof AiTimeoutError || err instanceof AiInvalidResponseError) return false;
+  if (err instanceof AiHttpError) return err.status >= 500 || err.status === 429;
+  return true; // ECONNREFUSED, socket reset, dan sejenisnya biasanya sesaat
+}
+
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+async function postOnce(path: string, body: unknown): Promise<Record<string, unknown>> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), config.ai.timeoutMs);
   try {
-    const res = await fetch(`${config.ai.url}${path}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-API-Key': config.ai.key },
-      body: JSON.stringify(body),
-      signal: controller.signal,
-    });
-    if (!res.ok) throw new Error(`ai responded ${res.status}`);
-    return (await res.json()) as Record<string, unknown>;
+    let res: Response;
+    try {
+      res = await fetch(`${config.ai.url}${path}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-API-Key': config.ai.key },
+        body: JSON.stringify(body),
+        signal: controller.signal,
+      });
+    } catch (err) {
+      if (controller.signal.aborted) throw new AiTimeoutError(config.ai.timeoutMs);
+      throw err;
+    }
+    if (!res.ok) throw new AiHttpError(res.status);
+    let payload: unknown;
+    try {
+      payload = await res.json();
+    } catch (err) {
+      if (controller.signal.aborted) throw new AiTimeoutError(config.ai.timeoutMs);
+      throw new AiInvalidResponseError(`${path} did not return JSON`);
+    }
+    if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) {
+      throw new AiInvalidResponseError(`${path} returned ${Array.isArray(payload) ? 'an array' : typeof payload}`);
+    }
+    return payload as Record<string, unknown>;
   } finally {
     clearTimeout(timer);
   }
 }
 
+async function post(path: string, body: unknown): Promise<Record<string, unknown>> {
+  const attempts = Math.max(1, config.ai.retries + 1);
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await postOnce(path, body);
+    } catch (err) {
+      if (attempt >= attempts || !isRetryable(err)) throw err;
+      console.warn(`[ai] ${path} attempt ${attempt}/${attempts} failed, retrying: ${(err as Error).message}`);
+      await sleep(config.ai.retryDelayMs * attempt);
+    }
+  }
+}
+
+function normalizeConfidence(raw: unknown): number {
+  const value = Number(raw);
+  if (!Number.isFinite(value)) return 0;
+  return Math.min(1, Math.max(0, value));
+}
+
 async function realAnswer(message: string): Promise<AssistantAnswer> {
   const predicted = await post('/predict-intent', { text: message });
-  const intent = String(predicted.intent ?? 'lainnya') as Intent;
-  const confidence = Number(predicted.confidence ?? 0);
-  if (intent !== 'tanya_produk') {
-    return { intent, confidence, reply: replyFor(intent, message), source: 'rag', degraded: false };
+  const rawIntent = predicted.intent;
+  if (!isIntent(rawIntent)) {
+    throw new AiInvalidResponseError(`unknown intent ${JSON.stringify(rawIntent)}`);
+  }
+  const confidence = normalizeConfidence(predicted.confidence);
+  if (rawIntent !== 'tanya_produk') {
+    return { intent: rawIntent, confidence, reply: replyFor(rawIntent, message), source: 'rag', degraded: false };
   }
   const answered = await post('/answer', { question: message });
-  return {
-    intent,
-    confidence,
-    reply: String(answered.answer ?? answerFromKnowledge(message)),
-    source: 'rag',
-    degraded: false,
-  };
+  const reply = answered.answer;
+  if (typeof reply !== 'string' || reply.trim() === '') {
+    // Intent tetap dari AI, tetapi teks jawabannya tidak bisa dipakai: jawab dari
+    // basis pengetahuan terverifikasi dan tandai degradasi supaya terlihat di audit log.
+    console.warn('[ai] /answer returned no usable reply, using verified knowledge');
+    return { intent: rawIntent, confidence, reply: answerFromKnowledge(message), source: 'template', degraded: true };
+  }
+  return { intent: rawIntent, confidence, reply, source: 'rag', degraded: false };
 }
 
 export async function answer(message: string): Promise<AssistantAnswer> {

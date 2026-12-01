@@ -77,7 +77,10 @@ describe('App', () => {
 
     expect(await screen.findByText(/katalog belum bisa dimuat/i)).toBeInTheDocument()
     fireEvent.click(screen.getAllByRole('button', { name: 'Coba lagi' })[0])
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3))
+    // Count only catalog requests: the page has other sections (stats) that fetch on their own.
+    const catalogCalls = () =>
+      fetchMock.mock.calls.filter(([url]) => String(url).includes('/catalog')).length
+    await waitFor(() => expect(catalogCalls()).toBe(3))
   })
 })
 

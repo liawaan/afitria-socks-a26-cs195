@@ -11,6 +11,7 @@ export const site = {
   nav: {
     skip: 'Lewati ke isi halaman',
     cta: 'Pesan partai besar',
+    story: 'Cerita toko',
   },
   hero: {
     headline: 'Kaos kaki jempol nilon, produksi sendiri di Bekasi',
@@ -140,6 +141,18 @@ export const site = {
       variantId: 'Pilih salah satu varian.',
       dozens: 'Jumlah lusin harus angka 1 sampai 500.',
     },
+  },
+  stats: {
+    eyebrow: 'Angka toko',
+    title: 'Yang sudah terjadi di etalase',
+    intro:
+      'Angka di bawah diambil dari etalase publik toko dan dihitung ulang dari data panen, bukan perkiraan pemasaran.',
+    sourceLabel: 'Sumber',
+    harvestLabel: 'panen',
+    unverifiedNote: 'Ditandai belum terverifikasi: angka perkiraan, bukan angka etalase.',
+    loading: 'Memuat angka toko…',
+    error: 'Angka toko gagal dimuat.',
+    retry: 'Coba lagi',
   },
   footer: {
     addressTitle: 'Alamat workshop',

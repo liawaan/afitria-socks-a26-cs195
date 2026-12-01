@@ -30,3 +30,21 @@ If you are developing a production application, we recommend enabling type-aware
 ```
 
 See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+
+## Halaman profil statis di `/profil/`
+
+`public/profil/` adalah salinan apa adanya dari `docs/design/previews/e.html` (halaman profil v5
+yang sudah lolos audit desain) beserta aset yang dipakainya: `assets/system.css`, `assets/system.js`,
+`assets/ui/cards.css`, `assets/motion/`, `assets/backgrounds/backgrounds.css`,
+`assets/layout/layout.css`, `assets/icons/icon.css`, `assets/moments/` (`moments.js` dan `lib.js`
+diimpor `system.js` saat jalan, `word-highlight/` adalah moment yang dipakai halaman) dan
+`assets/img/store/` (tiga foto + favicon).
+
+Vite menyalin `public/` ke `dist/` tanpa mengubahnya, jadi host statis menyajikan
+`dist/profil/index.html` di `/profil/`; `vite dev` dan `vite preview` memetakan rute itu lewat
+plugin kecil di `vite.config.ts` (fallback SPA mereka menjawab `/profil/` dengan shell aplikasi).
+
+Jangan menyunting isi `public/profil/`. Kalau `e.html` berubah, salin ulang seluruh berkasnya
+(dengan struktur dan nama yang sama) lalu jalankan tes: `src/profil/profil-page.test.ts` gagal
+begitu salinan itu menyimpang dari `docs/design/previews/e.html`, ada path aset absolut, atau ada
+berkas aset yang hilang.

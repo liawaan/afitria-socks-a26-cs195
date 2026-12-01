@@ -1,0 +1,33 @@
+# Render blueprint for the A26-CS195 gateway (free tier).
+# Deploy: Render dashboard → New → Blueprint → pick liawaan/afitria-socks-a26-cs195.
+# Values marked `sync: false` are secrets/URLs to be filled in the dashboard, never committed:
+#   WA_NUMBER            nomor pengelola (hanya angka, tanpa +)
+#   ALLOWED_ORIGINS      https://afitria-socks.pages.dev
+#   DATABASE_URL         libsql://… dari `turso db show afitria --url`
+#   DATABASE_AUTH_TOKEN  dari `turso db tokens create afitria`
+services:
+  - type: web
+    name: afitria-gateway
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: backend-gateway
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "20.11.1"
+      - key: AI_MODE
+        value: mock
+      - key: SHOPEE_URL
+        value: https://shopee.co.id/afitria89
+      - key: WA_NUMBER
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_AUTH_TOKEN
+        sync: false
