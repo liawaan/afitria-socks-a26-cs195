@@ -14,7 +14,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env", override=True)
 
 EXPECTED_API_KEY = os.getenv("AI_SERVICE_KEY") or "dev-secret-key"
-MODEL_PATH = Path(os.getenv("INTENT_MODEL_PATH", BASE_DIR / "models" / "baseline_model.joblib"))
+MODEL_PATH = Path(os.getenv("INTENT_MODEL_PATH", BASE_DIR / "models" / "intent_model.joblib"))
 LABELS_PATH = Path(os.getenv("INTENT_LABELS_PATH", BASE_DIR / "intent_labels.json"))
 
 with open(LABELS_PATH, "r", encoding="utf-8") as f:
