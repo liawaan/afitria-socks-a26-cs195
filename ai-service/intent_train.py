@@ -20,7 +20,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_PATH = BASE_DIR / "data" / "class_intent.csv"
 LABELS_PATH = BASE_DIR / "ai-service" / "intent_labels.json"
 MODEL_DIR = BASE_DIR / "ai-service" / "models"
-MODEL_PATH = os.path.join(MODEL_DIR, "baseline_model.joblib")
+MODEL_PATH = os.path.join(MODEL_DIR, "intent_model.joblib")
 
 def main():
     random.seed(42)
