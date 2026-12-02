@@ -6,7 +6,7 @@
   "labels": [
     {
       "id": 0,
-      "name": "Beli_Eceran",
+      "name": "beli_eceran",
       "description": "Niat membeli produk dalam jumlah satuan atau pemakaian pribadi.",
       "examples": [
         "mau beli kaos kaki hitam 2 pasang dong",
@@ -15,7 +15,7 @@
     },
     {
       "id": 1,
-      "name": "Beli_Partai",
+      "name": "order_grosir",
       "description": "Niat membeli dalam jumlah besar, grosir, reseller, atau menanyakan harga kodian/lusinan.",
       "examples": [
         "kalau ambil 10 lusin buat dijual lagi harganya berapa?",
@@ -24,7 +24,7 @@
     },
     {
       "id": 2,
-      "name": "ProductFAQ",
+      "name": "tanya_product",
       "description": "Pertanyaan mengenai spesifikasi, bahan, ukuran, warna, atau cara perawatan produk.",
       "examples": [
         "bahan kaos kaki ini nilon atau katun?",
@@ -33,7 +33,7 @@
     },
     {
       "id": 3,
-      "name": "Stock_Check",
+      "name": "stock_check",
       "description": "Menanyakan ketersediaan barang, varian warna, atau ukuran yang ready saat ini.",
       "examples": [
         "warna abu-abu motif polos masih ready?",
@@ -42,7 +42,7 @@
     },
     {
       "id": 4,
-      "name": "Shipping_Info",
+      "name": "shipping_info",
       "description": "Pertanyaan seputar ekspedisi, ongkos kirim, jadwal pengiriman, atau estimasi sampai.",
       "examples": [
         "ongkir dari bekasi ke bandung berapa ya?",
@@ -51,7 +51,7 @@
     },
     {
       "id": 5,
-      "name": "PaymentFAQ",
+      "name": "payment_info",
       "description": "Pertanyaan mengenai metode pembayaran, rekening transfer, COD, atau konfirmasi pembayaran.",
       "examples": [
         "bisa bayar di tempat atau COD gak min?",
@@ -60,7 +60,7 @@
     },
     {
       "id": 6,
-      "name": "Cancel_Order",
+      "name": "cancel_order",
       "description": "Permintaan membatalkan pesanan atau mengubah detail pesanan sebelum dikirim.",
       "examples": [
         "min tolong batalin pesanan saya barusan salah pilih warna",
@@ -69,7 +69,7 @@
     },
     {
       "id": 7,
-      "name": "Complain_Return",
+      "name": "complaint_return",
       "description": "Keluhan barang rusak, salah kirim, jumlah kurang, atau pengajuan retur/refund setelah barang diterima.",
       "examples": [
         "paket udah sampai tapi kaos kakinya bolong satu",
@@ -78,7 +78,7 @@
     },
     {
       "id": 8,
-      "name": "Greeting_ChitChat",
+      "name": "greeting_chitchat",
       "description": "Sapaan pembuka, basa-basi, ucapan terima kasih, atau mengecek respons admin.",
       "examples": [
         "halo min selamat siang",
@@ -87,7 +87,7 @@
     },
     {
       "id": 9,
-      "name": "OutOfScope",
+      "name": "out_of_scope",
       "description": "Pesan di luar konteks toko, spam, teks tidak jelas, atau pertanyaan acak yang tidak relevan.",
       "examples": [
         "rekomendasi tempat makan enak di bekasi dong",
