@@ -21,6 +21,24 @@ with open(LABELS_PATH, "r", encoding="utf-8") as f:
 CONFIDENCE_THRESHOLD = LABEL_CONFIG["confidence_threshold"]
 FALLBACK_INTENT = LABEL_CONFIG["fallback_intent"]
 
+# Mapping 10 label model internal ke 4 label kontrak API (docs/API-CONTRACT.md).
+INTENT_10_TO_4: dict[str, str] = {
+    "productfaq": "tanya_produk",
+    "tanya_product": "tanya_produk",
+    "tanya_produk": "tanya_produk",
+    "stock_check": "tanya_produk",
+    "shipping_info": "tanya_produk",
+    "paymentfaq": "tanya_produk",
+    "payment_info": "tanya_produk",
+    "beli_eceran": "beli_eceran",
+    "beli_partai": "order_grosir",
+    "order_grosir": "order_grosir",
+}
+
+
+def map_intent_to_contract(raw_intent: str) -> str:
+    return INTENT_10_TO_4.get(raw_intent.strip().lower(), "lainnya")
+
 app = FastAPI(
     title="Afitria Socks AI Service (A26-CS195)",
     version="1.0.0",
@@ -68,7 +86,7 @@ def predict_intent(payload: PredictRequest, api_key: str = Depends(verify_api_ke
             predicted_intent = FALLBACK_INTENT
 
     return PredictResponse(
-        intent=predicted_intent,
+        intent=map_intent_to_contract(predicted_intent),
         confidence=round(confidence, 4)
     )
 

@@ -57,8 +57,8 @@ export default function AssistantWidget() {
 
     if (message.action === 'shopee') {
       return (
-        <p className="mt-2">
-          <a className="btn btn-quiet" href={shopeeUrl} target="_blank" rel="noopener noreferrer">
+        <p className="mt-3">
+          <a className="btn btn--secondary" href={shopeeUrl} target="_blank" rel="noopener noreferrer">
             {site.asisten.actionShopee}
           </a>
         </p>
@@ -67,8 +67,8 @@ export default function AssistantWidget() {
 
     if (message.action === 'form') {
       return (
-        <p className="mt-2">
-          <button type="button" className="btn btn-primary" onClick={goToWholesaleForm}>
+        <p className="mt-3">
+          <button type="button" className="btn btn--primary" onClick={goToWholesaleForm}>
             {site.asisten.actionForm}
           </button>
         </p>
@@ -77,20 +77,20 @@ export default function AssistantWidget() {
 
     if (message.action === 'decline') {
       return (
-        <div className="mt-2">
-          <p className="text-sm text-muted">{site.asisten.declineLead}</p>
+        <div className="mt-3">
+          <p className="widget-muted">{site.asisten.declineLead}</p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <button
               type="button"
-              className="btn btn-quiet"
+              className="btn btn--secondary"
               onClick={() => fillSample(site.asisten.sampleQuestions[0])}
             >
               {site.asisten.actionSpecs}
             </button>
-            <a className="btn btn-quiet" href={shopeeUrl} target="_blank" rel="noopener noreferrer">
+            <a className="btn btn--secondary" href={shopeeUrl} target="_blank" rel="noopener noreferrer">
               {site.asisten.actionShopee}
             </a>
-            <button type="button" className="btn btn-quiet" onClick={goToWholesaleForm}>
+            <button type="button" className="btn btn--secondary" onClick={goToWholesaleForm}>
               {site.asisten.actionForm}
             </button>
           </div>
@@ -102,32 +102,48 @@ export default function AssistantWidget() {
   }
 
   return (
-    <section id="asisten" className="border-t border-line py-14 sm:py-20">
-      <div className="page grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-        <div className="min-w-0">
-          <h2 className="text-display-s">{site.asisten.title}</h2>
-          <p className="mt-4 max-w-[52ch] text-muted">{site.asisten.hint}</p>
+    <section id="asisten" className="section widget-section" aria-labelledby="asisten-h">
+      <div className="wrap grid">
+        <div className="span-5">
+          <div className="section-head">
+            <h2 id="asisten-h">{site.asisten.title}</h2>
+          </div>
+          <p className="widget-muted max-w-[48ch]">{site.asisten.hint}</p>
           <p className="mt-6 text-sm font-medium" id="asisten-contoh-label">
             {site.asisten.sampleLabel}
           </p>
-          <div className="mt-2 flex flex-wrap items-center gap-2" role="group" aria-labelledby="asisten-contoh-label">
+          <div
+            className="mt-2 flex flex-wrap items-center gap-2"
+            role="group"
+            aria-labelledby="asisten-contoh-label"
+          >
             {site.asisten.sampleQuestions.map((question) => (
-              <button key={question} type="button" className="chip" onClick={() => fillSample(question)}>
+              <button
+                key={question}
+                type="button"
+                className="widget-chip"
+                onClick={() => fillSample(question)}
+              >
                 {question}
               </button>
             ))}
           </div>
         </div>
 
-        <div className="min-w-0">
-          <div className="panel" role="log" aria-live="polite" aria-label={site.asisten.transcriptLabel}>
+        <div className="span-7 start-6">
+          <div
+            className="widget-panel"
+            role="log"
+            aria-live="polite"
+            aria-label={site.asisten.transcriptLabel}
+          >
             {messages.length === 0 && !pending ? (
-              <p className="text-sm text-muted">{site.asisten.empty}</p>
+              <p className="widget-muted">{site.asisten.empty}</p>
             ) : (
-              <ol className="space-y-4">
+              <ol className="widget-log">
                 {messages.map((message, index) => (
                   <li key={`${message.role}-${index}`}>
-                    <p className="text-sm font-medium text-muted">
+                    <p className="widget-muted font-medium">
                       {message.role === 'user' ? site.asisten.youLabel : site.asisten.assistantLabel}
                     </p>
                     <p className="mt-1 whitespace-pre-line">{message.text}</p>
@@ -137,7 +153,7 @@ export default function AssistantWidget() {
               </ol>
             )}
             {pending && (
-              <p className="mt-4 text-sm text-muted" role="status">
+              <p className="mt-4 widget-muted" role="status">
                 {site.asisten.loading}
               </p>
             )}
@@ -146,7 +162,7 @@ export default function AssistantWidget() {
           {failed && (
             <button
               type="button"
-              className="btn btn-quiet mt-3"
+              className="btn btn--secondary mt-3"
               onClick={() => void ask(lastQuery.current, false)}
             >
               {site.asisten.retry}
@@ -154,14 +170,14 @@ export default function AssistantWidget() {
           )}
 
           <form className="mt-4" onSubmit={onSubmit}>
-            <label className="field-label" htmlFor="asisten-input">
+            <label className="widget-field-label" htmlFor="asisten-input">
               {site.asisten.inputLabel}
             </label>
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
               <input
                 id="asisten-input"
                 ref={inputRef}
-                className="field-input"
+                className="widget-input"
                 type="text"
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
@@ -169,7 +185,11 @@ export default function AssistantWidget() {
                 autoComplete="off"
                 maxLength={300}
               />
-              <button className="btn btn-primary" type="submit" disabled={pending || input.trim().length === 0}>
+              <button
+                className="btn btn--primary"
+                type="submit"
+                disabled={pending || input.trim().length === 0}
+              >
                 {pending ? site.asisten.loading : site.asisten.send}
               </button>
             </div>

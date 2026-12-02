@@ -1,126 +1,283 @@
+import { useState } from 'react'
 import AssistantWidget from './components/AssistantWidget'
-import CatalogSection from './components/CatalogSection'
-import MobileCta from './components/MobileCta'
-import StatsSection from './components/StatsSection'
 import WholesaleForm from './components/WholesaleForm'
 import { site } from './data/site'
 
 export default function App() {
-  const [address, , wholesaleChannel, openingHours] = site.profil.facts
+  const [navOpen, setNavOpen] = useState(false)
+
+  function closeNav() {
+    setNavOpen(false)
+  }
 
   return (
     <>
-      <a className="skip-link" href="#isi">
-        {site.nav.skip}
-      </a>
-
-      <header className="border-b border-line">
-        <div className="page flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4">
-          <div className="min-w-0">
-            <a className="wordmark inline-flex min-h-[44px] items-center" href="#beranda">
-              {site.brand}
+      <header className={navOpen ? 'nav is-open' : 'nav'}>
+        <div className="wrap nav__bar">
+          <a className="skip-link" href="#main">
+            Lewati ke isi
+          </a>
+          <a className="nav__logo" href="#top" onClick={closeNav}>
+            <span className="mark" data-mark="stack" aria-hidden="true" />
+            Afitria Socks
+          </a>
+          <nav className="nav__links" aria-label="Utama">
+            <div className="nav__item">
+              <a className="nav__link" href="#bukti" onClick={closeNav}>
+                Angka
+              </a>
+            </div>
+            <div className="nav__item">
+              <a className="nav__link" href="#terlaris" onClick={closeNav}>
+                Varian
+              </a>
+            </div>
+            <div className="nav__item">
+              <a className="nav__link" href="#cara-pesan" onClick={closeNav}>
+                Cara pesan
+              </a>
+            </div>
+            <div className="nav__item">
+              <a className="nav__link" href="#asisten" onClick={closeNav}>
+                Asisten
+              </a>
+            </div>
+          </nav>
+          <div className="nav__actions">
+            <a className="btn btn--primary" href="#form-partai-besar" onClick={closeNav}>
+              Pesan partai besar
             </a>
-            <p className="mt-1 text-sm text-muted">{site.tagline}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <a className="btn btn-secondary" href="/profil/" rel="noopener">
-              {site.nav.story}
-            </a>
-            <a className="btn btn-primary" href="#form-partai-besar">
-              {site.nav.cta}
-            </a>
-          </div>
+          <button
+            className="nav__toggle"
+            type="button"
+            aria-expanded={navOpen}
+            aria-label="Menu"
+            onClick={() => setNavOpen((open) => !open)}
+          >
+            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+              <path
+                d="M2 5h14M2 13h14"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+              />
+            </svg>
+          </button>
         </div>
       </header>
 
-      <main id="isi" tabIndex={-1}>
-        <section id="beranda" className="scroll-mt-4 pb-16 pt-12 sm:pb-24 sm:pt-16">
-          <div className="page grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
-            <div className="min-w-0">
-              <h1 className="text-display-s">{site.hero.headline}</h1>
-              <p className="mt-5 max-w-[58ch] text-md text-muted">{site.hero.sub}</p>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <a className="btn btn-primary" href="#form-partai-besar">
-                  {site.hero.primaryCta}
-                </a>
-                <a
-                  className="btn btn-quiet"
-                  href={site.links.shopee}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {site.hero.secondaryCta}
-                </a>
-              </div>
-            </div>
-
-            <div className="min-w-0 self-start">
-              <nav className="rule-heading" aria-labelledby="isi-halaman-label">
-                <h2 className="text-md" id="isi-halaman-label">
-                  {site.hero.contentsLabel}
-                </h2>
-                <ul className="mt-2 divide-y divide-line border-b border-line">
-                  {site.hero.contents.map((entry) => (
-                    <li key={entry.href}>
-                      <a className="link inline-flex min-h-[44px] items-center" href={entry.href}>
-                        {entry.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-              <p className="mt-5 text-sm">{site.hero.proof}</p>
-              <p className="mt-1 text-sm text-muted">{site.hero.proofSource}</p>
-            </div>
-          </div>
-        </section>
-
-        <section id="profil" className="scroll-mt-4 border-t border-line py-14 sm:py-20">
-          <div className="page grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-            <dl className="min-w-0 divide-y divide-line border-y border-line">
-              {site.profil.facts.map((fact) => (
-                <div key={fact.label} className="py-4">
-                  <dt className="text-sm text-muted">{fact.label}</dt>
-                  <dd className="mt-1">{fact.value}</dd>
-                </div>
-              ))}
-            </dl>
-            <div className="min-w-0">
-              <h2 className="text-display-s">{site.profil.title}</h2>
-              {site.profil.paragraphs.map((paragraph) => (
-                <p key={paragraph} className="mt-4 max-w-[65ch]">
-                  {paragraph}
-                </p>
-              ))}
-              <p className="mt-6 max-w-[65ch] text-sm text-muted">{site.profil.sourceNote}</p>
-            </div>
-          </div>
-        </section>
-
-        <CatalogSection />
-
-        <StatsSection />
-
-        <section id="spesifikasi" className="scroll-mt-4 border-t border-line py-14 sm:py-20">
-          <div className="page">
-            <h2 className="text-display-s">{site.spesifikasi.title}</h2>
-            <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
-              <div className="min-w-0">
-                <p className="max-w-[60ch]">{site.spesifikasi.status}</p>
-                <p className="mt-4 max-w-[60ch] text-sm text-muted">{site.spesifikasi.note}</p>
-                <a className="btn btn-quiet mt-6" href="#asisten">
-                  {site.spesifikasi.cta}
-                </a>
-              </div>
-              <dl className="min-w-0 self-start divide-y divide-line border-y border-line">
-                {site.spesifikasi.rows.map((row) => (
-                  <div key={row.label} className="flex flex-wrap justify-between gap-x-6 py-3">
-                    <dt className="text-sm text-muted">{row.label}</dt>
-                    <dd className="text-sm">{row.value}</dd>
+      <main id="main" tabIndex={-1}>
+        <section className="hero hero--word" data-enter aria-labelledby="hero-h">
+          <div className="wrap">
+            <div className="hero-text hero__in">
+              <h1 id="hero-h">
+                <span className="hero__num">61.514</span>Unit terjual dari satu etalase kaos kaki di
+                Babelan.
+              </h1>
+              <div className="grid hero__foot">
+                <div className="span-7">
+                  <p className="hero__lead">
+                    Dirajut di Babelan, Bekasi, dan dijual lewat Shopee <em>afitria89</em>. Angka
+                    itu batas bawah dari 47 listing pada 8 November 2026, “RB+” dibulatkan ke bawah.
+                  </p>
+                  <div className="btn-row">
+                    <a className="btn btn--primary" href="#form-partai-besar">
+                      Pesan partai besar
+                    </a>
+                    <a
+                      className="btn btn--secondary"
+                      href={site.links.shopee}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Buka etalase
+                    </a>
                   </div>
-                ))}
+                </div>
+              </div>
+              <dl className="hero__facts">
+                <div>
+                  <dt>Penilaian toko</dt>
+                  <dd>4,9 dari 5</dd>
+                </div>
+                <div>
+                  <dt>Ulasan</dt>
+                  <dd>26,9 rb</dd>
+                </div>
+                <div>
+                  <dt>Varian terpantau</dt>
+                  <dd>47</dd>
+                </div>
+                <div>
+                  <dt>Pengikut</dt>
+                  <dd>3,6 rb</dd>
+                </div>
               </dl>
             </div>
+          </div>
+        </section>
+
+        <section className="section" id="bukti" aria-labelledby="bukti-h">
+          <div className="wrap grid">
+            <div className="span-7">
+              <div className="section-head">
+                <h2 id="bukti-h">
+                  Angka etalase yang bisa diperiksa sendiri.{' '}
+                  <span className="muted">Semua berasal dari halaman toko, bukan perkiraan kami.</span>
+                </h2>
+              </div>
+              <ol className="rows rows--spec">
+                <li>
+                  <span className="rows__name">
+                    Unit terjual <small>batas bawah · 45 dari 47 listing</small>
+                  </span>
+                  <span className="rows__value">lebih dari 61.514</span>
+                </li>
+                <li>
+                  <span className="rows__name">
+                    Perkiraan paket terkirim <small>unit dibagi rata-rata 12 pasang per paket</small>
+                  </span>
+                  <span className="rows__value">sekitar 5.126</span>
+                </li>
+                <li>
+                  <span className="rows__name">Varian di etalase</span>
+                  <span className="rows__value">47 terpantau</span>
+                </li>
+                <li>
+                  <span className="rows__name">Harga eceran</span>
+                  <span className="rows__value">Rp 2.500 – 72.000</span>
+                </li>
+              </ol>
+            </div>
+            <figure className="span-5 start-8">
+              <img
+                src="/assets/img/store/varian.jpg"
+                width={800}
+                height={800}
+                alt="Gulungan kaos kaki berbagai warna dari etalase Afitria, masing-masing berlabel nama warna"
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+          </div>
+        </section>
+
+        <section className="section" id="terlaris" aria-labelledby="terlaris-h">
+          <div className="wrap grid">
+            <div className="span-7">
+              <div className="section-head">
+                <h2 id="terlaris-h">
+                  Varian yang paling sering keluar.{' '}
+                  <span className="muted">Angka terjual per listing, apa adanya.</span>
+                </h2>
+              </div>
+              <ol className="rows">
+                <li>
+                  <span className="rows__name">
+                    Kaos kaki jempol muslimah, 12 pasang, nilon polos
+                  </span>
+                  <span className="rows__value">10.000 terjual</span>
+                </li>
+                <li>
+                  <span className="rows__name">Kemasan per lusin</span>
+                  <span className="rows__value">7.000 terjual</span>
+                </li>
+                <li>
+                  <span className="rows__name">
+                    Kaos kaki jempol nilon, 12 pasang, campur motif
+                  </span>
+                  <span className="rows__value">7.000 terjual</span>
+                </li>
+                <li>
+                  <span className="rows__name">
+                    Kaos kaki jempol nilon, 12 pasang, tapak ber-motif
+                  </span>
+                  <span className="rows__value">5.000 terjual</span>
+                </li>
+                <li>
+                  <span className="rows__name">
+                    Kaos kaki jempol nilon, 12 pasang, polos hitam–putih
+                  </span>
+                  <span className="rows__value">5.000 terjual</span>
+                </li>
+              </ol>
+            </div>
+            <figure className="span-5 start-8">
+              <img
+                src="/assets/img/store/motif.jpg"
+                width={800}
+                height={800}
+                alt="Tiga pasang kaos kaki motif dari etalase Afitria, difoto di atas meja kayu"
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+          </div>
+        </section>
+
+        <section
+          className="section statement"
+          id="transparan"
+          data-moment="word-highlight"
+          aria-label="Catatan angka"
+        >
+          <div className="wrap">
+            <p className="t-label">Catatan angka</p>
+            <p className="mo-wh__text">
+              Setiap angka di halaman ini bisa kamu <strong>periksa sendiri</strong> di etalase
+              toko. Yang belum bisa dibuktikan, kami tandai, bukan kami sembunyikan.
+            </p>
+          </div>
+        </section>
+
+        <section className="section" id="cara-pesan" aria-labelledby="cara-h">
+          <div className="wrap grid">
+            <div className="span-7">
+              <div className="section-head">
+                <h2 id="cara-h">Cara pesan kaos kaki per lusin</h2>
+              </div>
+              <ol className="rows">
+                <li>
+                  <span className="rows__name">
+                    Sebut jumlah lusin dan warna{' '}
+                    <small>lewat formulir partai besar di bawah atau chat Shopee</small>
+                  </span>
+                  <span className="rows__value">Sen–Sab</span>
+                </li>
+                <li>
+                  <span className="rows__name">
+                    Konfirmasi ketersediaan{' '}
+                    <small>motif campur berubah tiap minggu; warna polos lebih pasti</small>
+                  </span>
+                  <span className="rows__value">hari yang sama</span>
+                </li>
+                <li>
+                  <span className="rows__name">
+                    Harga dan ongkos dihitung{' '}
+                    <small>harga partai berbeda dari harga eceran</small>
+                  </span>
+                  <span className="rows__value">per lusin</span>
+                </li>
+                <li>
+                  <span className="rows__name">
+                    Dikirim dari Babelan{' '}
+                    <small>alamat workshop dipakai untuk pengambilan langsung</small>
+                  </span>
+                  <span className="rows__value">darat / kargo</span>
+                </li>
+              </ol>
+            </div>
+            <figure className="span-5 start-8">
+              <img
+                src="/assets/img/store/lusin.jpg"
+                width={800}
+                height={800}
+                alt="Kaos kaki jempol hitam yang dijual per lusin di etalase Afitria"
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
           </div>
         </section>
 
@@ -129,38 +286,117 @@ export default function App() {
         <WholesaleForm />
       </main>
 
-      <footer className="border-t-2 border-ink bg-paper-2">
-        <div className="page grid gap-8 pt-12 pb-28 md:pb-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
-          <div className="min-w-0">
-            <p className="wordmark">{site.brand}</p>
-            <p className="mt-2 max-w-[60ch] text-sm text-muted">{site.footer.sourceNote}</p>
-            <p className="mt-2 max-w-[60ch] text-sm text-muted">{site.footer.rights}</p>
+      <footer className="footer closing" id="contact" aria-labelledby="close-h">
+        <div className="wrap">
+          <div className="closing__cta close--type">
+            <div className="section-head">
+              <h2 id="close-h">Partai besar dihitung per lusin</h2>
+              <p>Mulai dari satu lusin. Balasan di jam kerja, Senin–Sabtu 08.00–16.00 WIB.</p>
+            </div>
+            <a className="btn btn--primary btn--xl btn--wide" href="#form-partai-besar">
+              Isi formulir partai besar
+              <svg className="m-arrow" viewBox="0 0 12 12" aria-hidden="true">
+                <path className="m-arrow__stem" d="M1 6h8" />
+                <path className="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" />
+              </svg>
+            </a>
           </div>
-          <dl className="min-w-0 grid gap-3 text-sm">
-            <div>
-              <dt className="text-muted">{site.footer.addressTitle}</dt>
-              <dd className="mt-1">{address.value}</dd>
-            </div>
-            <div>
-              <dt className="text-muted">{site.footer.contactTitle}</dt>
-              <dd className="mt-1">
-                <a
-                  className="link inline-flex min-h-[44px] items-center whitespace-nowrap"
-                  href={site.links.shopee}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {site.footer.shopeeLabel}
+          <div className="closing__links">
+            <div className="grid">
+              <div className="span-3 stack-4">
+                <a className="nav__logo" href="#top">
+                  <span className="mark" data-mark="stack" aria-hidden="true" />
+                  Afitria Socks
                 </a>
-                <span className="block">{wholesaleChannel.value}</span>
-                <span className="mt-1 block">{openingHours.value}</span>
-              </dd>
+                <p className="footer__lede">
+                  Kaos kaki jempol nilon, dirajut di Babelan, Kabupaten Bekasi.
+                </p>
+              </div>
+              <div className="span-3 footer__col">
+                <h3>Halaman</h3>
+                <ul>
+                  <li>
+                    <a href="#bukti">Angka</a>
+                  </li>
+                  <li>
+                    <a href="#terlaris">Varian</a>
+                  </li>
+                  <li>
+                    <a href="#cara-pesan">Cara pesan</a>
+                  </li>
+                  <li>
+                    <a href="#asisten">Asisten produk</a>
+                  </li>
+                  <li>
+                    <a href="#form-partai-besar">Pesan partai besar</a>
+                  </li>
+                </ul>
+              </div>
+              <div className="span-3 footer__col">
+                <h3>Belanja</h3>
+                <ul>
+                  <li>
+                    <a href={site.links.shopee} target="_blank" rel="noopener noreferrer">
+                      Shopee afitria89
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="https://www.facebook.com/afitriasock/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Facebook afitriasock
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#form-partai-besar">Pesan partai besar</a>
+                  </li>
+                </ul>
+              </div>
+              <div className="span-3 footer__col">
+                <h3>Lokasi</h3>
+                <ul>
+                  <li>
+                    <a
+                      href="https://maps.app.goo.gl/o4pVLV9Bo6DtWJv76"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Workshop Babelan
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#cara-pesan">Jam buka</a>
+                  </li>
+                  <li>
+                    <a href="#catatan-angka">Catatan angka</a>
+                  </li>
+                </ul>
+              </div>
             </div>
-          </dl>
+            <div className="footer__legal" id="catatan-angka">
+              <span>&copy; 2026 Afitria Socks</span>
+              <p className="t-small muted">
+                Angka dari 47 listing Shopee, 8 November 2026; “4RB+” dibulatkan ke bawah, jadi
+                jumlah aslinya lebih tinggi. Belum terverifikasi: sejak 2016
+                <sup className="fact--unverified" data-unverified>
+                  *
+                </sup>
+                , 8 dari 10
+                <sup className="fact--unverified" data-unverified>
+                  *
+                </sup>{' '}
+                pembeli kembali, 34
+                <sup className="fact--unverified" data-unverified>
+                  *
+                </sup>{' '}
+                provinsi.
+              </p>
+            </div>
+          </div>
         </div>
       </footer>
-
-      <MobileCta />
     </>
   )
 }

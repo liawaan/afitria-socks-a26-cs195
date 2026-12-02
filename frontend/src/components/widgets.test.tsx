@@ -1,32 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import App from '../App'
 import AssistantWidget from './AssistantWidget'
 
 const catalogBody = {
   updatedAt: '2026-11-17T00:00:00.000Z',
-  items: [
-    {
-      id: '1',
-      name: 'Kaos kaki muslimah polos',
-      variant: 'muslimah',
-      priceIdr: 40000,
-      shopeeUrl: 'https://shopee.co.id/afitria89',
-      sizeCm: null,
-      material: null,
-      confirmed: false,
-    },
-    {
-      id: '2',
-      name: 'Kaos kaki motif anak lucu',
-      variant: 'anak',
-      priceIdr: 25000,
-      shopeeUrl: 'https://shopee.co.id/afitria89',
-      sizeCm: null,
-      material: null,
-      confirmed: false,
-    },
-  ],
+  items: [],
   variants: [
     { id: 'muslimah-polos', label: 'Muslimah dewasa polos', shopeeTab: 'Perlusin Motif Dewasa' },
     { id: 'anak-motif', label: 'Motif anak', shopeeTab: 'Lusinan Motif Anak' },
@@ -45,42 +24,27 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('App', () => {
-  it('renders the catalog rows from the gateway payload and reports the count', async () => {
+describe('App (single-page profil + asisten + form partai besar)', () => {
+  it('renders the profil hero, assistant widget, and wholesale form on one page', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(catalogBody)))
 
     render(<App />)
 
-    expect(screen.getByRole('heading', { level: 1, name: /kaos kaki jempol nilon/i })).toBeInTheDocument()
-    expect(await screen.findByText('Kaos kaki muslimah polos')).toBeInTheDocument()
-    expect(screen.getByText('2 produk ditampilkan')).toBeInTheDocument()
-    expect(screen.getAllByText('Belum dikonfirmasi PIC').length).toBeGreaterThan(0)
+    expect(
+      screen.getByRole('heading', { level: 1, name: /61\.514.*unit terjual/i }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: /asisten informasi produk/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: /pesan partai besar/i })).toBeInTheDocument()
+    expect(await screen.findByRole('option', { name: 'Muslimah dewasa polos' })).toBeInTheDocument()
   })
 
-  it('filters the list down to one variant', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(catalogBody)))
-
-    render(<App />)
-    await screen.findByText('Kaos kaki muslimah polos')
-
-    fireEvent.click(screen.getByRole('button', { name: 'Motif anak' }))
-
-    expect(screen.getByText('1 produk ditampilkan')).toBeInTheDocument()
-    expect(screen.queryByText('Kaos kaki muslimah polos')).not.toBeInTheDocument()
-  })
-
-  it('shows the error state with a retry button when the catalog request fails', async () => {
-    const fetchMock = vi.fn().mockRejectedValue(new Error('offline'))
-    vi.stubGlobal('fetch', fetchMock)
+  it('shows retry button in wholesale form when variants fail to load', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')))
 
     render(<App />)
 
-    expect(await screen.findByText(/katalog belum bisa dimuat/i)).toBeInTheDocument()
-    fireEvent.click(screen.getAllByRole('button', { name: 'Coba lagi' })[0])
-    // Count only catalog requests: the page has other sections (stats) that fetch on their own.
-    const catalogCalls = () =>
-      fetchMock.mock.calls.filter(([url]) => String(url).includes('/catalog')).length
-    await waitFor(() => expect(catalogCalls()).toBe(3))
+    expect(await screen.findByText(/daftar varian belum bisa dimuat/i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Coba lagi' })).toBeInTheDocument()
   })
 })
 
