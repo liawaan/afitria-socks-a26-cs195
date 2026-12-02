@@ -37,8 +37,15 @@ OBSOLETE_GAP_IDS = {"ukuran-cm"}
 EXTRA_FACTS: list[dict[str, Any]] = [
     {
         "id": "ukuran-cm",
-        "title": "Fakta Toko: Ukuran Cm",
-        "text": "Ukuran dalam cm berbeda tiap produk; lihat deskripsi produk.",
+        "title": "Fakta Toko: Ukuran Cm Per Produk",
+        "text": (
+            "Ukuran dalam cm berbeda tiap produk; lihat deskripsi produk (tidak berlaku umum untuk semua seri):\n"
+            "- Afitria - 12 Pasang Kaos kaki Jempol Muslimah Nylon Polos Hitam S-M-L-XL long: S (bisa untuk SD) 27–28 cm, M (bisa untuk SMP) 32–33 cm, L (bisa untuk SMA) 36–37 cm.\n"
+            "- Afitria - 12 Pasang Kaos kaki Jempol Nylon Polos Hitam & putih bisa untuk Sekolah: S (bisa untuk SD) 22–24 cm, M (bisa untuk SMP) 28–30 cm, L (bisa untuk SMA) 35–37 cm, Long (bisa untuk paskibra) 39–41 cm.\n"
+            "- Afitria - 12 Pasang Kaos Kaki Jempol nilon Polosan Krem Coksu (Tapak / No Tapak S-M-L-XL): S bisa untuk anak (dewasa menutup mata kaki), M di bawah betis/sebetis, L sebetis/menutup betis, Long di bawah lutut.\n"
+            "- 12 PASANG KAOS KAKI SEKOLAH (PE) & PerPasang kaos kaki Sekolah bahan katun PE: memakai ukuran jenjang sekolah (TK ±25 cm, SD ±27–29 cm, SMP ±32–33 cm, SMA ±36–38 cm), bukan S/M/L.\n"
+            "- Kaos kaki Anak jempol nylon Motif (mis. Mobil Katak, Strawberry, Karakter Lucu): ukuran khusus Anak untuk TK/SD, panjang ±23–27 cm."
+        ),
     }
 ]
 

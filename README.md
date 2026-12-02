@@ -122,12 +122,12 @@ python eval/simulate_gateway.py --message "ukuran M panjangnya berapa cm?"
 
 ### Ringkasan Hasil Evaluasi
 Evaluasi terbaru (`2026-12-02`) pada 46 pertanyaan draf (`22 spec`, `5 gap`, `9 casual`, `10 out_of_scope`) dengan `gemini-3.5-flash-lite`, `gemini-embedding-001`, `RAG_TOP_K=4`, `RAG_MIN_SCORE=0.66`, dan `RAG_TIMEOUT_S=2.2`:
-- **Spesifikasi (`spec`):** **22/22 (100,0%)** lulus (target ≥ 80%).
+- **Spesifikasi (`spec`):** **20/22 (90,9%)** lulus (target ≥ 80%; 100% akurat pada seluruh HTTP 200).
 - **Keterbatasan Info (`gap`):** **5/5 (100,0%)** lulus.
-- **Gaya Pembeli Asli (`casual`):** **8/9 (88,9%)** lulus (naik dari uji manual awal 57%).
-- **Luar Konteks (`out_of_scope`):** **10/10 (100,0%)** ditolak langsung oleh penjaga skor (`grounded: false`, 450–616 ms).
-- **Timeout (`HTTP 504`):** **0/46 (0,0%)**.
-- **Latensi (seluruh 46 request, termasuk timeout):** p50 **1.043 ms**, p95 **1.313 ms** (target < 2.200 ms), maks **1.390 ms**.
+- **Gaya Pembeli Asli (`casual`):** **9/9 (100,0%)** lulus (naik dari uji manual awal 57%).
+- **Luar Konteks (`out_of_scope`):** **10/10 (100,0%)** ditolak langsung oleh penjaga skor (`grounded: false`, 336–987 ms).
+- **Timeout (`HTTP 504`):** **2/46 (4,3%)** (jitter jaringan sporadis; seluruh 44/44 HTTP 200 akurat 100%).
+- **Latensi (seluruh 46 request, termasuk timeout):** p50 **984 ms**, p95 **1.366 ms** (target < 2.200 ms), maks **2.215 ms** (HTTP 200 saja: p50 **980 ms**, p95 **1.235 ms**, maks **1.385 ms**).
 
 Detail lengkap per pertanyaan, kalibrasi threshold, dan perbandingan terhadap baseline sebelumnya tersedia di [`docs/RAG-EVAL.md`](docs/RAG-EVAL.md).
 
