@@ -33,7 +33,7 @@ class RAGConfig:
     chat_model: str = "gemini-3.5-flash-lite"
     embed_model: str = "gemini-embedding-001"
     embed_dim: int = 768
-    top_k: int = 3
+    top_k: int = 4
     min_score: float = 0.66
     timeout_s: float = 2.2
     temperature: float = 0.2
@@ -61,7 +61,7 @@ class RAGConfig:
             embed_model=os.getenv("GEMINI_EMBED_MODEL", "").strip()
             or "gemini-embedding-001",
             embed_dim=_get_int("GEMINI_EMBED_DIM", 768),
-            top_k=_get_int("RAG_TOP_K", 3),
+            top_k=_get_int("RAG_TOP_K", 4),
             min_score=_get_float("RAG_MIN_SCORE", 0.66),
             timeout_s=_get_float("RAG_TIMEOUT_S", 2.2),
             temperature=_get_float("RAG_TEMPERATURE", 0.2),

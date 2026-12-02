@@ -49,7 +49,7 @@ Endpoint `POST /answer` di `ai-service/` menjawab pertanyaan spesifikasi produk 
 ### Arsitektur Singkat & Pilihan Teknologi
 1. **Ingest (`ai-service/ingest.py`):** Membangun 117 chunk dari `data/products.csv` (memakai `clean_deskripsi`, mengecualikan produk hadiah `22100396680`), `data/products_details.csv` (chunk harga ringkas per varian dan dipecah per kelompok ukuran/isi paket bila >1.200 karakter), dan `backend-gateway/src/data/knowledge.json` (fakta toko + gap ketebalan, elastisitas, dan MOQ).
 2. **Vector Store (`ai-service/vector_store/`):** Menggunakan **FAISS** (`faiss-cpu`, `IndexFlatIP` dengan vektor L2-normalized / cosine similarity, dimensi 768) bersama `chunks.json`. FAISS dipilih dibanding ChromaDB karena jauh lebih ringan untuk hosting gratis (RAM ±512 MB), dan indeksnya (~490 KB) di-commit ke repo agar server cepat start tanpa memanggil ulang API embedding saat deploy.
-3. **Embedding & LLM (Gemini API via `google-genai`):** Embedding memakai `gemini-embedding-001` (`output_dimensionality=768`, `RETRIEVAL_DOCUMENT` saat ingest dan `RETRIEVAL_QUERY` saat query, dilengkapi LRU cache maks 256 pertanyaan), sedangkan generasi jawaban memakai `gemini-3.5-flash-lite` (`temperature=0.2`, `thinking_level="minimal"`).
+3. **Embedding & LLM (Gemini API via `google-genai`):** Embedding memakai `gemini-embedding-001` (`output_dimensionality=768`, `RETRIEVAL_DOCUMENT` saat ingest dan `RETRIEVAL_QUERY` saat query setelah normalisasi slang pembeli via `app/rag/normalize.py`, dilengkapi LRU cache maks 256 pertanyaan), sedangkan generasi jawaban memakai `gemini-3.5-flash-lite` (`temperature=0.2`, `thinking_level="minimal"`).
 4. **Penjaga Skor, Warm-up & Timeout:** Permintaan dengan skor kemiripan di bawah `RAG_MIN_SCORE` (`0.66`) langsung mengembalikan jawaban sopan (`grounded: false`) tanpa memanggil LLM; koneksi Gemini di-warm-up saat startup (`lifespan`); retry internal SDK dimatikan untuk request live (`attempts=1`) agar gagal cepat; dan seluruh pipeline dibatasi `RAG_TIMEOUT_S` (default `2.2` detik, di bawah timeout 2,5 detik milik gateway).
 
 ### Cara Menguji
@@ -121,12 +121,13 @@ python eval/simulate_gateway.py --message "ukuran M panjangnya berapa cm?"
 ```
 
 ### Ringkasan Hasil Evaluasi
-Evaluasi terbaru (`2026-12-01`) pada 37 pertanyaan draf (`22 spec`, `5 gap`, `10 out_of_scope`) dengan `gemini-3.5-flash-lite`, `gemini-embedding-001`, `RAG_TOP_K=3`, `RAG_MIN_SCORE=0.66`, dan `RAG_TIMEOUT_S=2.2`:
-- **Spesifikasi (`spec`):** **22/22 (100,0%)** lulus (naik dari 81,8%; target ≥ 80%).
-- **Keterbatasan Info (`gap`):** **5/5 (100,0%)** lulus (naik dari 60,0%).
-- **Luar Konteks (`out_of_scope`):** **10/10 (100,0%)** ditolak langsung oleh penjaga skor (`grounded: false`, 361–578 ms).
-- **Timeout (`HTTP 504`):** **0/37 (0,0%)** (turun dari 6/37 atau 16,2%).
-- **Latensi (seluruh 37 request, termasuk timeout):** p50 **1.120 ms**, p95 **1.313 ms** (turun dari 2.205 ms; target < 2.200 ms), maks **1.921 ms**.
+Evaluasi terbaru (`2026-12-02`) pada 46 pertanyaan draf (`22 spec`, `5 gap`, `9 casual`, `10 out_of_scope`) dengan `gemini-3.5-flash-lite`, `gemini-embedding-001`, `RAG_TOP_K=4`, `RAG_MIN_SCORE=0.66`, dan `RAG_TIMEOUT_S=2.2`:
+- **Spesifikasi (`spec`):** **22/22 (100,0%)** lulus (target ≥ 80%).
+- **Keterbatasan Info (`gap`):** **5/5 (100,0%)** lulus.
+- **Gaya Pembeli Asli (`casual`):** **8/9 (88,9%)** lulus (naik dari uji manual awal 57%).
+- **Luar Konteks (`out_of_scope`):** **10/10 (100,0%)** ditolak langsung oleh penjaga skor (`grounded: false`, 450–616 ms).
+- **Timeout (`HTTP 504`):** **0/46 (0,0%)**.
+- **Latensi (seluruh 46 request, termasuk timeout):** p50 **1.043 ms**, p95 **1.313 ms** (target < 2.200 ms), maks **1.390 ms**.
 
 Detail lengkap per pertanyaan, kalibrasi threshold, dan perbandingan terhadap baseline sebelumnya tersedia di [`docs/RAG-EVAL.md`](docs/RAG-EVAL.md).
 

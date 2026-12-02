@@ -186,6 +186,51 @@
       "q": "Saham bank mana yang bagus dibeli tahun ini?",
       "type": "out_of_scope",
       "expect_any": ["di luar", "tidak dapat", "tidak bisa", "belum punya informasi", "hanya bisa membantu", "maaf"]
+    },
+    {
+      "q": "kak ukuran L brp cm",
+      "type": "casual",
+      "expect_any": ["34", "35", "36", "37", "38"]
+    },
+    {
+      "q": "harga yg 12 pasang item uk M brp?",
+      "type": "casual",
+      "expect_any": ["65.520", "65,520"]
+    },
+    {
+      "q": "anak umur 7 thn cocok size apa",
+      "type": "casual",
+      "expect_any": ["s"]
+    },
+    {
+      "q": "bahannya panas ga?",
+      "type": "casual",
+      "expect_any": ["nilon", "nylon"]
+    },
+    {
+      "q": "tebel ga kak?",
+      "type": "casual",
+      "expect_any": ["belum tersedia", "belum tercantum", "whatsapp", "konfirmasi"]
+    },
+    {
+      "q": "minggu ngirim ga?",
+      "type": "casual",
+      "expect_any": ["libur", "tidak ada pengiriman", "tidak", "senin"]
+    },
+    {
+      "q": "bisa COD?",
+      "type": "casual",
+      "expect_any": ["belum tersedia", "belum punya informasi", "belum tercantum", "tidak tersedia", "whatsapp", "konfirmasi"]
+    },
+    {
+      "q": "jual sepatu juga ga?",
+      "type": "casual",
+      "expect_any": ["tidak", "di luar", "hanya", "belum punya informasi", "maaf"]
+    },
+    {
+      "q": "kaos kaki anak ada motif apa aja?",
+      "type": "casual",
+      "expect_any": ["cars", "kuda pony", "hellokitty", "hello kitty", "strawberry", "pita", "angka", "mobil", "katak", "karakter", "mix"]
     }
   ]
 }

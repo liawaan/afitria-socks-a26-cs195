@@ -24,6 +24,7 @@ import ingest
 from app.main import EXPECTED_API_KEY, app
 from app.rag.config import RAGConfig
 from app.rag.gemini_client import EMBED_CACHE_MAXSIZE, GeminiClient
+from app.rag.normalize import normalize_query
 from app.rag.router import RAGService, get_rag_service
 from app.rag.store import VectorStore
 
@@ -186,6 +187,42 @@ def test_gemini_client_lru_cache_and_disabled_sdk_retry():
     assert out == "Jawaban singkat."
     gen_cfg = fake_sdk.models.generate_content.call_args.kwargs["config"]
     assert gen_cfg.http_options.retry_options.attempts == 1
+
+
+def test_normalize_query_slang_and_fillers():
+    assert normalize_query("harga yg 12 pcs item uk M brp?") == "harga yang 12 pasang hitam ukuran M berapa?"
+    assert normalize_query("anak umur 7 thn cocok size apa") == "anak umur 7 tahun cocok ukuran apa"
+    assert normalize_query("bahannya panas ga?") == "bahannya panas tidak?"
+    assert normalize_query("minggu ngirim gak?") == "minggu pengiriman tidak?"
+    assert normalize_query("tebel ga kak?") == "tebal tidak"
+    assert normalize_query("beli lusinan brp?") == "beli lusin berapa?"
+    assert normalize_query("kak ukuran L brp cm") == "ukuran L berapa cm"
+    # Word boundaries: words containing substrings like 'hitam' or 'ukuran' stay intact.
+    assert normalize_query("kaos kaki hitam ukuran L") == "kaos kaki hitam ukuran L"
+    # Filler-only text falls back safely instead of returning empty.
+    assert normalize_query("kak") == "kak"
+
+
+def test_answer_normalizes_for_embedding_but_sends_original_to_llm(client: TestClient):
+    store = _build_in_memory_store(dim=8)
+    fake_gemini = MagicMock()
+    fake_gemini.embed.return_value = _make_unit_vector(8, 0)
+    fake_gemini.generate.return_value = "Harga 12 pasang hitam ukuran M Rp65,520."
+
+    cfg = RAGConfig(gemini_api_key="test-key", min_score=0.66, timeout_s=2.2)
+    service = RAGService(config=cfg, store=store, gemini=fake_gemini)
+    app.dependency_overrides[get_rag_service] = lambda: service
+
+    original = "harga yg 12 pcs item uk M brp?"
+    res = client.post(
+        "/answer",
+        headers={"X-API-Key": EXPECTED_API_KEY},
+        json={"question": original},
+    )
+    assert res.status_code == 200
+    assert fake_gemini.embed.call_args.args[0] == "harga yang 12 pasang hitam ukuran M berapa?"
+    user_prompt = fake_gemini.generate.call_args.args[1]
+    assert original in user_prompt
 
 
 def test_rag_timeout_s_configurable_with_default_2_2(monkeypatch):
