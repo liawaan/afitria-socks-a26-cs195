@@ -82,6 +82,9 @@ def test_ingest_real_data_chunk_counts_and_filters():
     assert "fact-ukuran-cm" in ids
     fact_cm = next(c for c in chunks if c["id"] == "fact-ukuran-cm")
     assert "Ukuran dalam cm berbeda tiap produk" in fact_cm["text"]
+    assert "32–33 cm" in fact_cm["text"] and "28–30 cm" in fact_cm["text"]
+    fact_bahan = next(c for c in chunks if c["id"] == "fact-bahan")
+    assert "Mayoritas produk berbahan nilon/nylon spandex; kaos kaki sekolah berbahan katun PE." in fact_bahan["text"]
 
     # Compact price chunks should stay around <= 1200 chars (tiny tolerance for header).
     price_chunks = [c for c in chunks if c["type"] == "price"]
