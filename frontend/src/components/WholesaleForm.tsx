@@ -98,16 +98,26 @@ export default function WholesaleForm() {
   const variantsReady = variantState.status === 'ready'
 
   return (
-    <section id="form-partai-besar" className="section widget-section" aria-labelledby="form-h">
+    <section id="form-partai-besar" className="section lusinan-section" aria-labelledby="form-h">
       <div className="wrap">
-        <div className="section-head">
-          <h2 id="form-h">
-            {site.form.title}. <span className="muted">{site.form.intro}</span>
+        <div className="lusinan-header" data-reveal>
+          <h2 id="form-h" className="lusinan-title">
+            Pesan Lusinan
           </h2>
+          <p className="lusinan-subtitle">
+            Isi nama, varian, dan jumlah lusin. Pesan Anda otomatis disusun dan siap dikirim ke
+            WhatsApp pengelola Afitria Socks.
+          </p>
         </div>
 
-        <div className="grid">
-          <form className="span-7" onSubmit={onSubmit} noValidate>
+        <div className="lusinan-grid">
+          <form
+            className="lusinan-card"
+            data-reveal
+            style={{ ['--reveal-delay' as string]: '100ms' }}
+            onSubmit={onSubmit}
+            noValidate
+          >
             <div className="grid gap-5">
               <div>
                 <label className="widget-field-label" htmlFor="lead-name">
@@ -117,6 +127,7 @@ export default function WholesaleForm() {
                   id="lead-name"
                   className="widget-input"
                   type="text"
+                  placeholder="Contoh: Budi Santoso"
                   value={fields.name}
                   onChange={(event) => update('name', event.target.value)}
                   aria-invalid={errors.name ? true : undefined}
@@ -189,6 +200,7 @@ export default function WholesaleForm() {
                   className="widget-input"
                   type="number"
                   inputMode="numeric"
+                  placeholder="Contoh: 12"
                   min={1}
                   max={500}
                   step={1}
@@ -208,11 +220,11 @@ export default function WholesaleForm() {
 
               <div>
                 <button
-                  className="btn btn--primary"
+                  className="btn btn--primary lusinan-submit"
                   type="submit"
                   disabled={submitting || !variantsReady}
                 >
-                  {submitting ? site.form.submitting : site.form.submit}
+                  {submitting ? site.form.submitting : 'Kirim'}
                 </button>
               </div>
 
@@ -229,9 +241,13 @@ export default function WholesaleForm() {
             </div>
           </form>
 
-          <div className="span-5 start-8">
-            <div className="widget-panel">
-              <h3>{site.form.previewLabel}</h3>
+          <div
+            className="lusinan-preview"
+            data-reveal="scale"
+            style={{ ['--reveal-delay' as string]: '180ms' }}
+          >
+            <div className="widget-panel lusinan-preview__panel">
+              <h3 className="lusinan-preview__title">{site.form.previewLabel}</h3>
               {result ? (
                 <>
                   <pre className="widget-preview">{result.previewText}</pre>
@@ -248,12 +264,12 @@ export default function WholesaleForm() {
                       {site.form.copyFallback}
                     </button>
                     <a
-                      className="btn btn--secondary"
+                      className="btn btn--primary"
                       href={result.waUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      {site.form.submit}
+                      Buka WhatsApp
                     </a>
                   </div>
                 </>
