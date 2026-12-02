@@ -24,18 +24,27 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('App (single-page profil + asisten + form partai besar)', () => {
-  it('renders the profil hero, assistant widget, and wholesale form on one page', async () => {
+describe('App (single-page branding + gallery + cara pemesanan + pesan lusinan + footer)', () => {
+  it('renders hero, gallery, cara pemesanan, pesan lusinan, footer copyright, and floating triggers', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(catalogBody)))
 
     render(<App />)
 
-    expect(
-      screen.getByRole('heading', { level: 1, name: /61\.514.*unit terjual/i }),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 2, name: /asisten informasi produk/i })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 2, name: /pesan partai besar/i })).toBeInTheDocument()
+    expect(screen.getByText('4,9 / 5')).toBeInTheDocument()
+    expect(screen.getByText('40+')).toBeInTheDocument()
+    expect(screen.getByText('3.000+')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: /gallery produk/i })).toBeInTheDocument()
+    expect(screen.getByText('Produk lebih lengkapnya, klik disini')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: /cara pemesanan/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 3, name: /beli eceran/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 3, name: /beli lusinan/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: /pesan lusinan/i })).toBeInTheDocument()
+    expect(screen.getByText(/capstone team a26-cs195/i)).toBeInTheDocument()
     expect(await screen.findByRole('option', { name: 'Muslimah dewasa polos' })).toBeInTheDocument()
+
+    // Shortcut Afitria AI inside Cara Pemesanan opens the chat dialog
+    fireEvent.click(screen.getByRole('button', { name: /buka afitria ai/i }))
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
   })
 
   it('shows retry button in wholesale form when variants fail to load', async () => {
@@ -48,8 +57,8 @@ describe('App (single-page profil + asisten + form partai besar)', () => {
   })
 })
 
-describe('AssistantWidget', () => {
-  it('shows the gateway reply and the Shopee action for a retail question', async () => {
+describe('AssistantWidget (floating Messenger-style popup)', () => {
+  it('opens the popup, shows the gateway reply + Shopee action, and closes with X', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue(
@@ -67,7 +76,14 @@ describe('AssistantWidget', () => {
 
     render(<AssistantWidget />)
 
-    fireEvent.change(screen.getByLabelText('Pertanyaan Anda'), { target: { value: 'saya mau beli 2 pasang' } })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getAllByRole('button', { name: /tanya produk dengan afitria ai/i })[0])
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText('Pertanyaan Anda'), {
+      target: { value: 'saya mau beli 2 pasang' },
+    })
     fireEvent.click(screen.getByRole('button', { name: 'Kirim' }))
 
     expect(await screen.findByText(/eceran dilakukan langsung/i)).toBeInTheDocument()
@@ -75,6 +91,9 @@ describe('AssistantWidget', () => {
       'href',
       'https://shopee.co.id/afitria89',
     )
+
+    fireEvent.click(screen.getByRole('button', { name: /tutup chat afitria ai/i }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it('keeps a usable state when the assistant request fails', async () => {
@@ -82,6 +101,7 @@ describe('AssistantWidget', () => {
 
     render(<AssistantWidget />)
 
+    fireEvent.click(screen.getAllByRole('button', { name: /tanya produk dengan afitria ai/i })[0])
     fireEvent.change(screen.getByLabelText('Pertanyaan Anda'), { target: { value: 'bahannya apa?' } })
     fireEvent.click(screen.getByRole('button', { name: 'Kirim' }))
 
