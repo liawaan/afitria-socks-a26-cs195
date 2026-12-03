@@ -9,7 +9,7 @@ KEEP_WORDS = {
     "tidak", "bukan", "belum", "jangan", "batal",
     "berapa", "apa", "gimana", "bagaimana", "kapan",
     "halo", "hai", "hi", "pagi", "siang", "sore", "malam",
-    "ada", "kosong", "habis", "ready"
+    "ada", "kosong", "habis", "ready", "bisa", "mau", "mana"
 }
 
 CUSTOM_STOPWORDS = DEFAULT_STOPWORDS - KEEP_WORDS
@@ -57,7 +57,8 @@ SLANG_MAP = {
     "nyampe": "sampai",
     "sampe": "sampai",
     "kembalian": "kembalikan",
-    "balikin": "kembalikan"
+    "balikin": "kembalikan",
+    "payment": "pembayaran"
 }
 
 factory = StemmerFactory()

@@ -6,7 +6,8 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
-from sklearn.pipeline import Pipeline
+from sklearn.pipeline import Pipeline, FeatureUnion
+from sklearn.base import TransformerMixin
 from sklearn.model_selection import train_test_split, GridSearchCV
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
@@ -15,6 +16,7 @@ from sklearn.calibration import CalibratedClassifierCV
 from sklearn.metrics import classification_report, confusion_matrix, f1_score, accuracy_score
 from app.preprocess import clean_text
 from pathlib import Path
+from typing import cast
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_PATH = BASE_DIR / "data" / "class_intent.csv"
@@ -25,7 +27,7 @@ MODEL_PATH = os.path.join(MODEL_DIR, "intent_model.joblib")
 def main():
     random.seed(42)
     df = pd.read_csv(DATA_PATH)
-    df['clean']= df['pertanyaan'].apply(clean_text)
+    df['clean']= df['pertanyaan']
 
     X = df['clean'].astype(str)
     y = df['intent']
@@ -38,17 +40,50 @@ def main():
         stratify=y
     )
 
+    SHORT_QUERY_SEEDS = {
+    "tanya_product": [
+        "bahan", "bahannya", "bahan apa", "ukuran", "size", "size berapa",
+        "panjang", "panjangnya", "ketebalan", "tebal", "elastis", "warna",
+        "motif", "polos", "jempol", "muslimah", "anak", "spesifikasi"
+    ],
+    "stock_check": [
+        "ready", "ready?", "stok", "stoknya", "masih ada", "ada stok",
+        "ready warna hitam", "stok anak", "kosong gak", "tersedia"
+    ],
+    "beli_eceran": [
+        "harga", "harganya", "berapa", "link shopee", "shopee", "beli",
+        "beli satuan", "order 1", "checkout", "mau beli"
+    ],
+    "order_grosir": [
+        "grosir", "harga grosir", "partai", "partai besar", "lusinan",
+        "per lusin", "per kodi", "kodi", "reseller", "ambil banyak"
+    ],
+    "shipping_info": [
+        "ongkir", "ongkirnya", "ekspedisi", "kirim", "pengiriman", "jnt", "jne"
+    ],
+    "payment_info": [
+        "cod", "bisa cod", "transfer", "bayar", "pembayaran", "qris", "dp"
+    ],
+    "greeting_chitchat": [
+        "halo", "hai", "p", "permisi", "selamat pagi", "selamat siang", "makasih"
+    ]
+}
+
     def augment_indonesian_text(text):
         words = text.split()
         augmented_texts = []
         synonyms = {
             "beli": ["pesan", "order", "ambil", "mau", "ingin"],
-            "grosir": ["banyak", "partai besar", "jumlah besar", "ratusan", "kodi"],
+            "grosir": ["banyak", "partai besar", "jumlah besar", "ratusan", "kodi", "lusin", "reseller", "mitra"],
             "kirim": ["antar", "paket", "ekspedisi", "ongkir"],
-            "tanya": ["mau tau", "info", "apakah", "bagaimana"]
+            "tanya": ["mau tau", "info", "apakah", "bagaimana"],
+            "bahan": ["material", "kain", "terbuat dari", "bahannya"],
+            "ukuran": ["size", "muat", "panjang", "ukurannya"],
+            "ready": ["stok", "tersedia", "masih ada", "ready stok"],
+            "batal": ["cancel", "batalin", "gak jadi", "ubah pesanan"],
+            "rusak": ["bolong", "cacat", "sobek", "salah kirim", "retur"]
         }
 
-        # Ganti kata kunci utama
         new_words = words.copy()
         changed = False
         for i, w in enumerate(new_words):
@@ -59,36 +94,51 @@ def main():
         if changed:
             augmented_texts.append(" ".join(new_words))
 
-        # Tambahkan variasi partikel khas Indonesia
-        phrases = [" permisi", " dong", " ya", " bos", " kak", "min", " gan", " bro", " sis"]
+        phrases = [" permisi", " dong", " ya", " bos", " kak", " min", " gan", " bro", " sis", " ?"]
         if len(words) > 2:
             augmented_texts.append(text + random.choice(phrases))
 
         return augmented_texts
 
-    # Menjalankan proses augmentasi data
-    target_intents = ['tanya_product', 'order_grosir', 'shipping_info', 'greeting_chitchat', 'stock_check']
-    augmented_records = []
+    def build_augmented_train_set(X_train: pd.Series, y_train: pd.Series) -> tuple[pd.Series, pd.Series]:
+        aug_texts = list(X_train)
+        aug_labels = list(y_train)
 
-    for text, intent in zip(X_train, y_train):
-        if intent in target_intents:
-            new_texts = augment_indonesian_text(text)
-            for t in new_texts:
-                augmented_records.append({"clean_text": t, "intent": intent})
+        for text, label in zip(X_train, y_train):
+            for new_text in augment_indonesian_text(text):
+                aug_texts.append(new_text)
+                aug_labels.append(label)
 
-    augmented_df = pd.DataFrame(augmented_records)
-    X_train_augmented = pd.concat([X_train, augmented_df['clean_text']], ignore_index=True)
-    y_train_augmented = pd.concat([y_train, augmented_df['intent']], ignore_index=True)
+        short_suffixes = ["", " min", " kak", " ya", "?"]
+        for label, seeds in SHORT_QUERY_SEEDS.items():
+            for phrase in seeds:
+                for suffix in random.sample(short_suffixes, k=2):
+                    aug_texts.append(f"{phrase}{suffix}".strip())
+                    aug_labels.append(label)
+
+        return pd.Series(aug_texts), pd.Series(aug_labels)
+
+    X_train_aug, y_train_aug = build_augmented_train_set(X_train, y_train)
+    train_df = pd.DataFrame({"text": X_train_aug, "intent": y_train_aug}).drop_duplicates()
+    X_train_augmented = train_df["text"].apply(clean_text)
+    y_train_augmented = train_df["intent"]
+
+    X_test = X_test.apply(clean_text)
 
     print(f"Jumlah data training asli       : {len(X_train)}")
-    print(f"Jumlah data training teraugmentasi: {len(X_train_augmented)}")
+    print(f"Jumlah data training teraugmentasi: {len(X_train_aug)}")
 
-    base_pipeline = Pipeline([
-        ("tfidf", TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True, max_features=3000,)),
-        ("classifier", LinearSVC(C=1.0, random_state=42))
+    vectorizer = FeatureUnion([
+        ("word", cast(TransformerMixin, TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True, max_features=3000))),
+        ("char", cast(TransformerMixin, TfidfVectorizer(ngram_range=(3, 5), min_df=3, sublinear_tf=True, analyzer='char_wb', max_features=3000)))
+    ])
+
+    pipeline = Pipeline([
+        ("tfidf", vectorizer),
+        ("classifier", LinearSVC(C=0.5, random_state=42))
     ])
     
-    calibrated_svm = CalibratedClassifierCV(estimator=base_pipeline, method='sigmoid', cv=3)
+    calibrated_svm = CalibratedClassifierCV(estimator=pipeline, method='sigmoid', cv=3)
     calibrated_svm.fit(X_train_augmented.to_numpy(dtype=str), y_train_augmented)
 
     y_test_pred_svm = calibrated_svm.predict(X_test)
@@ -125,6 +175,29 @@ def main():
         "is_fallback": max_probas < threshold
     })
     print(hasil_df.head(15))
+
+    train_aug_preds = calibrated_svm.predict(X_train_augmented.to_numpy(dtype=str))
+    train_aug_acc = accuracy_score(y_train_augmented, train_aug_preds)
+    train_aug_f1 = f1_score(y_train_augmented, train_aug_preds, average="macro")
+
+    X_train_orig_clean = X_train.apply(clean_text)
+    train_orig_preds = calibrated_svm.predict(X_train_orig_clean.to_numpy(dtype=str))
+    train_orig_acc = accuracy_score(y_train, train_orig_preds)
+    train_orig_f1 = f1_score(y_train, train_orig_preds, average="macro")
+
+    test_preds = calibrated_svm.predict(X_test.to_numpy(dtype=str))
+    test_acc = accuracy_score(y_test, test_preds)
+    test_f1 = f1_score(y_test, test_preds, average="macro")
+
+    acc_gap = train_orig_acc - test_acc
+    f1_gap = train_orig_f1 - test_f1
+
+    print("=== ANALISIS TRAIN-TEST GAP ===")
+    print(f"Train (Asli) Accuracy : {train_orig_acc:.4f} | Macro F1: {train_orig_f1:.4f}")
+    print(f"Train (Aug)  Accuracy : {train_aug_acc:.4f} | Macro F1: {train_aug_f1:.4f}")
+    print(f"Test (Murni) Accuracy : {test_acc:.4f} | Macro F1: {test_f1:.4f}")
+    print(f"Accuracy Gap          : {acc_gap:.4f} ({acc_gap * 100:.2f}%)")
+    print(f"Macro F1 Gap          : {f1_gap:.4f} ({f1_gap * 100:.2f}%)")
 
     os.makedirs(MODEL_DIR, exist_ok=True)
     joblib.dump(calibrated_svm, MODEL_PATH)
