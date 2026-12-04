@@ -25,8 +25,8 @@ FALLBACK_INTENT = LABEL_CONFIG["fallback_intent"]
 
 INTENT_TO_GATEWAY_MAP = {
     "beli_eceran": "beli_eceran",
-    "payment_info": "beli_eceran",
-    "shipping_info": "beli_eceran",
+    "payment_info": "tanya_produk",
+    "shipping_info": "tanya_produk",
     "order_grosir": "order_grosir",
     "cancel_order": "order_grosir",
     "complaint_return": "order_grosir",
@@ -37,8 +37,8 @@ INTENT_TO_GATEWAY_MAP = {
 }
 
 STATIC_RESPONSES = {
-    "payment_info": "Untuk metode pembayaran yang tersedia (COD, transfer bank, QRIS/e-wallet), silakan cek langsung di Shopee saat checkout.",
-    "shipping_info": "Untuk pilihan ekspedisi dan estimasi ongkos kirim ke alamat Anda, silakan cek langsung di Shopee saat checkout.",
+    "payment_info": "Untuk metode pembayaran yang tersedia, silahkan cek langsung di Shopee saat checkout ya kak.",
+    #"shipping_info": "Untuk pilihan ekspedisi dan estimasi ongkos kirim ke alamat Anda, silakan cek langsung di Shopee saat checkout.",
     "greeting_chitchat": "Halo! Selamat datang di Afitria Socks. Ada yang bisa dibantu seputar informasi produk kaos kaki kami?",
 }
 
