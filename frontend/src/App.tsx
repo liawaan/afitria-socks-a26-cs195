@@ -85,7 +85,7 @@ export default function App() {
                 Shopee <em>afitria89</em> dan partai besar langsung dari pengelola.
               </p>
 
-              <dl className="hero__facts hero__facts--simple">
+              <dl className="hero-metrics">
                 <div className="hero__metric" data-reveal style={delay(540)}>
                   <span className="hero__metric-icon" aria-hidden="true">
                     <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
