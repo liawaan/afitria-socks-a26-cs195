@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field, StringConstraints
 
 from .config import RAGConfig
 from .gemini_client import GeminiClient
+from .normalize import normalize_query
 from .prompt import FALLBACK_UNGROUNDED_ANSWER, SYSTEM_PROMPT, build_user_prompt
 from .store import VectorStore
 
@@ -153,10 +154,11 @@ async def answer_question(
     t_req_start = time.perf_counter()
 
     async def _run_pipeline() -> AnswerResponse:
+        embed_query = normalize_query(payload.question)
         t0 = time.perf_counter()
         query_vec = await asyncio.to_thread(
             service.gemini.embed,
-            payload.question,
+            embed_query,
             task_type="RETRIEVAL_QUERY",
         )
         embed_ms = (time.perf_counter() - t0) * 1000.0

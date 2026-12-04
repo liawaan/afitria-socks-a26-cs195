@@ -7,6 +7,7 @@ from datetime import date
 import json
 import os
 from pathlib import Path
+import re
 import statistics
 import sys
 import time
@@ -24,6 +25,7 @@ load_dotenv(AI_SERVICE_DIR / ".env", override=False)
 
 from app.rag.config import RAGConfig
 from app.rag.gemini_client import GeminiClient
+from app.rag.normalize import normalize_query
 from app.rag.store import VectorStore
 
 DEFAULT_QUESTIONS_PATH = Path(__file__).resolve().parent / "questions.json"
@@ -69,12 +71,12 @@ def percentile(values: list[float], pct: float) -> float:
 def compute_score_distribution(
     questions: list[dict[str, Any]],
 ) -> tuple[list[dict[str, Any]], dict[str, dict[str, float]], float]:
-    """Embed all questions in one batch and compute top-1 FAISS score per question."""
+    """Embed all normalized questions in one batch and compute top-1 FAISS score per question."""
     cfg = RAGConfig.from_env()
     store = VectorStore.load(cfg.index_path, cfg.chunks_path)
     client = GeminiClient(cfg)
 
-    texts = [item["q"] for item in questions]
+    texts = [normalize_query(item["q"]) for item in questions]
     vectors = client.embed(
         texts,
         task_type="RETRIEVAL_QUERY",
@@ -83,7 +85,12 @@ def compute_score_distribution(
     )
 
     per_item: list[dict[str, Any]] = []
-    by_type: dict[str, list[float]] = {"spec": [], "gap": [], "out_of_scope": []}
+    by_type: dict[str, list[float]] = {
+        "spec": [],
+        "gap": [],
+        "out_of_scope": [],
+        "casual": [],
+    }
     for item, vec in zip(questions, vectors):
         hits = store.search(vec, top_k=cfg.top_k)
         top_score = hits[0].score if hits else 0.0
@@ -135,6 +142,16 @@ def compute_score_distribution(
     return per_item, stats, recommended
 
 
+def _keyword_matches(lower_text: str, keyword: str) -> bool:
+    kw = keyword.lower().strip()
+    if not kw:
+        return False
+    # Use word-boundary matching for short tokens (e.g. "s", "m", "l") to avoid substring false positives.
+    if len(kw) <= 2 and kw.isalnum():
+        return re.search(rf"\b{re.escape(kw)}\b", lower_text) is not None
+    return kw in lower_text
+
+
 def evaluate_answer(
     item: dict[str, Any],
     status_code: int,
@@ -151,13 +168,13 @@ def evaluate_answer(
     qtype = item["type"]
     expect_any = [kw.lower() for kw in item.get("expect_any", [])]
 
-    if qtype == "spec":
-        if any(kw in lower for kw in expect_any):
+    if qtype in ("spec", "casual"):
+        if any(_keyword_matches(lower, kw) for kw in expect_any):
             return True, "matched keyword"
         return False, f"missing any of {expect_any}"
 
     if qtype == "gap":
-        if any(kw in lower for kw in expect_any) or any(
+        if any(_keyword_matches(lower, kw) for kw in expect_any) or any(
             ind in lower for ind in GAP_INDICATORS
         ):
             return True, "acknowledged gap"
@@ -181,17 +198,19 @@ def _md_escape(text: str, max_len: int = 120) -> str:
 
 
 BASELINE_PREV_RUN = {
-    "date": "2026-11-25",
-    "config": "RAG_TOP_K=3, RAG_MIN_SCORE=0.66, RAG_TIMEOUT_S=2.2 (tanpa LRU cache, retry SDK aktif, chunk harga belum diringkas)",
-    "spec": "18/22 (81.8%)",
-    "gap": "3/5 (60.0%)",
+    "date": "2026-12-01",
+    "config": "RAG_TOP_K=3, RAG_MIN_SCORE=0.66, RAG_TIMEOUT_S=2.2 (sebelum normalisasi query slang & revisi prompt casual)",
+    "spec": "22/22 (100.0%)",
+    "gap": "5/5 (100.0%)",
     "out_of_scope": "10/10 (100.0%)",
-    "total": "31/37 (83.8%)",
-    "timeout": "6/37 (16.2%)",
-    "p50_all_ms": 1629,
-    "p95_all_ms": 2205,
-    "p50_ok_ms": 1527,
-    "p95_ok_ms": 2024,
+    "casual": "— (uji manual: 57%)",
+    "total": "37/37 (100.0%)",
+    "timeout": "0/37 (0.0%)",
+    "p50_all_ms": 1120,
+    "p95_all_ms": 1313,
+    "max_all_ms": 1921,
+    "p50_ok_ms": 1120,
+    "p95_ok_ms": 1313,
 }
 
 
@@ -208,7 +227,12 @@ def write_report(
     top_k: int,
     timeout_s: float,
 ) -> None:
-    by_type: dict[str, list[dict[str, Any]]] = {"spec": [], "gap": [], "out_of_scope": []}
+    by_type: dict[str, list[dict[str, Any]]] = {
+        "spec": [],
+        "gap": [],
+        "out_of_scope": [],
+        "casual": [],
+    }
     for r in results:
         by_type.setdefault(r["type"], []).append(r)
 
@@ -235,6 +259,7 @@ def write_report(
     spec_p, spec_t, spec_pct = _rate(by_type["spec"])
     gap_p, gap_t, gap_pct = _rate(by_type["gap"])
     oos_p, oos_t, oos_pct = _rate(by_type["out_of_scope"])
+    cas_p, cas_t, cas_pct = _rate(by_type["casual"])
     all_p, all_t, all_pct = _rate(results)
 
     lines: list[str] = [
@@ -242,13 +267,13 @@ def write_report(
         "",
         f"- **Tanggal:** {date.today().isoformat()}",
         f"- **Model Chat:** `{chat_model}` (`temperature=0.2`, `thinking_level=minimal`, `max_output_tokens=256`, SDK retry disabled `attempts=1`)",
-        f"- **Model Embedding:** `{embed_model}` (`output_dimensionality=768`, `IndexFlatIP` cosine, LRU cache maks 256 query)",
+        f"- **Model Embedding:** `{embed_model}` (`output_dimensionality=768`, `IndexFlatIP` cosine, normalisasi slang sebelum embedding, LRU cache maks 256 query)",
         f"- **Konfigurasi Retrieval:** `RAG_TOP_K={top_k}`, `RAG_MIN_SCORE={active_threshold:.2f}`, `RAG_TIMEOUT_S={timeout_s}`",
         f"- **Status Set Uji:** `{dataset_meta.get('status', 'draft')}` — {dataset_meta.get('note', '')}",
         "",
         "## 1. Kalibrasi Threshold `RAG_MIN_SCORE`",
         "",
-        "Distribusi skor kemiripan cosine top-1 (FAISS `IndexFlatIP` dengan vektor L2-normalized) pada seluruh pertanyaan evaluasi:",
+        "Distribusi skor kemiripan cosine top-1 (FAISS `IndexFlatIP` dengan vektor L2-normalized setelah normalisasi slang) pada seluruh pertanyaan evaluasi:",
         "",
         "| Kelompok | Jumlah | Min | P10 | Median | P90 | Maks |",
         "|---|---:|---:|---:|---:|---:|---:|",
@@ -256,6 +281,7 @@ def write_report(
     for grp, label in (
         ("spec", "Spesifikasi (`spec`)"),
         ("gap", "Keterbatasan Info (`gap`)"),
+        ("casual", "Gaya Pembeli Asli (`casual`)"),
         ("out_of_scope", "Luar Konteks (`out_of_scope`)"),
     ):
         st = score_stats.get(grp)
@@ -268,23 +294,24 @@ def write_report(
         [
             "",
             f"- **Rekomendasi hasil kalibrasi:** `RAG_MIN_SCORE={recommended_threshold:.2f}` (dipakai pada run ini: `{active_threshold:.2f}`).",
-            "- Nilai ini memisahkan skor pertanyaan luar konteks agar langsung ditahan oleh penjaga skor (`grounded=false`, tanpa memanggil LLM) sekaligus menjaga pertanyaan spesifikasi dan gap tetap lolos ke LLM.",
+            "- Nilai ini memisahkan skor pertanyaan luar konteks agar langsung ditahan oleh penjaga skor (`grounded=false`, tanpa memanggil LLM) sekaligus menjaga pertanyaan spesifikasi, gap, dan pertanyaan pembeli kasual tetap lolos ke LLM.",
             "",
             "## 2. Ringkasan Hasil Evaluasi & Perbandingan vs Baseline Sebelumnya",
             "",
             f"Perbandingan run saat ini ({date.today().isoformat()}) terhadap baseline sebelumnya ({BASELINE_PREV_RUN['date']}: {BASELINE_PREV_RUN['config']}):",
             "",
-            "| Metrik / Kelompok | Sebelumnya (`2026-11-25`) | Saat Ini | Target | Status |",
+            f"| Metrik / Kelompok | Sebelumnya (`{BASELINE_PREV_RUN['date']}`) | Saat Ini | Target | Status |",
             "|---|---|---|---|---|",
             f"| Spesifikasi (`spec`) | {BASELINE_PREV_RUN['spec']} | **{spec_p}/{spec_t} ({spec_pct:.1f}%)** | ≥ 80% | {'PASS' if spec_pct >= 80.0 else 'FAIL'} |",
             f"| Keterbatasan Info (`gap`) | {BASELINE_PREV_RUN['gap']} | **{gap_p}/{gap_t} ({gap_pct:.1f}%)** | Mengakui info belum tersedia | {'PASS' if gap_pct >= 80.0 else 'FAIL'} |",
+            f"| Gaya Pembeli Asli (`casual`) | {BASELINE_PREV_RUN['casual']} | **{cas_p}/{cas_t} ({cas_pct:.1f}%)** | ≥ 80% | {'PASS' if cas_pct >= 80.0 else 'FAIL'} |",
             f"| Luar Konteks (`out_of_scope`) | {BASELINE_PREV_RUN['out_of_scope']} | **{oos_p}/{oos_t} ({oos_pct:.1f}%)** | 10/10 (100%) ditolak | {'PASS' if oos_p == oos_t and oos_t > 0 else 'FAIL'} |",
             f"| **Total Keseluruhan** | {BASELINE_PREV_RUN['total']} | **{all_p}/{all_t} ({all_pct:.1f}%)** | — | — |",
             f"| Persentase Timeout (`HTTP 504`) | {BASELINE_PREV_RUN['timeout']} | **{timeout_count}/{total_n} ({timeout_pct:.1f}%)** | 0% | {'PASS' if timeout_count == 0 else 'WARN'} |",
             f"| Error non-504 (`HTTP 503`/lain) | 0 | **{error_count}** | 0 | {'PASS' if error_count == 0 else 'WARN'} |",
             f"| Latensi p50 (**semua request, termasuk timeout**) | {BASELINE_PREV_RUN['p50_all_ms']} ms | **{p50_all:.0f} ms** | — | — |",
             f"| Latensi p95 (**semua request, termasuk timeout**) | {BASELINE_PREV_RUN['p95_all_ms']} ms | **{p95_all:.0f} ms** | < 2200 ms | {'PASS' if p95_all < 2200.0 and all_latencies else 'WARN'} |",
-            f"| Latensi Maks (**semua request**) | 2207 ms | **{max_all:.0f} ms** | < 2200 ms | {'PASS' if max_all < 2200.0 and all_latencies else 'WARN'} |",
+            f"| Latensi Maks (**semua request**) | {BASELINE_PREV_RUN['max_all_ms']} ms | **{max_all:.0f} ms** | < 2200 ms | {'PASS' if max_all < 2200.0 and all_latencies else 'WARN'} |",
             f"| Latensi p50 / p95 (HTTP 200 saja) | {BASELINE_PREV_RUN['p50_ok_ms']} ms / {BASELINE_PREV_RUN['p95_ok_ms']} ms | **{p50_ok:.0f} ms / {p95_ok:.0f} ms** (maks {max_ok:.0f} ms) | < 2200 ms | {'PASS' if p95_ok < 2200.0 and ok_latencies else 'FAIL'} |",
             "",
             "## 3. Hasil Per Pertanyaan",
