@@ -1,0 +1,54 @@
+
+{
+  "store_information": {
+    "store_name": "Afitria Socks",
+    "platform": "Shopee",
+    "store_username": "afitria89",
+    "store_location": "Bekasi, Indonesia",
+    "description": "Afitria Socks merupakan UMKM yang menjual berbagai produk kaos kaki, termasuk kaos kaki jempol muslimah dan kaos kaki motif anak."
+  },
+  "payment_methods": {
+    "status": "unverified",
+    "methods": [],
+    "general_information": "Pembayaran dilakukan melalui metode yang tersedia pada halaman checkout Shopee.",
+    "response": "Untuk pilihan pembayaran, silakan periksa metode yang tersedia pada halaman checkout Shopee. Ketersediaannya dapat berbeda tergantung akun dan transaksi."
+  },
+  "shipping_information": {
+  "courier_status": "unverified",
+  "couriers": [],
+  "shipping_schedule_status": "available",
+  "shipping_schedule": "Pengiriman tidak dilakukan pada hari Minggu dan hari besar.",
+  "general_information": "Pilihan jasa pengiriman dapat diperiksa melalui halaman checkout Shopee setelah memasukkan alamat tujuan.",
+  "response": "Pengiriman tidak dilakukan pada hari Minggu dan hari besar. Untuk mengetahui pilihan ekspedisi dan estimasi pengiriman, silakan periksa halaman checkout Shopee sesuai alamat tujuan."
+  },
+  "product_information": {
+    "source_files": [
+      "products.csv",
+      "products_details.csv"
+    ],
+    "description": "Informasi spesifikasi produk mencakup nama produk, bahan, ukuran, warna, jumlah pasang, variasi, dan harga.",
+    "response": "Informasi spesifikasi dan variasi produk dapat ditanyakan langsung melalui chatbot."
+  },
+  "faq": [
+    {
+      "question": "Di mana saya bisa membeli produk Afitria Socks?",
+      "answer": "Produk Afitria Socks dapat dibeli melalui toko Shopee afitria89."
+    },
+    {
+      "question": "Bagaimana cara mengetahui harga produk?",
+      "answer": "Silakan tanyakan nama atau variasi produk yang ingin diketahui. Harga dapat berbeda berdasarkan variasi yang dipilih."
+    },
+    {
+      "question": "Apakah tersedia pembelian grosir?",
+      "answer": "Untuk pembelian dalam jumlah besar, silakan sampaikan kebutuhan jumlah pesanan agar dapat diteruskan kepada admin."
+    },
+    {
+      "question": "Apakah tersedia pengiriman setiap hari?",
+      "answer": "Pengiriman tidak dilakukan pada hari Minggu dan hari besar. Pengiriman dilakukan di luar hari tersebut."
+   },
+    {
+      "question": "Bagaimana cara mengetahui stok produk?",
+      "answer": "Silakan periksa ketersediaan stok pada variasi produk di toko Shopee Afitria Socks."
+    }
+  ]
+}
