@@ -230,44 +230,8 @@ def main():
     print(f"Accuracy Gap          : {acc_gap:.4f} ({acc_gap * 100:.2f}%)")
     print(f"Macro F1 Gap          : {f1_gap:.4f} ({f1_gap * 100:.2f}%)")
 
-    #os.makedirs(MODEL_DIR, exist_ok=True)
-    #joblib.dump(calibrated_svm, MODEL_PATH)
-
-'''
-def body_df():
-    df = pd.read_csv(DATA_PATH)
-    col_label = "intent"  # ganti ke "intent" jika nama kolomnya intent
-
-    # 2. Hitung jumlah dan persentase tiap label
-    distribusi = pd.DataFrame({
-        "Jumlah": df[col_label].value_counts(),
-        "Persentase (%)": (df[col_label].value_counts(normalize=True) * 100).round(2)
-    })
-    print(distribusi)
-    print(f"\nTotal data: {len(df)} baris | Jumlah kelas: {df[col_label].nunique()}")
-
-    # 3. Visualisasi Bar Chart
-    plt.figure(figsize=(10, 5))
-    ax = sns.countplot(
-        data=df,
-        y=col_label,
-        order=df[col_label].value_counts().index,
-        palette="viridis",
-        hue=col_label,
-        legend=False
-    )
-
-    # Tambahkan angka jumlah di ujung setiap bar
-    for container in ax.containers:
-        ax.bar_label(container, padding=4)
-
-    plt.title("Persebaran Jumlah Data per Label")
-    plt.xlabel("Jumlah Data")
-    plt.ylabel("Label")
-    plt.xlim(0, df[col_label].value_counts().max() * 1.12)
-    plt.tight_layout()
-    plt.show()
-'''
+    os.makedirs(MODEL_DIR, exist_ok=True)
+    joblib.dump(calibrated_svm, MODEL_PATH)
     
 if __name__ == "__main__":
     main()
