@@ -40,8 +40,8 @@ INTENT_TO_GATEWAY_MAP = {
 }
 
 STATIC_RESPONSES = {
-    #"payment_info": "Untuk metode pembayaran yang tersedia, silahkan cek langsung di Shopee saat checkout ya.",
-    #"shipping_info": "Untuk pilihan ekspedisi dan estimasi ongkos kirim ke alamat Anda, silakan cek langsung di Shopee saat checkout.",
+    "payment_info": "Afitria Socks menyediakan berbagai metode pembayaran melalui Shopee, seperti QRIS, COD, SPayLater, transfer bank, SeaBank Bayar Instan, kartu kredit/debit, pembayaran tunai di mitra atau agen, dan debit instan. Silakan periksa halaman checkout Shopee untuk melihat metode pembayaran yang tersedia ya.",
+    #"shipping_info": "Afitria Socks menyediakan pilihan pengiriman Hemat, Reguler, Same Day, dan Instant. Layanan Same Day dan Instant hanya tersedia untuk wilayah dalam jangkauan. Untuk melihat pilihan ekspedisi yang tersedia, silakan periksa bagian opsi pengiriman saat checkout Shopee.",
     "complain_return": "Kami mohon maaf atas ketidaknyamanan ini. Silakan hubungi tim layanan pelanggan Shopee untuk proses pengembalian atau komplain terkait pesanan Anda.",
     "cancel_order": "Untuk membatalkan pesanan, silakan lakukan melalui aplikasi Shopee di bagian 'Pesanan Saya' sebelum pesanan dikirim.",
     "greeting_chitchat": "Halo! Selamat datang di Afitria Socks. Ada yang bisa dibantu seputar informasi produk kaos kaki kami?",
