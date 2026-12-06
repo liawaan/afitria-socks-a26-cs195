@@ -31,7 +31,7 @@ INTENT_TO_GATEWAY_MAP = {
     "shipping_info": "tanya_produk",
     "order_grosir": "order_grosir",
     "cancel_order": "tanya_produk",
-    "complaint_return": "tanya_produk",
+    "complain_return": "tanya_produk",
     "tanya_product": "tanya_produk",
     "stock_check": "tanya_produk",
     "greeting_chitchat": "tanya_produk",
@@ -42,7 +42,7 @@ INTENT_TO_GATEWAY_MAP = {
 STATIC_RESPONSES = {
     #"payment_info": "Untuk metode pembayaran yang tersedia, silahkan cek langsung di Shopee saat checkout ya.",
     #"shipping_info": "Untuk pilihan ekspedisi dan estimasi ongkos kirim ke alamat Anda, silakan cek langsung di Shopee saat checkout.",
-    "complaint_return": "Kami mohon maaf atas ketidaknyamanan ini. Silakan hubungi tim layanan pelanggan Shopee untuk proses pengembalian atau komplain terkait pesanan Anda.",
+    "complain_return": "Kami mohon maaf atas ketidaknyamanan ini. Silakan hubungi tim layanan pelanggan Shopee untuk proses pengembalian atau komplain terkait pesanan Anda.",
     "cancel_order": "Untuk membatalkan pesanan, silakan lakukan melalui aplikasi Shopee di bagian 'Pesanan Saya' sebelum pesanan dikirim.",
     "greeting_chitchat": "Halo! Selamat datang di Afitria Socks. Ada yang bisa dibantu seputar informasi produk kaos kaki kami?",
     "closure_chitchat": "Terima kasih telah menghubungi Afitria Socks. Semoga hari Anda menyenangkan! Jika ada pertanyaan lain, jangan ragu untuk menghubungi kami kembali.",
