@@ -33,6 +33,7 @@ INTENT_TO_GATEWAY_MAP = {
     "tanya_product": "tanya_produk",
     "stock_check": "tanya_produk",
     "greeting_chitchat": "tanya_produk",
+    "closure_chitchat": "tanya_produk",
     "out_of_scope": "lainnya",
 }
 
