@@ -69,7 +69,7 @@
     },
     {
       "id": 7,
-      "name": "complaint_return",
+      "name": "complain_return",
       "description": "Keluhan barang rusak, salah kirim, jumlah kurang, atau pengajuan retur/refund setelah barang diterima.",
       "examples": [
         "paket udah sampai tapi kaos kakinya bolong satu",

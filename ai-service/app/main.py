@@ -27,19 +27,25 @@ INTENT_TO_GATEWAY_MAP = {
     "beli_eceran": "beli_eceran",
     "payment_info": "tanya_produk",
     "shipping_info": "tanya_produk",
+    "payment_info": "tanya_produk",
+    "shipping_info": "tanya_produk",
     "order_grosir": "order_grosir",
-    "cancel_order": "order_grosir",
-    "complaint_return": "order_grosir",
+    "cancel_order": "tanya_produk",
+    "complain_return": "tanya_produk",
     "tanya_product": "tanya_produk",
     "stock_check": "tanya_produk",
     "greeting_chitchat": "tanya_produk",
+    "closure_chitchat": "tanya_produk",
     "out_of_scope": "lainnya",
 }
 
 STATIC_RESPONSES = {
-    "payment_info": "Untuk metode pembayaran yang tersedia, silahkan cek langsung di Shopee saat checkout ya kak.",
-    #"shipping_info": "Untuk pilihan ekspedisi dan estimasi ongkos kirim ke alamat Anda, silakan cek langsung di Shopee saat checkout.",
+    "payment_info": "Afitria Socks menyediakan berbagai metode pembayaran melalui Shopee, seperti QRIS, COD, SPayLater, transfer bank, SeaBank Bayar Instan, kartu kredit/debit, pembayaran tunai di mitra atau agen, dan debit instan. Silakan periksa halaman checkout Shopee untuk melihat metode pembayaran yang tersedia ya.",
+    #"shipping_info": "Afitria Socks menyediakan pilihan pengiriman Hemat, Reguler, Same Day, dan Instant. Layanan Same Day dan Instant hanya tersedia untuk wilayah dalam jangkauan. Untuk melihat pilihan ekspedisi yang tersedia, silakan periksa bagian opsi pengiriman saat checkout Shopee.",
+    "complain_return": "Kami mohon maaf atas ketidaknyamanan ini. Silakan hubungi tim layanan pelanggan Shopee untuk proses pengembalian atau komplain terkait pesanan Anda.",
+    "cancel_order": "Untuk membatalkan pesanan, silakan lakukan melalui aplikasi Shopee di bagian 'Pesanan Saya' sebelum pesanan dikirim.",
     "greeting_chitchat": "Halo! Selamat datang di Afitria Socks. Ada yang bisa dibantu seputar informasi produk kaos kaki kami?",
+    "closure_chitchat": "Terima kasih telah menghubungi Afitria Socks. Semoga hari Anda menyenangkan! Jika ada pertanyaan lain, jangan ragu untuk menghubungi kami kembali.",
 }
 
 app = FastAPI(
@@ -99,6 +105,7 @@ def predict_intent(payload: PredictRequest, api_key: str = Depends(verify_api_ke
         confidence=round(confidence, 4)
     )
 
+# Middleware untuk menangani intent statis sebelum memanggil endpoint /answer
 @app.middleware("http")
 async def short_circuit_static_intents(request: Request, call_next):
     if request.url.path == "/answer" and request.method == "POST":
@@ -128,7 +135,6 @@ async def short_circuit_static_intents(request: Request, call_next):
                     },
                 )
 
-    # ELSE: Teruskan secara alami ke rag_router milik Philip
     return await call_next(request)
 
 from .rag.router import router as rag_router

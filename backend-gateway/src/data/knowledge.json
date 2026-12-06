@@ -9,7 +9,7 @@
     {
       "id": "jam-operasional",
       "keywords": ["jam buka", "operasional", "buka jam", "hari apa"],
-      "answer": "Toko beroperasi Senin–Sabtu pukul 08.00–16.00 WIB. Minggu dan hari besar libur.",
+      "answer": "Toko beroperasi Senin-Sabtu pukul 08.00-16.00 WIB. Minggu dan hari besar libur.",
       "source": "Halaman toko Shopee afitria89"
     },
     {
@@ -23,6 +23,18 @@
       "keywords": ["harga", "berapa harganya", "price"],
       "answer": "Harga eceran tercantum pada tiap produk di etalase. Untuk harga partai besar, silakan isi form kebutuhan agar pengelola menghubungi Anda.",
       "source": "Katalog Shopee afitria89 (harga publik)"
+    },
+    {
+      "id":"ekspedisi",
+      "keywords": ["ekspedisi", "kurir", "metode pengiriman"],
+      "answer": "Afitria Socks menyediakan pilihan pengiriman Hemat, Reguler, Same Day, dan Instant. Layanan Same Day dan Instant hanya tersedia untuk wilayah dalam jangkauan. Untuk melihat pilihan ekspedisi yang tersedia, silakan periksa bagian opsi pengiriman saat checkout Shopee.",
+      "source": "Halaman checkout Shopee afitria89"
+    },
+    {
+      "id":"metode-pembayaran",
+      "keywords": ["pembayaran", "bayar", "metode bayar", "cara bayar", "payment"],
+      "answer": "Afitria Socks menyediakan berbagai metode pembayaran melalui Shopee, seperti QRIS, COD, SPayLater, transfer bank, SeaBank Bayar Instan, kartu kredit/debit, pembayaran tunai di mitra atau agen, dan debit instan. Silakan periksa halaman checkout Shopee untuk melihat metode pembayaran yang tersedia.",
+      "source": "Halaman checkout Shopee afitria89"
     }
   ],
   "gaps": [
@@ -45,6 +57,11 @@
       "id": "minimal-grosir",
       "keywords": ["minimal", "minimal order", "moq", "lusin"],
       "answer": "Jumlah minimal partai besar belum tercantum di etalase. Isi form kebutuhan agar pengelola mengonfirmasi langsung."
+    },
+    {
+      "id":"ongkir",
+      "keywords": ["ongkir", "ongkos kirim", "biaya kirim", "shipping cost"],
+      "answer": "Biaya pengiriman tergantung alamat tujuan dan pilihan ekspedisi. Silakan cek langsung di Shopee saat checkout untuk estimasi ongkos kirim."
     }
   ],
   "fallback": "Saya belum punya informasi itu. Saya bisa bantu tiga hal: (1) info spesifikasi produk yang sudah terdokumentasi, (2) tautan beli eceran di Shopee, (3) form pemesanan partai besar."
