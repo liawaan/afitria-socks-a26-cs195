@@ -34,11 +34,28 @@ MAX_PRODUCT_CHUNK_CHARS = 1500
 MAX_PRICE_CHUNK_CHARS = 1200
 EXCLUDED_PRODUCT_IDS = {"22100396680"}  # GIFT (Grade B), hadiah, tidak dijual
 OBSOLETE_GAP_IDS = {"ukuran-cm"}
+FACT_TEXT_OVERRIDES: dict[str, str] = {
+    "bahan": (
+        "Mayoritas produk berbahan nilon/nylon spandex; kaos kaki sekolah berbahan katun PE. "
+        "Bahan bisa berbeda per produk."
+    ),
+}
 EXTRA_FACTS: list[dict[str, Any]] = [
     {
         "id": "ukuran-cm",
-        "title": "Fakta Toko: Ukuran Cm",
-        "text": "Ukuran dalam cm berbeda tiap produk; lihat deskripsi produk.",
+        "title": "Fakta Toko: Ukuran Cm Per Produk",
+        "text": (
+            "Ukuran dalam cm berbeda tiap produk; lihat deskripsi produk masing-masing (tidak berlaku umum untuk semua seri):\n"
+            "- Afitria - 12 Pasang Kaos kaki Jempol Muslimah Nylon Polos Hitam S-M-L-XL long (id 28077586775): S (bisa untuk SD) 27–28 cm, M (bisa untuk SMP) 32–33 cm, L (bisa untuk SMA) 36–37 cm.\n"
+            "- Afitria - 12 Pasang Kaos kaki Jempol Nylon Polos Hitam & putih bisa untuk Sekolah (id 20272132607): S (bisa untuk SD) 22–24 cm, M (bisa untuk SMP) 28–30 cm, L (bisa untuk SMA) 35–37 cm, Long (bisa untuk paskibra) 39–41 cm.\n"
+            "- Afitria - 12 Pasang Kaos Kaki Jempol nilon Polosan Krem Coksu Telapak & No Tapak S-M-L-XL (id 41026306036): S dewasa menutup mata kaki (bisa untuk anak), M di bawah betis, L sebetis, Long di bawah lutut (tanpa angka cm).\n"
+            "- Afitria - 12 pasang Kaos Kaki Jempol Muslimah Nylon Polos COKSU Tapak S-M-L-XL (id 23021811312): S dewasa menutup mata kaki (bisa untuk anak), M sebetis, L menutup betis, Long di bawah lutut (tanpa angka cm).\n"
+            "- 12 PASANG KAOS KAKI SEKOLAH (PE) (id 17402777877, katun PE): memakai jenjang sekolah, bukan S/M/L — TK ±25 cm, SD ±27–29 cm, SMP ±32–33 cm, SMA ±36–38 cm.\n"
+            "- PerPasang kaos kaki Sekolah bahan katun PE SD SMP SMA (id 17302811430, katun PE): memakai jenjang sekolah, bukan S/M/L — SD ±27–29 cm, SMP ±32–33 cm, SMA ±36–38 cm.\n"
+            "- Afitria - 12 Pasang Kaos kaki Anak jempol nylon Motif MOBIL KATAK (id 1985653954) & Motif STRAWBERRY (id 7010093891): ukuran Anak untuk TK/SD, panjang ±24–27 cm.\n"
+            "- PerPasang Kaos Kaki Jempol Nilon Anak motif Karakter lucu (id 5500247640): panjang standar 23–26 cm.\n"
+            "- Afitria - 12 Pasang Kaos kaki Anak jempol nylon Motif&warna MiX (id 5700697659): panjang ±22–26 cm."
+        ),
     }
 ]
 
@@ -350,7 +367,7 @@ def load_knowledge_chunks(knowledge_json: Path) -> list[dict[str, Any]]:
 
     for item in data.get("facts", []):
         fid = str(item["id"]).strip()
-        answer = str(item.get("answer", "")).strip()
+        answer = FACT_TEXT_OVERRIDES.get(fid, str(item.get("answer", "")).strip())
         source = str(item.get("source", "")).strip()
         keywords = ", ".join(item.get("keywords", []))
         text_lines = [answer]

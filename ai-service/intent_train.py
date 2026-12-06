@@ -8,6 +8,8 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 from sklearn.pipeline import Pipeline, FeatureUnion
 from sklearn.base import TransformerMixin
+from sklearn.pipeline import Pipeline, FeatureUnion
+from sklearn.base import TransformerMixin
 from sklearn.model_selection import train_test_split, GridSearchCV
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
@@ -16,6 +18,7 @@ from sklearn.calibration import CalibratedClassifierCV
 from sklearn.metrics import classification_report, confusion_matrix, f1_score, accuracy_score
 from app.preprocess import clean_text
 from pathlib import Path
+from typing import cast
 from typing import cast
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -27,6 +30,7 @@ MODEL_PATH = os.path.join(MODEL_DIR, "intent_model.joblib")
 def main():
     random.seed(42)
     df = pd.read_csv(DATA_PATH)
+    df['clean']= df['pertanyaan']
     df['clean']= df['pertanyaan']
 
     X = df['clean'].astype(str)
@@ -85,6 +89,7 @@ def main():
         augmented_texts = []
         synonyms = {
             "beli": ["pesan", "order", "ambil", "mau", "ingin"],
+            "grosir": ["banyak", "partai besar", "jumlah besar", "ratusan", "kodi", "lusin", "reseller", "mitra"],
             "grosir": ["banyak", "partai besar", "jumlah besar", "ratusan", "kodi", "lusin", "reseller", "mitra"],
             "kirim": ["antar", "paket", "ekspedisi", "ongkir"],
             "tanya": ["mau tau", "info", "apakah", "bagaimana"],
@@ -158,7 +163,16 @@ def main():
 
     print(f"Jumlah data training asli       : {len(X_train)}")
     print(f"Jumlah data training teraugmentasi: {len(X_train_aug)}")
+    print(f"Jumlah data training teraugmentasi: {len(X_train_aug)}")
 
+    vectorizer = FeatureUnion([
+        ("word", cast(TransformerMixin, TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True, max_features=3000))),
+        ("char", cast(TransformerMixin, TfidfVectorizer(ngram_range=(3, 5), min_df=3, sublinear_tf=True, analyzer='char_wb', max_features=3000)))
+    ])
+
+    pipeline = Pipeline([
+        ("tfidf", vectorizer),
+        ("classifier", LinearSVC(C=0.5, random_state=42))
     vectorizer = FeatureUnion([
         ("word", cast(TransformerMixin, TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True, max_features=3000))),
         ("char", cast(TransformerMixin, TfidfVectorizer(ngram_range=(3, 5), min_df=3, sublinear_tf=True, analyzer='char_wb', max_features=3000)))
@@ -169,6 +183,7 @@ def main():
         ("classifier", LinearSVC(C=0.5, random_state=42))
     ])
     
+    calibrated_svm = CalibratedClassifierCV(estimator=pipeline, method='sigmoid', cv=3)
     calibrated_svm = CalibratedClassifierCV(estimator=pipeline, method='sigmoid', cv=3)
     calibrated_svm.fit(X_train_augmented.to_numpy(dtype=str), y_train_augmented)
 
@@ -206,6 +221,29 @@ def main():
         "is_fallback": max_probas < threshold
     })
     print(hasil_df.head(15))
+
+    train_aug_preds = calibrated_svm.predict(X_train_augmented.to_numpy(dtype=str))
+    train_aug_acc = accuracy_score(y_train_augmented, train_aug_preds)
+    train_aug_f1 = f1_score(y_train_augmented, train_aug_preds, average="macro")
+
+    X_train_orig_clean = X_train.apply(clean_text)
+    train_orig_preds = calibrated_svm.predict(X_train_orig_clean.to_numpy(dtype=str))
+    train_orig_acc = accuracy_score(y_train, train_orig_preds)
+    train_orig_f1 = f1_score(y_train, train_orig_preds, average="macro")
+
+    test_preds = calibrated_svm.predict(X_test.to_numpy(dtype=str))
+    test_acc = accuracy_score(y_test, test_preds)
+    test_f1 = f1_score(y_test, test_preds, average="macro")
+
+    acc_gap = train_orig_acc - test_acc
+    f1_gap = train_orig_f1 - test_f1
+
+    print("=== ANALISIS TRAIN-TEST GAP ===")
+    print(f"Train (Asli) Accuracy : {train_orig_acc:.4f} | Macro F1: {train_orig_f1:.4f}")
+    print(f"Train (Aug)  Accuracy : {train_aug_acc:.4f} | Macro F1: {train_aug_f1:.4f}")
+    print(f"Test (Murni) Accuracy : {test_acc:.4f} | Macro F1: {test_f1:.4f}")
+    print(f"Accuracy Gap          : {acc_gap:.4f} ({acc_gap * 100:.2f}%)")
+    print(f"Macro F1 Gap          : {f1_gap:.4f} ({f1_gap * 100:.2f}%)")
 
     train_aug_preds = calibrated_svm.predict(X_train_augmented.to_numpy(dtype=str))
     train_aug_acc = accuracy_score(y_train_augmented, train_aug_preds)
