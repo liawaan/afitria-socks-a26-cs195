@@ -65,11 +65,22 @@ def main():
         "cod", "bisa cod", "transfer", "bayar", "pembayaran", "qris", "dp"
     ],
     "greeting_chitchat": [
-        "halo", "hai", "p", "permisi", "selamat pagi", "selamat siang", "makasih"
+        "halo", "hai", "hello", "helo", "p", "permisi", "assalamualaikum",
+        "selamat pagi", "selamat siang", "selamat sore", "selamat malam",
+        "pagi", "siang", "sore", "malam", "om swastiastu", "punapi gatra",
+        "halo kak", "halo min", "hai min", "permisi kak", "permisi min",
+        "kak", "min", "admin", "halo admin", "test", "tes", "punten", "sampurasun"
+    ],
+    "closure_chitchat": [
+        "terima kasih", "makasih", "makasi", "tq", "thanks", "thank you",
+        "ok", "oke", "sip", "siap", "mantap", "bagus", "oke deh", "baik",
+        "baik kak", "baik min", "siap min", "siap kak", "makasih infonya",
+        "terima kasih banyak", "makasih banyak", "oke siap", "noted", "paham",
+        "jelas", "sudah jelas", "aman", "beres", "sip makasih", "ok makasih"
     ]
 }
 
-    def augment_indonesian_text(text):
+    def augment_indonesian_text(text: str, is_minority: bool = False) -> list[str]:
         words = text.split()
         augmented_texts = []
         synonyms = {
@@ -81,7 +92,10 @@ def main():
             "ukuran": ["size", "muat", "panjang", "ukurannya"],
             "ready": ["stok", "tersedia", "masih ada", "ready stok"],
             "batal": ["cancel", "batalin", "gak jadi", "ubah pesanan"],
-            "rusak": ["bolong", "cacat", "sobek", "salah kirim", "retur"]
+            "rusak": ["bolong", "cacat", "sobek", "salah kirim", "retur"],
+            "halo": ["hai", "hello", "permisi", "selamat pagi", "selamat siang"],
+            "makasih": ["terima kasih", "makasi", "thanks", "tq"],
+            "oke": ["ok", "sip", "siap", "baik", "noted"]
         }
 
         new_words = words.copy()
@@ -95,26 +109,43 @@ def main():
             augmented_texts.append(" ".join(new_words))
 
         phrases = [" permisi", " dong", " ya", " bos", " kak", " min", " gan", " bro", " sis", " ?"]
-        if len(words) > 2:
-            augmented_texts.append(text + random.choice(phrases))
+        if len(words) > 2 or is_minority:
+            sample_k = 3 if is_minority else 1
+            for p in random.sample(phrases, k=sample_k):
+                augmented_texts.append(text + p)
 
         return augmented_texts
 
     def build_augmented_train_set(X_train: pd.Series, y_train: pd.Series) -> tuple[pd.Series, pd.Series]:
-        aug_texts = list(X_train)
-        aug_labels = list(y_train)
-
+        minority_classes = {"greeting_chitchat", "closure_chitchat"}
+        
+        class_buckets: dict[str, list[str]] = {label: [] for label in y_train.unique()}
         for text, label in zip(X_train, y_train):
-            for new_text in augment_indonesian_text(text):
-                aug_texts.append(new_text)
-                aug_labels.append(label)
+            class_buckets[label].append(text)
+            is_min = label in minority_classes
+            for new_text in augment_indonesian_text(text, is_minority=is_min):
+                class_buckets[label].append(new_text)
 
-        short_suffixes = ["", " min", " kak", " ya", "?"]
+        short_suffixes = ["", " min", " kak", " ya", "!", "?", " gan", " admin"]
         for label, seeds in SHORT_QUERY_SEEDS.items():
+            k_suffix = 4 if label in minority_classes else 2
             for phrase in seeds:
-                for suffix in random.sample(short_suffixes, k=2):
-                    aug_texts.append(f"{phrase}{suffix}".strip())
-                    aug_labels.append(label)
+                for suffix in random.sample(short_suffixes, k=k_suffix):
+                    class_buckets[label].append(f"{phrase}{suffix}".strip())
+
+        dedup_buckets = {
+            label: list(dict.fromkeys(texts)) for label, texts in class_buckets.items()
+        }
+        target_count = max(len(texts) for texts in dedup_buckets.values())
+
+        aug_texts, aug_labels = [], []
+        for label, texts in dedup_buckets.items():
+            if len(texts) < target_count:
+                # Oversample sisa kekurangan dari variasi unik yang sudah terbentuk
+                extra = random.choices(texts, k=target_count - len(texts))
+                texts = texts + extra
+            aug_texts.extend(texts)
+            aug_labels.extend([label] * len(texts))
 
         return pd.Series(aug_texts), pd.Series(aug_labels)
 
@@ -199,7 +230,44 @@ def main():
     print(f"Accuracy Gap          : {acc_gap:.4f} ({acc_gap * 100:.2f}%)")
     print(f"Macro F1 Gap          : {f1_gap:.4f} ({f1_gap * 100:.2f}%)")
 
-    os.makedirs(MODEL_DIR, exist_ok=True)
-    joblib.dump(calibrated_svm, MODEL_PATH)
+    #os.makedirs(MODEL_DIR, exist_ok=True)
+    #joblib.dump(calibrated_svm, MODEL_PATH)
+
+'''
+def body_df():
+    df = pd.read_csv(DATA_PATH)
+    col_label = "intent"  # ganti ke "intent" jika nama kolomnya intent
+
+    # 2. Hitung jumlah dan persentase tiap label
+    distribusi = pd.DataFrame({
+        "Jumlah": df[col_label].value_counts(),
+        "Persentase (%)": (df[col_label].value_counts(normalize=True) * 100).round(2)
+    })
+    print(distribusi)
+    print(f"\nTotal data: {len(df)} baris | Jumlah kelas: {df[col_label].nunique()}")
+
+    # 3. Visualisasi Bar Chart
+    plt.figure(figsize=(10, 5))
+    ax = sns.countplot(
+        data=df,
+        y=col_label,
+        order=df[col_label].value_counts().index,
+        palette="viridis",
+        hue=col_label,
+        legend=False
+    )
+
+    # Tambahkan angka jumlah di ujung setiap bar
+    for container in ax.containers:
+        ax.bar_label(container, padding=4)
+
+    plt.title("Persebaran Jumlah Data per Label")
+    plt.xlabel("Jumlah Data")
+    plt.ylabel("Label")
+    plt.xlim(0, df[col_label].value_counts().max() * 1.12)
+    plt.tight_layout()
+    plt.show()
+'''
+    
 if __name__ == "__main__":
     main()
