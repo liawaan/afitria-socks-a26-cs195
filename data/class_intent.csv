@@ -819,85 +819,85 @@ INT-0817,"Halo min, lagi online?",greeting_chitchat
 INT-0818,"Hai admin, boleh menyapa sebentar?",greeting_chitchat
 INT-0819,"Kak, apa kabar nih?",greeting_chitchat
 INT-0820,"Heii, ada orang di sana?",greeting_chitchat
-INT-0821,"Terima kasih, kak!",greeting_chitchat
-INT-0822,"Makasih banyak ya, admin.",greeting_chitchat
-INT-0823,Terima kasih atas bantuannya.,greeting_chitchat
-INT-0824,Thanks kak!,greeting_chitchat
-INT-0825,Thank you so much!,greeting_chitchat
-INT-0826,Makasih infonya ya.,greeting_chitchat
-INT-0827,Terima kasih sudah merespons pesan saya.,greeting_chitchat
-INT-0828,"Wah, terima kasih banyak min.",greeting_chitchat
-INT-0829,Makasih ya sudah dibantu.,greeting_chitchat
-INT-0830,Terima kasih atas pelayanannya.,greeting_chitchat
-INT-0831,"Oke, terima kasih kak.",greeting_chitchat
-INT-0832,"Siap, makasih!",greeting_chitchat
-INT-0833,"Baik, terima kasih atas penjelasannya.",greeting_chitchat
-INT-0834,"Thanks for your help, kak.",greeting_chitchat
-INT-0835,Terima kasih banyak atas waktunya.,greeting_chitchat
-INT-0836,"Makasih min, sangat membantu.",greeting_chitchat
-INT-0837,"Thank you, admin!",greeting_chitchat
-INT-0838,Terima kasih sudah meluangkan waktu.,greeting_chitchat
-INT-0839,"Oke kak, thanks yaa.",greeting_chitchat
-INT-0840,"Sip, terima kasih!",greeting_chitchat
-INT-0841,"Sama-sama, kak.",greeting_chitchat
-INT-0842,Dengan senang hati!,greeting_chitchat
-INT-0843,"Tidak masalah, kak.",greeting_chitchat
-INT-0844,"Oke deh, siap.",greeting_chitchat
-INT-0845,"Baik kak, saya mengerti.",greeting_chitchat
-INT-0846,"Oalah, begitu ya.",greeting_chitchat
-INT-0847,"Ohh, oke kak.",greeting_chitchat
-INT-0848,"Iya, baik.",greeting_chitchat
-INT-0849,"Siap min, noted!",greeting_chitchat
-INT-0850,"Oke, paham sekarang.",greeting_chitchat
-INT-0851,"Baiklah, kak.",greeting_chitchat
-INT-0852,"Hehehe, oke kak.",greeting_chitchat
-INT-0853,"Wkwkwk, siap min.",greeting_chitchat
-INT-0854,"Okeee, makasih ya!",greeting_chitchat
-INT-0855,"Yapp, terima kasih.",greeting_chitchat
-INT-0856,"Oh begitu, terima kasih infonya.",greeting_chitchat
-INT-0857,"Baik, nanti saya cek lagi.",greeting_chitchat
-INT-0858,"Oke kak, tidak apa-apa.",greeting_chitchat
-INT-0859,"Siap, semoga harinya menyenangkan.",greeting_chitchat
-INT-0860,"Mantap, makasih banyak!",greeting_chitchat
-INT-0861,"Sampai jumpa, kak!",greeting_chitchat
-INT-0862,Dadah admin!,greeting_chitchat
-INT-0863,"Selamat tinggal, min.",greeting_chitchat
-INT-0864,Sampai nanti ya.,greeting_chitchat
-INT-0865,"Oke, sampai bertemu lagi.",greeting_chitchat
-INT-0866,"Bye bye, kak!",greeting_chitchat
-INT-0867,"Have a nice day, admin!",greeting_chitchat
-INT-0868,"Selamat beraktivitas ya, kak.",greeting_chitchat
-INT-0869,Semoga harimu menyenangkan!,greeting_chitchat
-INT-0870,Sampai jumpa di lain waktu.,greeting_chitchat
+INT-0821,"Terima kasih, kak!",closure_chitchat
+INT-0822,"Makasih banyak ya, admin.",closure_chitchat
+INT-0823,Terima kasih atas bantuannya.,closure_chitchat
+INT-0824,Thanks kak!,closure_chitchat
+INT-0825,Thank you so much!,closure_chitchat
+INT-0826,Makasih infonya ya.,closure_chitchat
+INT-0827,Terima kasih sudah merespons pesan saya.,closure_chitchat
+INT-0828,"Wah, terima kasih banyak min.",closure_chitchat
+INT-0829,Makasih ya sudah dibantu.,closure_chitchat
+INT-0830,Terima kasih atas pelayanannya.,closure_chitchat
+INT-0831,"Oke, terima kasih kak.",closure_chitchat
+INT-0832,"Siap, makasih!",closure_chitchat
+INT-0833,"Baik, terima kasih atas penjelasannya.",closure_chitchat
+INT-0834,"Thanks for your help, kak.",closure_chitchat
+INT-0835,Terima kasih banyak atas waktunya.,closure_chitchat
+INT-0836,"Makasih min, sangat membantu.",closure_chitchat
+INT-0837,"Thank you, admin!",closure_chitchat
+INT-0838,Terima kasih sudah meluangkan waktu.,closure_chitchat
+INT-0839,"Oke kak, thanks yaa.",closure_chitchat
+INT-0840,"Sip, terima kasih!",closure_chitchat
+INT-0841,"Sama-sama, kak.",closure_chitchat
+INT-0842,Dengan senang hati!,closure_chitchat
+INT-0843,"Tidak masalah, kak.",closure_chitchat
+INT-0844,"Oke deh, siap.",closure_chitchat
+INT-0845,"Baik kak, saya mengerti.",closure_chitchat
+INT-0846,"Oalah, begitu ya.",closure_chitchat
+INT-0847,"Ohh, oke kak.",closure_chitchat
+INT-0848,"Iya, baik.",closure_chitchat
+INT-0849,"Siap min, noted!",closure_chitchat
+INT-0850,"Oke, paham sekarang.",closure_chitchat
+INT-0851,"Baiklah, kak.",closure_chitchat
+INT-0852,"Hehehe, oke kak.",closure_chitchat
+INT-0853,"Wkwkwk, siap min.",closure_chitchat
+INT-0854,"Okeee, makasih ya!",closure_chitchat
+INT-0855,"Yapp, terima kasih.",closure_chitchat
+INT-0856,"Oh begitu, terima kasih infonya.",closure_chitchat
+INT-0857,"Baik, nanti saya cek lagi.",closure_chitchat
+INT-0858,"Oke kak, tidak apa-apa.",closure_chitchat
+INT-0859,"Siap, semoga harinya menyenangkan.",closure_chitchat
+INT-0860,"Mantap, makasih banyak!",closure_chitchat
+INT-0861,"Sampai jumpa, kak!",closure_chitchat
+INT-0862,Dadah admin!,closure_chitchat
+INT-0863,"Selamat tinggal, min.",closure_chitchat
+INT-0864,Sampai nanti ya.,closure_chitchat
+INT-0865,"Oke, sampai bertemu lagi.",closure_chitchat
+INT-0866,"Bye bye, kak!",closure_chitchat
+INT-0867,"Have a nice day, admin!",closure_chitchat
+INT-0868,"Selamat beraktivitas ya, kak.",closure_chitchat
+INT-0869,Semoga harimu menyenangkan!,closure_chitchat
+INT-0870,Sampai jumpa di lain waktu.,closure_chitchat
 INT-0871,"Maaf mengganggu waktunya, kak.",greeting_chitchat
 INT-0872,Mohon maaf sebelumnya ya.,greeting_chitchat
 INT-0873,Maaf kalau saya merepotkan.,greeting_chitchat
 INT-0874,"Sorry ya, kak.",greeting_chitchat
 INT-0875,Maaf atas kesalahpahaman tadi.,greeting_chitchat
-INT-0876,"Tidak apa-apa kok, kak.",greeting_chitchat
-INT-0877,"Santai saja, tidak masalah.",greeting_chitchat
-INT-0878,Maaf ya kalau pesannya terlalu banyak.,greeting_chitchat
-INT-0879,Mohon maaf sudah mengganggu.,greeting_chitchat
+INT-0876,"Tidak apa-apa kok, kak.",closure_chitchat
+INT-0877,"Santai saja, tidak masalah.",closure_chitchat
+INT-0878,Maaf ya kalau pesannya terlalu banyak.,closure_chitchat
+INT-0879,Mohon maaf sudah mengganggu.,closure_chitchat
 INT-0880,"Maaf sebelumnya, kak.",greeting_chitchat
-INT-0881,"Adminnya ramah banget, hehe.",greeting_chitchat
-INT-0882,"Wah, pelayanannya menyenangkan!",greeting_chitchat
-INT-0883,Senang bisa ngobrol dengan admin.,greeting_chitchat
-INT-0884,Adminnya baik sekali.,greeting_chitchat
-INT-0885,Terima kasih sudah melayani dengan ramah.,greeting_chitchat
-INT-0886,"Semangat terus ya, min!",greeting_chitchat
-INT-0887,Semoga tokonya makin sukses!,greeting_chitchat
-INT-0888,Sukses selalu untuk tokonya.,greeting_chitchat
-INT-0889,Semoga jualannya lancar terus.,greeting_chitchat
-INT-0890,Senang bisa berkomunikasi dengan toko ini.,greeting_chitchat
-INT-0891,"Hehe, baiklah kak.",greeting_chitchat
-INT-0892,"Oke sip, aman!",greeting_chitchat
-INT-0893,"Wah, baik sekali.",greeting_chitchat
-INT-0894,"Noted kak, terima kasih.",greeting_chitchat
-INT-0895,"Oke deh, sampai sini dulu ya.",greeting_chitchat
-INT-0896,"Baik, saya pamit dulu.",greeting_chitchat
-INT-0897,"Terima kasih, semoga sehat selalu.",greeting_chitchat
+INT-0881,"Adminnya ramah banget, hehe.",closure_chitchat
+INT-0882,"Wah, pelayanannya menyenangkan!",closure_chitchat
+INT-0883,Senang bisa ngobrol dengan admin.,closure_chitchat
+INT-0884,Adminnya baik sekali.,closure_chitchat
+INT-0885,Terima kasih sudah melayani dengan ramah.,closure_chitchat
+INT-0886,"Semangat terus ya, min!",closure_chitchat
+INT-0887,Semoga tokonya makin sukses!,closure_chitchat
+INT-0888,Sukses selalu untuk tokonya.,closure_chitchat
+INT-0889,Semoga jualannya lancar terus.,closure_chitchat
+INT-0890,Senang bisa berkomunikasi dengan toko ini.,closure_chitchat
+INT-0891,"Hehe, baiklah kak.",closure_chitchat
+INT-0892,"Oke sip, aman!",closure_chitchat
+INT-0893,"Wah, baik sekali.",closure_chitchat
+INT-0894,"Noted kak, terima kasih.",closure_chitchat
+INT-0895,"Oke deh, sampai sini dulu ya.",closure_chitchat
+INT-0896,"Baik, saya pamit dulu.",closure_chitchat
+INT-0897,"Terima kasih, semoga sehat selalu.",closure_chitchat
 INT-0898,"Salam kenal ya, admin.",greeting_chitchat
-INT-0899,Senang berkenalan dengan toko ini.,greeting_chitchat
+INT-0899,Senang berkenalan dengan toko ini.,closure_chitchat
 INT-0900,"Halo lagi, admin!",greeting_chitchat
 INT-0901,Siapa presiden Indonesia sekarang?,out_of_scope
 INT-0902,Berapa jumlah penduduk Indonesia?,out_of_scope
@@ -1414,40 +1414,40 @@ INT-1412,Bagaimana keadaanmu?,greeting_chitchat
 INT-1413,"Wah, sepertinya hari ini cukup ramai ya!",greeting_chitchat
 INT-1414,Apa yang sedang kamu lakukan?,greeting_chitchat
 INT-1415,Lagi sibuk atau bisa ngobrol sebentar?,greeting_chitchat
-INT-1416,Senang bisa mengobrol denganmu.,greeting_chitchat
-INT-1417,Terima kasih sudah membantu saya.,greeting_chitchat
-INT-1418,"Makasih banyak ya, kak!",greeting_chitchat
-INT-1419,Terima kasih atas informasinya.,greeting_chitchat
-INT-1420,"Oke, terima kasih.",greeting_chitchat
-INT-1421,"Baik, saya mengerti.",greeting_chitchat
-INT-1422,"Oke deh, siap!",greeting_chitchat
-INT-1423,"Wah, baik sekali pelayanannya.",greeting_chitchat
-INT-1424,"Kamu sangat membantu, terima kasih.",greeting_chitchat
+INT-1416,Senang bisa mengobrol denganmu.,closure_chitchat
+INT-1417,Terima kasih sudah membantu saya.,closure_chitchat
+INT-1418,"Makasih banyak ya, kak!",closure_chitchat
+INT-1419,Terima kasih atas informasinya.,closure_chitchat
+INT-1420,"Oke, terima kasih.",closure_chitchat
+INT-1421,"Baik, saya mengerti.",closure_chitchat
+INT-1422,"Oke deh, siap!",closure_chitchat
+INT-1423,"Wah, baik sekali pelayanannya.",closure_chitchat
+INT-1424,"Kamu sangat membantu, terima kasih.",closure_chitchat
 INT-1425,Maaf mengganggu waktunya.,greeting_chitchat
-INT-1426,"Tidak apa-apa, terima kasih.",greeting_chitchat
-INT-1427,Sampai jumpa lagi!,greeting_chitchat
-INT-1428,"Selamat tinggal, semoga harimu menyenangkan.",greeting_chitchat
-INT-1429,"Dadah, sampai nanti!",greeting_chitchat
-INT-1430,"Oke, sampai bertemu kembali.",greeting_chitchat
-INT-1431,"Terima kasih, saya pamit dulu.",greeting_chitchat
-INT-1432,Selamat beristirahat ya.,greeting_chitchat
-INT-1433,Semoga harimu lancar.,greeting_chitchat
+INT-1426,"Tidak apa-apa, terima kasih.",closure_chitchat
+INT-1427,Sampai jumpa lagi!,closure_chitchat
+INT-1428,"Selamat tinggal, semoga harimu menyenangkan.",closure_chitchat
+INT-1429,"Dadah, sampai nanti!",closure_chitchat
+INT-1430,"Oke, sampai bertemu kembali.",closure_chitchat
+INT-1431,"Terima kasih, saya pamit dulu.",closure_chitchat
+INT-1432,Selamat beristirahat ya.,closure_chitchat
+INT-1433,Semoga harimu lancar.,closure_chitchat
 INT-1434,Sudah lama saya tidak mengunjungi toko ini.,greeting_chitchat
 INT-1435,"Halo admin, semoga sehat selalu.",greeting_chitchat
 INT-1436,"Permisi, saya ingin menyapa.",greeting_chitchat
 INT-1437,"Wah, akhirnya bisa menghubungi toko ini.",greeting_chitchat
-INT-1438,Senang sekali bisa berbicara dengan admin.,greeting_chitchat
+INT-1438,Senang sekali bisa berbicara dengan admin.,closure_chitchat
 INT-1439,Adminnya sedang bertugas shift pagi atau sore?,greeting_chitchat
-INT-1440,"Oke, sip! Terima kasih banyak.",greeting_chitchat
-INT-1441,"Baiklah, semoga sukses selalu.",greeting_chitchat
+INT-1440,"Oke, sip! Terima kasih banyak.",closure_chitchat
+INT-1441,"Baiklah, semoga sukses selalu.",closure_chitchat
 INT-1442,"Halo, apakah layanan pelanggan sedang aktif?",greeting_chitchat
 INT-1443,"Hai, boleh kenalan dengan adminnya?",greeting_chitchat
 INT-1444,Apa kabar tim toko hari ini?,greeting_chitchat
 INT-1445,"Selamat pagi, semoga aktivitasnya lancar.",greeting_chitchat
-INT-1446,Terima kasih atas respons cepatnya.,greeting_chitchat
-INT-1447,"Oke, saya tunggu informasinya ya.",greeting_chitchat
-INT-1448,"Baik, nanti saya hubungi lagi.",greeting_chitchat
-INT-1449,"Sampai nanti, terima kasih atas bantuannya.",greeting_chitchat
+INT-1446,Terima kasih atas respons cepatnya.,closure_chitchat
+INT-1447,"Oke, saya tunggu informasinya ya.",closure_chitchat
+INT-1448,"Baik, nanti saya hubungi lagi.",closure_chitchat
+INT-1449,"Sampai nanti, terima kasih atas bantuannya.",closure_chitchat
 INT-1450,Sepertinya menyenangkan bisa berbincang santai seperti ini.,greeting_chitchat
 INT-1451,Mengapa langit terlihat berwarna biru pada siang hari?,out_of_scope
 INT-1452,Bagaimana proses terjadinya pelangi?,out_of_scope

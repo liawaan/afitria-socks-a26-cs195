@@ -1,0 +1,149 @@
+
+{
+  "store_information": {
+    "store_name": "Afitria Socks",
+    "platform": "Shopee",
+    "store_username": "afitria89",
+    "store_location": "Bekasi, Indonesia",
+    "description": "Afitria Socks merupakan UMKM yang menjual berbagai produk kaos kaki, termasuk kaos kaki jempol muslimah dan kaos kaki motif anak."
+  },
+  "payment_methods": {
+  "status": "verified",
+  "categories": [
+    {
+      "name": "QRIS",
+      "methods": [
+        "QRIS"
+      ]
+    },
+    {
+      "name": "Cash on Delivery",
+      "methods": [
+        "COD",
+        "COD - Cek Dulu"
+      ]
+    },
+    {
+      "name": "PayLater",
+      "methods": [
+        "SPayLater"
+      ]
+    },
+    {
+      "name": "Transfer Bank",
+      "methods": [
+        "SeaBank",
+        "Bank BCA",
+        "Bank Mandiri",
+        "Bank BNI",
+        "Bank BRI",
+        "Bank Syariah Indonesia (BSI)",
+        "Bank Permata",
+        "Bank CIMB Niaga",
+        "Bank lainnya"
+      ],
+      "payment_details": {
+        "selected_bank": "Jika memilih salah satu bank yang tersedia secara langsung, sistem akan memberikan nomor Virtual Account (VA) untuk pembayaran.",
+        "other_bank": "Jika memilih Bank lainnya, sistem akan memberikan nomor rekening SeaBank. Pembeli perlu melakukan transfer secara manual melalui aplikasi bank dengan memasukkan nominal pembayaran."
+      }
+    },
+    {
+      "name": "SeaBank Bayar Instan",
+      "methods": [
+        "SeaBank Bayar Instan"
+      ]
+    },
+    {
+      "name": "Kartu",
+      "methods": [
+        "Kartu Kredit/Debit"
+      ]
+    },
+    {
+      "name": "Pembayaran Tunai di Mitra/Agen",
+      "methods": [
+        "Mitra Shopee",
+        "Agen BRILink",
+        "BNI Agen46",
+        "Alfamart",
+        "Alfamidi",
+        "Dan+Dan",
+        "Indomaret",
+        "i.Saku"
+      ]
+    },
+    {
+      "name": "Debit Instan",
+      "methods": [
+        "CIMB Direct Debit",
+        "BCA OneKlik",
+        "BRI Direct Debit",
+        "Mandiri Direct Debit"
+      ]
+    }
+  ],
+  "general_information": "Pilihan metode pembayaran dapat berbeda tergantung akun, transaksi, dan ketentuan Shopee.",
+  "response": "Afitria Socks menyediakan berbagai metode pembayaran melalui Shopee, seperti QRIS, COD, SPayLater, transfer bank, SeaBank Bayar Instan, kartu kredit/debit, pembayaran tunai di mitra atau agen, dan debit instan. Silakan periksa halaman checkout Shopee untuk melihat metode pembayaran yang tersedia."
+  },
+  "shipping_information": {
+  "courier_status": "verified",
+  "couriers": {
+    "hemat": [
+      "SPX Hemat"
+    ],
+    "reguler": [
+      "SPX Standard"
+    ],
+    "same_day": [
+      "GoSend Same Day",
+      "GrabExpress Sameday",
+      "SPX Sameday"
+    ],
+    "instant": [
+      "GoSend Instant",
+      "GrabExpress Instant",
+      "SPX Instant"
+    ]
+  },
+  "courier_availability": {
+    "hemat": "Tersedia sesuai pilihan yang ditampilkan pada checkout Shopee.",
+    "reguler": "Tersedia sesuai pilihan yang ditampilkan pada checkout Shopee.",
+    "same_day": "Hanya tersedia untuk alamat tujuan yang masih berada dalam jangkauan layanan. Tidak tersedia untuk pengiriman antarpulau.",
+    "instant": "Hanya tersedia untuk alamat tujuan yang masih berada dalam jangkauan layanan. Tidak tersedia untuk pengiriman antarpulau."
+  },
+  "shipping_schedule_status": "available",
+  "shipping_schedule": "Minggu dan hari besar tidak ada pengiriman.",
+  "general_information": "Pilihan jasa pengiriman bergantung pada alamat tujuan dan ketersediaan layanan di Shopee.",
+  "response": "Afitria Socks menyediakan pilihan pengiriman Hemat, Reguler, Same Day, dan Instant. Layanan Same Day dan Instant hanya tersedia untuk wilayah dalam jangkauan. Untuk melihat pilihan ekspedisi yang tersedia, silakan periksa bagian opsi pengiriman saat checkout Shopee."
+  },
+  "product_information": {
+    "source_files": [
+      "products.csv",
+      "products_details.csv"
+    ],
+    "description": "Informasi spesifikasi produk mencakup nama produk, bahan, ukuran, warna, jumlah pasang, variasi, dan harga.",
+    "response": "Informasi spesifikasi dan variasi produk dapat ditanyakan langsung melalui chatbot."
+  },
+  "faq": [
+    {
+      "question": "Di mana saya bisa membeli produk Afitria Socks?",
+      "answer": "Produk Afitria Socks dapat dibeli melalui toko Shopee afitria89."
+    },
+    {
+      "question": "Bagaimana cara mengetahui harga produk?",
+      "answer": "Silakan tanyakan nama atau variasi produk yang ingin diketahui. Harga dapat berbeda berdasarkan variasi yang dipilih."
+    },
+    {
+      "question": "Apakah tersedia pembelian grosir?",
+      "answer": "Untuk pembelian dalam jumlah besar, silakan sampaikan kebutuhan jumlah pesanan agar dapat diteruskan kepada admin."
+    },
+    {
+      "question": "Apakah tersedia pengiriman setiap hari?",
+      "answer": "Pengiriman tidak dilakukan pada hari Minggu dan hari besar. Pengiriman dilakukan di luar hari tersebut."
+   },
+    {
+      "question": "Bagaimana cara mengetahui stok produk?",
+      "answer": "Silakan periksa ketersediaan stok pada variasi produk di toko Shopee Afitria Socks."
+    }
+  ]
+}
