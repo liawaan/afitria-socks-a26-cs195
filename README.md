@@ -76,9 +76,8 @@ Seluruh eksperimen dievaluasi pada dataset klasifikasi 10 intent Afitria Socks (
 ### Phase 1: ML Baseline (TF-IDF + Linear Models)
 
 | Model | Feature Representation | Accuracy | Macro F1-Score | Status | Notes |
-
+|---|---|---|---|---|---|
 | Logistic Regression (`C=1.0`, `balanced`) | TF-IDF | 0.8367 | 0.8366 | Archived | Probabilitas cenderung rendah pada beberapa kelas |
-
 | **LinearSVC + CalibratedClassifierCV (`cv=5`)** | **TF-IDF** | **0.9033** | **0.9039** | **Active** | **Margin pemisah lebih tegas pada teks pendek** |
 
 **Key Takeaways:**

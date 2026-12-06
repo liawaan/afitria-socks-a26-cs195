@@ -1,10 +1,16 @@
-# Render blueprint for the A26-CS195 gateway (free tier).
-# Deploy: Render dashboard → New → Blueprint → pick liawaan/afitria-socks-a26-cs195.
-# Values marked `sync: false` are secrets/URLs to be filled in the dashboard, never committed:
-#   WA_NUMBER            nomor pengelola (hanya angka, tanpa +)
-#   ALLOWED_ORIGINS      https://afitria-socks.pages.dev
-#   DATABASE_URL         libsql://… dari `turso db show afitria --url`
-#   DATABASE_AUTH_TOKEN  dari `turso db tokens create afitria`
+# Render blueprint for Afitria Socks (A26-CS195) — free tier.
+# Deploy: Render dashboard → New → Blueprint → pilih repo liawaan/afitria-socks-a26-cs195 (branch dev / main).
+# Nilai `sync: false` adalah secret/URL yang diisi di dashboard Render, JANGAN pernah di-commit:
+#   - afitria-gateway:
+#       WA_NUMBER            nomor WA pengelola (angka saja, tanpa +, misal 6281234567890)
+#       ALLOWED_ORIGINS      URL frontend produksi (misal https://afitria-socks.vercel.app)
+#       AI_SERVICE_URL       URL layanan afitria-ai (misal https://afitria-ai.onrender.com)
+#       AI_SERVICE_KEY       kunci rahasia bersama (harus sama persis dengan afitria-ai)
+#       DATABASE_URL         libsql://... dari Turso (opsional; kosongkan jika sementara pakai SQLite lokal)
+#       DATABASE_AUTH_TOKEN  token dari Turso (opsional)
+#   - afitria-ai:
+#       AI_SERVICE_KEY       kunci rahasia bersama (harus sama persis dengan afitria-gateway)
+#       GEMINI_API_KEY       API key Google Gemini dari tim AE
 services:
   - type: web
     name: afitria-gateway
@@ -20,9 +26,15 @@ services:
       - key: NODE_VERSION
         value: "20.11.1"
       - key: AI_MODE
-        value: mock
+        value: mock # Ubah ke `real` di dashboard Render setelah mapping 4 label di ai-service siap
+      - key: AI_TIMEOUT_MS
+        value: "2500"
       - key: SHOPEE_URL
         value: https://shopee.co.id/afitria89
+      - key: AI_SERVICE_URL
+        sync: false
+      - key: AI_SERVICE_KEY
+        sync: false
       - key: WA_NUMBER
         sync: false
       - key: ALLOWED_ORIGINS
@@ -31,3 +43,29 @@ services:
         sync: false
       - key: DATABASE_AUTH_TOKEN
         sync: false
+
+  - type: web
+    name: afitria-ai
+    runtime: python
+    plan: free
+    region: singapore
+    rootDir: ai-service
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: AI_SERVICE_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_CHAT_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_EMBED_MODEL
+        value: gemini-embedding-001
+      - key: RAG_TOP_K
+        value: "3"
+      - key: RAG_MIN_SCORE
+        value: "0.66"
+      - key: RAG_TIMEOUT_S
+        value: "2.2"

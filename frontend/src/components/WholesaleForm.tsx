@@ -98,22 +98,36 @@ export default function WholesaleForm() {
   const variantsReady = variantState.status === 'ready'
 
   return (
-    <section id="form-partai-besar" className="border-t border-line py-14 sm:py-20">
-      <div className="page">
-        <h2 className="text-display-s">{site.form.title}</h2>
-        <p className="mt-4 max-w-[60ch] text-muted">{site.form.intro}</p>
+    <section id="form-partai-besar" className="section lusinan-section" aria-labelledby="form-h">
+      <div className="wrap">
+        <div className="lusinan-header" data-reveal>
+          <h2 id="form-h" className="lusinan-title">
+            Pesan Lusinan
+          </h2>
+          <p className="lusinan-subtitle">
+            Isi nama, varian, dan jumlah lusin. Pesan Anda otomatis disusun dan siap dikirim ke
+            WhatsApp pengelola Afitria Socks.
+          </p>
+        </div>
 
-        <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
-          <form className="min-w-0" onSubmit={onSubmit} noValidate>
+        <div className="lusinan-grid">
+          <form
+            className="lusinan-card"
+            data-reveal
+            style={{ ['--reveal-delay' as string]: '100ms' }}
+            onSubmit={onSubmit}
+            noValidate
+          >
             <div className="grid gap-5">
               <div>
-                <label className="field-label" htmlFor="lead-name">
+                <label className="widget-field-label" htmlFor="lead-name">
                   {site.form.nameLabel}
                 </label>
                 <input
                   id="lead-name"
-                  className="field-input"
+                  className="widget-input"
                   type="text"
+                  placeholder="Contoh: Budi Santoso"
                   value={fields.name}
                   onChange={(event) => update('name', event.target.value)}
                   aria-invalid={errors.name ? true : undefined}
@@ -123,7 +137,7 @@ export default function WholesaleForm() {
                 />
                 <div className="mt-1 min-h-[1.25rem]">
                   {errors.name && (
-                    <p className="error-text" id="lead-name-error">
+                    <p className="widget-error" id="lead-name-error">
                       {errors.name}
                     </p>
                   )}
@@ -131,12 +145,12 @@ export default function WholesaleForm() {
               </div>
 
               <div>
-                <label className="field-label" htmlFor="lead-variant">
+                <label className="widget-field-label" htmlFor="lead-variant">
                   {site.form.variantLabel}
                 </label>
                 <select
                   id="lead-variant"
-                  className="field-input"
+                  className="widget-input"
                   value={fields.variantId}
                   onChange={(event) => update('variantId', event.target.value)}
                   aria-invalid={errors.variantId ? true : undefined}
@@ -153,35 +167,40 @@ export default function WholesaleForm() {
                 </select>
                 <div className="mt-1 min-h-[1.25rem]">
                   {variantState.status === 'loading' && (
-                    <p className="text-sm text-muted" role="status">
+                    <p className="widget-muted" role="status">
                       {site.form.variantsLoading}
                     </p>
                   )}
                   {variantState.status === 'error' && (
-                    <p className="error-text">{site.form.variantsError}</p>
+                    <p className="widget-error">{site.form.variantsError}</p>
                   )}
                   {errors.variantId && (
-                    <p className="error-text" id="lead-variant-error">
+                    <p className="widget-error" id="lead-variant-error">
                       {errors.variantId}
                     </p>
                   )}
                 </div>
                 {variantState.status === 'error' && (
-                  <button type="button" className="btn btn-quiet mt-2 self-start" onClick={loadVariants}>
+                  <button
+                    type="button"
+                    className="btn btn--secondary mt-2 self-start"
+                    onClick={loadVariants}
+                  >
                     {site.form.retry}
                   </button>
                 )}
               </div>
 
               <div>
-                <label className="field-label" htmlFor="lead-dozens">
+                <label className="widget-field-label" htmlFor="lead-dozens">
                   {site.form.dozensLabel}
                 </label>
                 <input
                   id="lead-dozens"
-                  className="field-input"
+                  className="widget-input"
                   type="number"
                   inputMode="numeric"
+                  placeholder="Contoh: 12"
                   min={1}
                   max={500}
                   step={1}
@@ -192,7 +211,7 @@ export default function WholesaleForm() {
                 />
                 <div className="mt-1 min-h-[1.25rem]">
                   {errors.dozens && (
-                    <p className="error-text" id="lead-dozens-error">
+                    <p className="widget-error" id="lead-dozens-error">
                       {errors.dozens}
                     </p>
                   )}
@@ -200,13 +219,17 @@ export default function WholesaleForm() {
               </div>
 
               <div>
-                <button className="btn btn-primary" type="submit" disabled={submitting || !variantsReady}>
-                  {submitting ? site.form.submitting : site.form.submit}
+                <button
+                  className="btn btn--primary lusinan-submit"
+                  type="submit"
+                  disabled={submitting || !variantsReady}
+                >
+                  {submitting ? site.form.submitting : 'Kirim'}
                 </button>
               </div>
 
               {formError && (
-                <p className="error-text" role="alert">
+                <p className="widget-error" role="alert">
                   {formError}
                 </p>
               )}
@@ -218,26 +241,40 @@ export default function WholesaleForm() {
             </div>
           </form>
 
-          <div className="min-w-0">
-            <div className="panel">
-              <h3 className="text-md">{site.form.previewLabel}</h3>
+          <div
+            className="lusinan-preview"
+            data-reveal="scale"
+            style={{ ['--reveal-delay' as string]: '180ms' }}
+          >
+            <div className="widget-panel lusinan-preview__panel">
+              <h3 className="lusinan-preview__title">{site.form.previewLabel}</h3>
               {result ? (
                 <>
-                  <pre className="mt-3 whitespace-pre-wrap break-words font-body text-sm">{result.previewText}</pre>
-                  <p className="mt-3 text-sm text-muted">
-                    {site.form.orderRefLabel}: <span className="tabular-nums">{result.orderRef}</span>
+                  <pre className="widget-preview">{result.previewText}</pre>
+                  <p className="mt-3 widget-muted">
+                    {site.form.orderRefLabel}:{' '}
+                    <span className="tabular-nums">{result.orderRef}</span>
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2">
-                    <button type="button" className="btn btn-quiet" onClick={() => void onCopy()}>
+                    <button
+                      type="button"
+                      className="btn btn--secondary"
+                      onClick={() => void onCopy()}
+                    >
                       {site.form.copyFallback}
                     </button>
-                    <a className="btn btn-quiet" href={result.waUrl} target="_blank" rel="noopener noreferrer">
-                      {site.form.submit}
+                    <a
+                      className="btn btn--primary"
+                      href={result.waUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Buka WhatsApp
                     </a>
                   </div>
                 </>
               ) : (
-                <p className="mt-3 text-sm text-muted">{site.form.previewEmpty}</p>
+                <p className="mt-3 widget-muted">{site.form.previewEmpty}</p>
               )}
             </div>
           </div>

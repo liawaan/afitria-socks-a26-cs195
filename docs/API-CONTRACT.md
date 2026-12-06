@@ -47,22 +47,50 @@ Aturan yang mengikat ketiga tim:
 
 ### Kontrak layanan Gen AI (yang dipanggil gateway)
 
+Gateway memanggil dua endpoint di layanan AI dengan header autentikasi `X-API-Key`:
+
+**1. Klasifikasi intent**
+
 ```http
 POST {AI_SERVICE_URL}/predict-intent
-Authorization: Bearer {AI_SERVICE_KEY}
+X-API-Key: {AI_SERVICE_KEY}
 Content-Type: application/json
 
-{ "text": "ada ukuran 40?" }
+{ "text": "bahan kaos kaki ini nilon?" }
 ```
 
-Respons yang diharapkan (2xx):
+Respons yang diharapkan (200):
 
 ```json
-{ "intent": "tanya_produk", "confidence": 0.91, "reply": "…", "source": "rag" }
+{ "intent": "tanya_produk", "confidence": 0.91 }
+```
+
+Nilai `intent` yang dikembalikan ke gateway **wajib** salah satu dari 4 label kontrak:
+`tanya_produk` | `beli_eceran` | `order_grosir` | `lainnya`.
+
+**2. Jawaban RAG** *(hanya dipanggil gateway bila `intent` = `tanya_produk`)*
+
+```http
+POST {AI_SERVICE_URL}/answer
+X-API-Key: {AI_SERVICE_KEY}
+Content-Type: application/json
+
+{ "question": "bahan kaos kaki ini nilon?" }
+```
+
+Respons yang diharapkan (200):
+
+```json
+{
+  "answer": "Kaos kaki Afitria Socks berbahan nilon.",
+  "sources": [{ "id": "...", "title": "...", "url": "..." }],
+  "grounded": true,
+  "latency_ms": 1257
+}
 ```
 
 Yang **wajib** dilakukan gateway (sudah diimplementasikan): timeout `AI_TIMEOUT_MS` (default 2500 ms),
-memetakan 5xx/timeout/JSON rusak ke fallback, dan tidak meneruskan `reply` kosong ke klien.
+memetakan 5xx/timeout/JSON rusak/intent di luar 4 label kontrak ke fallback, dan tidak meneruskan `answer` kosong ke klien.
 
 ## 4. `POST /api/v1/leads/wholesale`
 
