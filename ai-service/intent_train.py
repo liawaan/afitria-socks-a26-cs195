@@ -173,14 +173,6 @@ def main():
     pipeline = Pipeline([
         ("tfidf", vectorizer),
         ("classifier", LinearSVC(C=0.5, random_state=42))
-    vectorizer = FeatureUnion([
-        ("word", cast(TransformerMixin, TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True, max_features=3000))),
-        ("char", cast(TransformerMixin, TfidfVectorizer(ngram_range=(3, 5), min_df=3, sublinear_tf=True, analyzer='char_wb', max_features=3000)))
-    ])
-
-    pipeline = Pipeline([
-        ("tfidf", vectorizer),
-        ("classifier", LinearSVC(C=0.5, random_state=42))
     ])
     
     calibrated_svm = CalibratedClassifierCV(estimator=pipeline, method='sigmoid', cv=3)
