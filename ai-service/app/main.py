@@ -105,6 +105,7 @@ def predict_intent(payload: PredictRequest, api_key: str = Depends(verify_api_ke
         confidence=round(confidence, 4)
     )
 
+# Middleware untuk menangani intent statis sebelum memanggil endpoint /answer
 @app.middleware("http")
 async def short_circuit_static_intents(request: Request, call_next):
     if request.url.path == "/answer" and request.method == "POST":
@@ -134,7 +135,6 @@ async def short_circuit_static_intents(request: Request, call_next):
                     },
                 )
 
-    # ELSE: Teruskan secara alami ke rag_router milik Philip
     return await call_next(request)
 
 from .rag.router import router as rag_router

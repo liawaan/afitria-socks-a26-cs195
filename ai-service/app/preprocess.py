@@ -2,9 +2,11 @@ import re
 from Sastrawi.StopWordRemover.StopWordRemoverFactory import StopWordRemoverFactory
 from Sastrawi.Stemmer.StemmerFactory import StemmerFactory
 
+# Deklarasi stopwords
 factory = StopWordRemoverFactory()
 DEFAULT_STOPWORDS = set(factory.get_stop_words())
 
+# Kata-kata yang ingin dipertahankan
 KEEP_WORDS = {
     "tidak", "bukan", "belum", "jangan", "batal",
     "berapa", "apa", "gimana", "bagaimana", "kapan",
@@ -14,6 +16,7 @@ KEEP_WORDS = {
 
 CUSTOM_STOPWORDS = DEFAULT_STOPWORDS - KEEP_WORDS
 
+# Pemetaan kata slang ke bentuk baku
 SLANG_MAP = {
     "yg": "yang",
     "brp": "berapa",
@@ -61,9 +64,11 @@ SLANG_MAP = {
     "payment": "pembayaran"
 }
 
+# Inisialisasi stemmer
 factory = StemmerFactory()
 stemmer = factory.create_stemmer()
 
+# Fungsi untuk membersihkan teks
 def clean_text(text: str) -> str:
     if not isinstance(text, str):
         return ""

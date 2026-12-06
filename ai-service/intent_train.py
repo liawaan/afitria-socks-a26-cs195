@@ -28,6 +28,7 @@ MODEL_DIR = BASE_DIR / "ai-service" / "models"
 MODEL_PATH = os.path.join(MODEL_DIR, "intent_model.joblib")
 
 def main():
+    # Read data
     random.seed(42)
     df = pd.read_csv(DATA_PATH)
     df['clean']= df['pertanyaan']
@@ -36,6 +37,7 @@ def main():
     X = df['clean'].astype(str)
     y = df['intent']
 
+    # Data splitting
     X_train, X_test, y_train, y_test = train_test_split(
         X, 
         y, 
@@ -44,6 +46,7 @@ def main():
         stratify=y
     )
 
+    # Kata kunci untuk augmentasi teks
     SHORT_QUERY_SEEDS = {
     "tanya_product": [
         "bahan", "bahannya", "bahan apa", "ukuran", "size", "size berapa",
@@ -84,6 +87,7 @@ def main():
     ]
 }
 
+    # Fungsi untuk augmentasi teks
     def augment_indonesian_text(text: str, is_minority: bool = False) -> list[str]:
         words = text.split()
         augmented_texts = []
@@ -121,6 +125,7 @@ def main():
 
         return augmented_texts
 
+    # Fungsi untuk membangun set data pelatihan yang diperluas dengan augmentasi
     def build_augmented_train_set(X_train: pd.Series, y_train: pd.Series) -> tuple[pd.Series, pd.Series]:
         minority_classes = {"greeting_chitchat", "closure_chitchat"}
         
@@ -159,17 +164,20 @@ def main():
     X_train_augmented = train_df["text"].apply(clean_text)
     y_train_augmented = train_df["intent"]
 
+    # Membersihkan data uji
     X_test = X_test.apply(clean_text)
 
     print(f"Jumlah data training asli       : {len(X_train)}")
     print(f"Jumlah data training teraugmentasi: {len(X_train_aug)}")
     print(f"Jumlah data training teraugmentasi: {len(X_train_aug)}")
 
+    # Membangun vectorizer untuk fitur TF-IDF dengan n-gram kata dan karakter
     vectorizer = FeatureUnion([
         ("word", cast(TransformerMixin, TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True, max_features=3000))),
         ("char", cast(TransformerMixin, TfidfVectorizer(ngram_range=(3, 5), min_df=3, sublinear_tf=True, analyzer='char_wb', max_features=3000)))
     ])
 
+    # Membangun pipeline klasifikasi SVM dengan kalibrasi probabilitas untuk prediksi probabilitas confidence
     pipeline = Pipeline([
         ("tfidf", vectorizer),
         ("classifier", LinearSVC(C=0.5, random_state=42))
@@ -179,14 +187,17 @@ def main():
     calibrated_svm = CalibratedClassifierCV(estimator=pipeline, method='sigmoid', cv=3)
     calibrated_svm.fit(X_train_augmented.to_numpy(dtype=str), y_train_augmented)
 
+    # Mengevaluasi model pada data uji
     y_test_pred_svm = calibrated_svm.predict(X_test)
     y_proba_svm = calibrated_svm.predict_proba(X_test)
-    max_probas_svm = np.max(y_proba_svm, axis=1)
 
+    # Menampilkan metrik evaluasi
+    print("\n=== EVALUASI MODEL PADA DATA UJI ===")
     print(f"Accuracy      : {accuracy_score(y_test, y_test_pred_svm):.4f}")
     print(f"Macro F1-Score: {f1_score(y_test, y_test_pred_svm, average='macro'):.4f}\n")
     print(classification_report(y_test, y_test_pred_svm))
 
+    # Menampilkan confusion matrix
     labels = sorted(y.unique())
     cm = confusion_matrix(y_test, y_test_pred_svm, labels=labels)
 
@@ -201,6 +212,7 @@ def main():
     plt.savefig(MODEL_DIR / "confusion_matrix.png", dpi=150)
     plt.close()
 
+    # Menampilkan hasil prediksi dengan confidence
     with open(LABELS_PATH, "r", encoding="utf-8") as f:
         label_config = json.load(f)
     threshold = float(label_config["confidence_threshold"])
@@ -214,6 +226,7 @@ def main():
     })
     print(hasil_df.head(15))
 
+    # Analisis train-test gap untuk mendeteksi overfitting
     train_aug_preds = calibrated_svm.predict(X_train_augmented.to_numpy(dtype=str))
     train_aug_acc = accuracy_score(y_train_augmented, train_aug_preds)
     train_aug_f1 = f1_score(y_train_augmented, train_aug_preds, average="macro")
@@ -260,6 +273,7 @@ def main():
     print(f"Accuracy Gap          : {acc_gap:.4f} ({acc_gap * 100:.2f}%)")
     print(f"Macro F1 Gap          : {f1_gap:.4f} ({f1_gap * 100:.2f}%)")
 
+    # Menyimpan model terlatih ke file
     os.makedirs(MODEL_DIR, exist_ok=True)
     joblib.dump(calibrated_svm, MODEL_PATH)
     
