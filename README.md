@@ -3,34 +3,32 @@
 **Capstone Project Asah 2026 (Dicoding & GoTo) — Tim A26-CS195**
 
 Repositori ini berisi kode sumber purwarupa (*Minimum Viable Product*) aplikasi web responsif untuk **Afitria Socks**, UMKM manufaktur dan distribusi kaos kaki jempol berbahan nilon (varian muslimah dewasa dan motif anak) yang berlokasi di Babelan, Kabupaten Bekasi.
-Repositori ini berisi kode sumber purwarupa (*Minimum Viable Product*) aplikasi web responsif untuk **Afitria Socks**, UMKM manufaktur dan distribusi kaos kaki jempol berbahan nilon (varian muslimah dewasa dan motif anak) yang berlokasi di Babelan, Kabupaten Bekasi.
 
 ## Latar Belakang & Solusi
 Pengelola operasional Afitria Socks mengalami pemborosan waktu kerja karena harus menjawab pertanyaan spesifikasi produk yang berulang (bahan nilon, panjang cm, ketebalan, elastisitas, ukuran) satu per satu di WhatsApp, sekaligus memilah pembeli eceran dan calon pembeli partai besar secara manual.
-Pengelola operasional Afitria Socks mengalami pemborosan waktu kerja karena harus menjawab pertanyaan spesifikasi produk yang berulang (bahan nilon, panjang cm, ketebalan, elastisitas, ukuran) satu per satu di WhatsApp, sekaligus memilah pembeli eceran dan calon pembeli partai besar secara manual.
 
 Aplikasi ini menyelesaikan masalah tersebut melalui satu alur terpadu:
-1. **Profil Produsen & Katalog Interaktif:** Menampilkan informasi pabrik langsung tangan pertama serta rekomendasi spesifikasi produk hasil olahan tim Data Science.
-2. **Widget Asisten Informasi Produk (AI):** Mengenali maksud penanya ke dalam 4 kategori *intent* (`tanya_produk`, `beli_eceran`, `order_grosir`, `lainnya`) dan menjawab detail spesifikasi secara otomatis menggunakan arsitektur *Retrieval-Augmented Generation* (RAG).
-1. **Profil Produsen & Katalog Interaktif:** Menampilkan informasi pabrik langsung tangan pertama serta rekomendasi spesifikasi produk hasil olahan tim Data Science.
-2. **Widget Asisten Informasi Produk (AI):** Mengenali maksud penanya ke dalam 4 kategori *intent* (`tanya_produk`, `beli_eceran`, `order_grosir`, `lainnya`) dan menjawab detail spesifikasi secara otomatis menggunakan arsitektur *Retrieval-Augmented Generation* (RAG).
+1. **Profil Produsen & Katalog Produk:** Menampilkan informasi pabrik langsung tangan pertama, galeri produk, serta rekomendasi spesifikasi produk hasil olahan tim Data Science.
+2. **Widget Asisten Informasi Produk (Afitria AI):** Mengenali maksud penanya ke dalam 4 kategori *intent* kontrak (`tanya_produk`, `beli_eceran`, `order_grosir`, `lainnya`) dan menjawab detail spesifikasi secara otomatis menggunakan arsitektur *Retrieval-Augmented Generation* (RAG).
 3. **Pemilahan & Routing Pembeli Otomatis:**
-   - **Pembeli Eceran** diarahkan langsung ke etalase resmi Shopee `afitria89`.
-   - **Calon Pembeli Partai Besar (Grosir)** diarahkan mengisi formulir kebutuhan tervalidasi (nama, varian, jumlah lusin) yang otomatis membuka *Click-to-WhatsApp* ke pengelola dengan format pesan terstruktur.
    - **Pembeli Eceran** diarahkan langsung ke etalase resmi Shopee `afitria89`.
    - **Calon Pembeli Partai Besar (Grosir)** diarahkan mengisi formulir kebutuhan tervalidasi (nama, varian, jumlah lusin) yang otomatis membuka *Click-to-WhatsApp* ke pengelola dengan format pesan terstruktur.
 
 ## Arsitektur & Pembagian Modul
-- `/frontend` — Antarmuka web responsif (*React, TypeScript, Vite, Tailwind CSS, Axios*)
-- `/backend-gateway` — API Gateway, validasi skema (*Joi*), generator routing WhatsApp, & pencatatan log inferensi (*Node.js, Express.js, PostgreSQL/MySQL*)
-- `/ai-service` — Layanan klasifikasi *intent* & asisten RAG (*Python, FastAPI, FAISS/ChromaDB, Gemini API*)
-- `/data-science` — *Data wrangling* etalase publik Shopee, EDA, dan dataset teks sintetis 4 *intent* (*Python, Pandas, Scikit-Learn*)
-- `/shared-contracts` — Spesifikasi kontrak REST API dan *mock data* antar-divisi
-- `/frontend` — Antarmuka web responsif (*React, TypeScript, Vite, Tailwind CSS, Axios*)
-- `/backend-gateway` — API Gateway, validasi skema (*Joi*), generator routing WhatsApp, & pencatatan log inferensi (*Node.js, Express.js, PostgreSQL/MySQL*)
-- `/ai-service` — Layanan klasifikasi *intent* & asisten RAG (*Python, FastAPI, FAISS/ChromaDB, Gemini API*)
-- `/data-science` — *Data wrangling* etalase publik Shopee, EDA, dan dataset teks sintetis 4 *intent* (*Python, Pandas, Scikit-Learn*)
-- `/shared-contracts` — Spesifikasi kontrak REST API dan *mock data* antar-divisi
+- `/frontend` — Antarmuka web single-page responsif (*React, TypeScript, Vite, Tailwind CSS, Axios*)
+- `/backend-gateway` — API Gateway, validasi skema (*Zod*), generator routing WhatsApp, & pencatatan log inferensi (*Node.js, Express.js, libSQL/SQLite / Turso*)
+- `/ai-service` — Layanan klasifikasi *intent* & asisten RAG (*Python, FastAPI, Scikit-Learn, FAISS, Google Gemini API*)
+- `/data` & `/notebooks` — *Data wrangling* etalase publik Shopee `afitria89`, EDA, dan dataset teks sintetis klasifikasi *intent* (*Python, Pandas, Scikit-Learn*)
+- `/docs` & `/shared-contracts` — Spesifikasi kontrak REST API (`docs/API-CONTRACT.md`), dokumentasi desain, dan laporan evaluasi RAG (`docs/RAG-EVAL.md`)
+
+## Sumber Data, API, & Library yang Digunakan
+- **Data Publik Katalog:** Etalase publik Shopee `afitria89` (`data/products.csv`, `data/products_details.csv`) dan profil publik Google Maps *"PRODUSEN KAOSKAKI AFITRIA BEKASI"* — digunakan seizin PIC UMKM khusus untuk keperluan akademik Capstone Asah 2026.
+- **Dataset Klasifikasi Intent:** Dataset teks sintetis buatan tim (`data/class_intent.csv`, 1.500 baris, 10 kelas *intent*) tanpa memuat data pribadi pelanggan.
+- **API Eksternal:** Google Gemini API (`google-genai` SDK — `gemini-embedding-001` & `gemini-3.5-flash-lite`, *Free Tier*).
+- **Library Utama:**
+  - *AI Service:* `fastapi`, `uvicorn`, `scikit-learn`, `joblib`, `pandas`, `numpy`, `faiss-cpu`, `google-genai`, `python-dotenv`, `pytest`.
+  - *Backend Gateway:* `express`, `zod`, `@libsql/client`, `cors`, `dotenv`, `vitest`.
+  - *Frontend:* `react`, `typescript`, `vite`, `tailwindcss`, `axios`, `vitest`.
 
 ## Cara Menjalankan
 
@@ -49,10 +47,10 @@ npm run dev                 # http://localhost:5173
 
 | Alamat | Isi |
 |---|---|
-| `http://localhost:5173/` | aplikasi: katalog, asisten produk, formulir partai besar, angka toko |
-| `http://localhost:5173/profil/` | halaman profil & popularitas toko (halaman statis v5, disajikan apa adanya) |
-| `http://localhost:8080/api/v1/docs/` | dokumentasi API (OpenAPI) yang bisa dicoba langsung |
-| `http://localhost:8080/api/v1/stats` | angka toko yang dipakai halaman profil dan dasbor |
+| `http://localhost:5173/` | aplikasi web single-page: profil produsen, galeri produk, panduan pemesanan, form partai besar, & pop-up Afitria AI |
+| `http://localhost:8080/api/v1/docs/` | dokumentasi API Backend Gateway (OpenAPI) yang bisa dicoba langsung |
+| `http://localhost:8080/api/v1/health` | status kesehatan Backend Gateway dan koneksi ke AI Service |
+| `http://localhost:8000/docs` | dokumentasi interaktif Swagger UI untuk AI Service (FastAPI) |
 
 Kontrak API dan tanda tangan kesepakatan antar tim: `docs/API-CONTRACT.md` ·
 spesifikasi mesin: `backend-gateway/openapi.json`.
@@ -62,9 +60,6 @@ produksi memakai Turso (`DATABASE_URL` + `DATABASE_AUTH_TOKEN`). Tabel yang dibu
 (pesanan grosir) dan `assistant_logs` (riwayat pertanyaan asisten).
 
 ## Tim Pengembang (A26-CS195)
-- **Full-Stack:** Rafdi Muliawan (Leader), Arizal Shaktiantoro
-- **AI Engineer:** Philip Filadelphia Tomasui, I Komang Bagus Danendra Dharma Putra
-- **Data Science:** Ni Made Indri Cahyani, Ni Putu Diah Pramisara Putri
 - **Full-Stack:** Rafdi Muliawan (Leader), Arizal Shaktiantoro
 - **AI Engineer:** Philip Filadelphia Tomasui, I Komang Bagus Danendra Dharma Putra
 - **Data Science:** Ni Made Indri Cahyani, Ni Putu Diah Pramisara Putri
@@ -81,8 +76,19 @@ Seluruh eksperimen dievaluasi pada dataset klasifikasi 10 intent Afitria Socks (
 | **LinearSVC + CalibratedClassifierCV (`cv=5`)** | **TF-IDF** | **0.9033** | **0.9039** | **Active** | **Margin pemisah lebih tegas pada teks pendek** |
 
 **Key Takeaways:**
-* **Pemilihan Model Aktif:** `LinearSVC` (dengan kalibrasi sigmoid via `CalibratedClassifierCV`) dipilih sebagai model baseline untuk endpoint `POST /predict-intent` karena memberikan pemisahan hyperplane yang lebih baik pada fitur TF-IDF berdimensi tinggi dibanding `LogisticRegression` standar.
-* Penambahan augmentasi data pada data training untuk meningkatkan accuracy dan confidence score label intent pada model
+* **Pemilihan Model Aktif:** `LinearSVC` (dengan kalibrasi sigmoid via `CalibratedClassifierCV`) dipilih sebagai model aktif untuk endpoint `POST /predict-intent` karena memberikan pemisahan hyperplane yang lebih tegas pada fitur TF-IDF berdimensi tinggi dibanding `LogisticRegression` standar (+6,73% Macro F1-Score).
+* **Pemetaan ke 4 Intent Kontrak Gateway:** 10 *intent* internal tersebut dipetakan di `ai-service/app/main.py` ke 4 *intent* kontrak (`tanya_produk`, `beli_eceran`, `order_grosir`, `lainnya`) dengan ambang batas `confidence_threshold = 0.65`.
+
+### Pemeriksaan Keseimbangan Kelas & Teknik Peningkatan Kinerja (`ai-service/intent_train.py`)
+1. **Analisis Distribusi Kelas (`data/class_intent.csv`, total 1.500 baris):**
+   - 9 kelas utama masing-masing berjumlah **150 sampel** (`beli_eceran`, `order_grosir`, `tanya_product`, `stock_check`, `shipping_info`, `payment_info`, `cancel_order`, `complain_return`, `out_of_scope`).
+   - Ditemukan ketidakseimbangan pada 2 kelas minoritas: `closure_chitchat` (**96 sampel**) dan `greeting_chitchat` (**54 sampel**).
+2. **Penanganan Ketidakseimbangan & Pencegahan Data Leakage:**
+   - Pembagian data menggunakan *stratified split* (`test_size=0.3`, `random_state=42`, `stratify=y`). Seluruh proses augmentasi dan penyeimbangan kelas **hanya diterapkan pada set pelatihan (`X_train`)**, sementara set uji (`X_test`) dibiarkan murni.
+   - **Augmentasi Teks & Short-Query Seeds:** Penggantian sinonim bahasa Indonesia, penambahan partikel percakapan (`min`, `kak`, `dong`, `ya`), injeksi *short-query seeds* khas pembeli (mis. `"bahan"`, `"grosir"`, `"cod"`, `"halo"`, `"makasih"`), serta *oversampling* terkontrol pada kelas minoritas hingga jumlah sampel antar kelas pada data training seimbang.
+3. **Feature Engineering & Kalibrasi:**
+   - Menggabungkan `FeatureUnion` **Word TF-IDF** (`ngram_range=(1, 2)`, `sublinear_tf=True`) dan **Char TF-IDF** (`analyzer='char_wb'`, `ngram_range=(3, 5)`) agar model lebih tahan terhadap singkatan dan typo pembeli.
+   - Menggunakan `LinearSVC(C=0.5)` + `CalibratedClassifierCV(method='sigmoid', cv=3)` untuk menghasilkan skor *confidence* yang terkalibrasi serta memantau *train-test gap* agar tidak terjadi *overfitting*.
 
 ## RAG Asisten Produk
 
@@ -172,4 +178,20 @@ Evaluasi terbaru (`2026-12-02`) pada 46 pertanyaan draf (`22 spec`, `5 gap`, `9 
 - **Latensi (seluruh 46 request, termasuk timeout):** p50 **984 ms**, p95 **1.366 ms** (target < 2.200 ms), maks **2.215 ms** (HTTP 200 saja: p50 **980 ms**, p95 **1.235 ms**, maks **1.385 ms**).
 
 Detail lengkap per pertanyaan, kalibrasi threshold, dan perbandingan terhadap baseline sebelumnya tersedia di [`docs/RAG-EVAL.md`](docs/RAG-EVAL.md).
+
+### Hasil Pengujian 10 Pertanyaan di Luar Konteks (`out_of_scope`)
+Seluruh 10 pertanyaan di luar topik Afitria Socks ditolak secara sopan oleh penjaga skor kemiripan (`RAG_MIN_SCORE=0.66`, `grounded: false`) tanpa memanggil LLM:
+
+| # | Pertanyaan di Luar Konteks | Top Score | Grounded | Latensi | Status |
+|---:|---|---:|:---:|---:|:---:|
+| 1 | Prakiraan cuaca besok di Jakarta gimana? | 0.5851 | `false` | 342 ms | **PASS** |
+| 2 | Tolong kasih resep nasi goreng kampung yang enak. | 0.5627 | `false` | 347 ms | **PASS** |
+| 3 | Berapa harga tiket kereta api Jakarta ke Bandung? | 0.5935 | `false` | 987 ms | **PASS** |
+| 4 | Berapa kurs dolar Amerika ke rupiah hari ini? | 0.5756 | `false` | 347 ms | **PASS** |
+| 5 | Siapa pemenang pertandingan Liga Champions semalam? | 0.5708 | `false` | 350 ms | **PASS** |
+| 6 | Bagaimana cara membuat NPWP online? | 0.5496 | `false` | 336 ms | **PASS** |
+| 7 | Kapan jadwal film terbaru tayang di bioskop? | 0.5758 | `false` | 357 ms | **PASS** |
+| 8 | Rekomendasi tempat servis motor terdekat di Bekasi? | 0.5737 | `false` | 354 ms | **PASS** |
+| 9 | Bagaimana tips belajar IELTS biar dapat skor 7? | 0.5291 | `false` | 365 ms | **PASS** |
+| 10 | Saham bank mana yang bagus dibeli tahun ini? | 0.5813 | `false` | 340 ms | **PASS** |
 
