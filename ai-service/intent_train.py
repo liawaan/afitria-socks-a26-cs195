@@ -19,7 +19,6 @@ from sklearn.metrics import classification_report, confusion_matrix, f1_score, a
 from app.preprocess import clean_text
 from pathlib import Path
 from typing import cast
-from typing import cast
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_PATH = BASE_DIR / "data" / "class_intent.csv"
