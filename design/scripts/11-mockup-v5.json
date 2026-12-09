@@ -1,0 +1,101 @@
+[
+ {
+  "command": "page.setBackground",
+  "params": {
+   "color": "#F8F5F1"
+  }
+ },
+ {
+  "command": "text.create",
+  "params": {
+   "text": "Papan desain — Afitria Socks v5",
+   "x": 0,
+   "y": 0,
+   "width": 1440,
+   "select": false,
+   "props": {
+    "fontFamily": "Montserrat",
+    "fontSize": 42,
+    "fill": "#1F1B18"
+   }
+  }
+ },
+ {
+  "command": "text.create",
+  "params": {
+   "text": "Arah popularitas toko: satu klaim di layar pertama, lalu bukti yang bisa diperiksa. Angka dari 47 listing Shopee, 8 November 2026.",
+   "x": 0,
+   "y": 66,
+   "width": 1440,
+   "select": false,
+   "props": {
+    "fontFamily": "Inter",
+    "fontSize": 18,
+    "fill": "#5E5A52"
+   }
+  }
+ },
+ {
+  "command": "text.create",
+  "params": {
+   "text": "A · Desktop 1440 px — e-1440.png (1440×5400)",
+   "x": 0,
+   "y": 98,
+   "width": 1440,
+   "select": false,
+   "props": {
+    "fontFamily": "Inter",
+    "fontSize": 16,
+    "fill": "#8A8378"
+   }
+  }
+ },
+ {
+  "command": "image.place",
+  "params": {
+   "path": "C:\\Users\\XMR\\Documents\\antigravity\\afitria-socks-a26-cs195\\design\\captures\\v5\\e-1440.png",
+   "x": 0,
+   "y": 128,
+   "width": 1440
+  }
+ },
+ {
+  "command": "text.create",
+  "params": {
+   "text": "B · Ponsel 390 px — e-390.png (390×5064)",
+   "x": 0,
+   "y": 5584,
+   "width": 1440,
+   "select": false,
+   "props": {
+    "fontFamily": "Inter",
+    "fontSize": 16,
+    "fill": "#8A8378"
+   }
+  }
+ },
+ {
+  "command": "image.place",
+  "params": {
+   "path": "C:\\Users\\XMR\\Documents\\antigravity\\afitria-socks-a26-cs195\\design\\captures\\v5\\e-390.png",
+   "x": 0,
+   "y": 5628,
+   "width": 390
+  }
+ },
+ {
+  "command": "text.create",
+  "params": {
+   "text": "Semua angka dihitung design/tools/store_facts.py dari products-index.json. Angka bertanda * belum terverifikasi.",
+   "x": 0,
+   "y": 10732,
+   "width": 1440,
+   "select": false,
+   "props": {
+    "fontFamily": "Inter",
+    "fontSize": 16,
+    "fill": "#8A8378"
+   }
+  }
+ }
+]

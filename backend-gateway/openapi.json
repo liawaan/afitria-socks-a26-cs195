@@ -1,0 +1,291 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Afitria Socks Gateway",
+    "version": "1.0.0",
+    "description": "API gateway tim Full-Stack (A26-CS195). Menyajikan katalog hasil panen etalase Shopee, mem-proxy asisten AI ke layanan tim Gen AI, dan menghasilkan tautan pemesanan grosir. Kontrak ini disepakati bersama tim Gen AI dan Data Science — lihat docs/API-CONTRACT.md."
+  },
+  "servers": [
+    { "url": "http://localhost:8080/api/v1", "description": "Lokal" },
+    { "url": "https://afitria-gateway.onrender.com/api/v1", "description": "Produksi (Render free tier)" }
+  ],
+  "tags": [
+    { "name": "health", "description": "Status layanan" },
+    { "name": "catalog", "description": "Data produk" },
+    { "name": "assistant", "description": "Asisten AI (proxy ke layanan tim Gen AI)" },
+    { "name": "leads", "description": "Pemilahan pembeli grosir" }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": ["health"],
+        "summary": "Status gateway dan layanan AI",
+        "responses": {
+          "200": {
+            "description": "Gateway hidup",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "example": "ok" },
+                    "aiService": { "type": "string", "enum": ["up", "down", "unknown"] },
+                    "version": { "type": "string", "example": "1.0.0" }
+                  },
+                  "required": ["status", "aiService", "version"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/stats": {
+      "get": {
+        "tags": ["catalog"],
+        "summary": "Angka toko untuk permukaan dasbor",
+        "description": "13 metrik terverifikasi dan 3 yang belum, dibaca dari design/data/store-facts.json. Setiap metrik membawa catatan cara memperolehnya.",
+        "responses": {
+          "200": {
+            "description": "Statistik toko",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "store": { "type": "object" },
+                    "metrics": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": { "type": "string" },
+                          "label": { "type": "string" },
+                          "value": { "type": "number" },
+                          "display": { "type": "string" },
+                          "note": { "type": "string" },
+                          "source": { "type": "string" },
+                          "verified": { "type": "boolean" }
+                        },
+                        "required": ["key", "label", "value", "verified"]
+                      }
+                    },
+                    "generatedAt": { "type": "string" },
+                    "harvestDate": { "type": "string" },
+                    "source": { "type": "string" }
+                  },
+                  "required": ["metrics", "source"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/catalog": {
+      "get": {
+        "tags": ["catalog"],
+        "summary": "Katalog produk dan varian grosir",
+        "description": "47 item hasil panen read-only dari etalase Shopee afitria89. Setiap item membawa shopeeUrl asli supaya pembeli memeriksa harga terkini di sumbernya.",
+        "responses": {
+          "200": {
+            "description": "Katalog",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "updatedAt": { "type": "string", "format": "date-time" },
+                    "source": { "type": "string", "format": "uri" },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "string" },
+                          "name": { "type": "string" },
+                          "variant": { "type": "string" },
+                          "priceIdr": { "type": "integer", "minimum": 1 },
+                          "shopeeUrl": { "type": "string", "format": "uri" },
+                          "confirmed": { "type": "boolean" }
+                        },
+                        "required": ["id", "name", "priceIdr", "shopeeUrl"]
+                      }
+                    },
+                    "variants": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "string" },
+                          "label": { "type": "string" },
+                          "shopeeTab": { "type": "string" }
+                        },
+                        "required": ["id", "label"]
+                      }
+                    }
+                  },
+                  "required": ["items", "variants"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/assistant/query": {
+      "post": {
+        "tags": ["assistant"],
+        "summary": "Tanya spesifikasi produk",
+        "description": "Gateway memanggil layanan tim Gen AI; kalau layanan gagal, lambat, atau menjawab tidak valid, gateway menjawab dari basis pengetahuan katalog dan menandai degraded=true. Kunci dan URL layanan AI tidak pernah dikirim ke klien.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "message": { "type": "string", "minLength": 3, "maxLength": 400, "example": "apakah ada ukuran 40?" }
+                },
+                "required": ["message"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Jawaban asisten",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "intent": { "type": "string", "enum": ["tanya_produk", "beli_eceran", "order_grosir", "lainnya"] },
+                    "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+                    "reply": { "type": "string" },
+                    "action": { "type": "string", "enum": ["answer", "shopee", "form", "decline"] },
+                    "source": { "type": "string", "enum": ["rag", "template"] },
+                    "degraded": { "type": "boolean" },
+                    "links": {
+                      "type": "object",
+                      "properties": { "shopee": { "type": "string", "format": "uri" } }
+                    }
+                  },
+                  "required": ["intent", "confidence", "reply", "action", "source", "degraded"]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ValidationError" },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    },
+    "/leads/wholesale": {
+      "post": {
+        "tags": ["leads"],
+        "summary": "Ajukan pesanan grosir",
+        "description": "Memvalidasi data pemesan, menyimpannya ke database, lalu mengembalikan tautan WhatsApp berisi pesan siap kirim. Nomor pengelola tidak pernah dikirim ke klien, hanya tautan wa.me.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": { "type": "string", "minLength": 2, "maxLength": 60, "example": "Budi Santoso" },
+                  "variantId": { "type": "string", "example": "muslimah-polos" },
+                  "dozens": { "type": "integer", "minimum": 1, "maximum": 500, "example": 12 }
+                },
+                "required": ["name", "variantId", "dozens"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Pesanan diterima",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "orderRef": { "type": "string", "example": "AFT-20261117-A1B2" },
+                    "waUrl": { "type": "string", "format": "uri" },
+                    "previewText": { "type": "string" }
+                  },
+                  "required": ["orderRef", "waUrl", "previewText"]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ValidationError" },
+          "502": {
+            "description": "Nomor WhatsApp pengelola belum dikonfigurasi di server",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": { "code": "WA_TARGET_UNCONFIGURED", "message": "Nomor WhatsApp pengelola belum dikonfigurasi di server." } }
+              }
+            }
+          },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": { "type": "string" },
+              "message": { "type": "string" },
+              "details": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "field": { "type": "string" },
+                    "message": { "type": "string" }
+                  }
+                }
+              }
+            },
+            "required": ["code", "message"]
+          }
+        },
+        "required": ["error"]
+      }
+    },
+    "responses": {
+      "ValidationError": {
+        "description": "Data yang dikirim tidak valid",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "example": {
+              "error": {
+                "code": "VALIDATION_ERROR",
+                "message": "Data yang dikirim belum lengkap atau tidak valid.",
+                "details": [{ "field": "dozens", "message": "Jumlah lusin minimal 1." }]
+              }
+            }
+          }
+        }
+      },
+      "ServerError": {
+        "description": "Kesalahan di server",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "example": { "error": { "code": "INTERNAL", "message": "Terjadi kesalahan di server. Coba lagi." } }
+          }
+        }
+      }
+    }
+  }
+}
