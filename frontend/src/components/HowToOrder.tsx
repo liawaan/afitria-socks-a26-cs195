@@ -93,19 +93,19 @@ export default function HowToOrder({ onOpenAi }: HowToOrderProps) {
           <article className="order-card order-card--accent" data-reveal style={delay(160)}>
             <div className="order-card__head">
               <span className="order-card__pill order-card__pill--accent">Cara 2</span>
-              <h3 className="order-card__title">Beli Lusinan</h3>
+              <h3 className="order-card__title">Beli Partai Besar</h3>
             </div>
             <ol className="order-steps">
               <li>
                 <span className="order-step__num">1</span>
                 <div className="order-step__body">
-                  <span>Menuju bilah formulir Beli Lusinan</span>
+                  <span>Menuju bilah formulir Beli Partai Besar</span>
                   <button
                     type="button"
                     className="order-inline-btn order-inline-btn--down"
                     onClick={scrollToLusinan}
                   >
-                    Ke Pesan Lusinan
+                    Ke Pesan Partai Besar
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                       <path
                         d="M12 5v14m0 0-6-6m6 6 6-6"

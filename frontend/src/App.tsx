@@ -74,7 +74,7 @@ export default function App() {
                   61.514
                 </span>
                 <span className="hero__headline block" data-reveal style={delay(300)}>
-                  Unit terjual langsung dari produsen tangan pertama kaos kaki di Babelan.
+                  Kaos Kaki terjual langsung dari produsen tangan pertama kaos kaki di Babelan.
                 </span>
               </h1>
 
@@ -185,7 +185,7 @@ export default function App() {
               </dl>
               <div className="site-footer__shipping">
                 <p>
-                  <strong>Kirim hari yang sama:</strong> pembayaran sebelum pukul{' '}
+                  <strong>(SHOPEE ONLY) Kirim hari yang sama:</strong> pembayaran sebelum pukul{' '}
                   <strong>14.00 WIB</strong> (bila tidak ada halangan).
                 </p>
                 <p>

@@ -102,7 +102,7 @@ export default function WholesaleForm() {
       <div className="wrap">
         <div className="lusinan-header" data-reveal>
           <h2 id="form-h" className="lusinan-title">
-            Pesan Lusinan
+            Pesan Partai Besar
           </h2>
           <p className="lusinan-subtitle">
             Isi nama, varian, dan jumlah lusin. Pesan Anda otomatis disusun dan siap dikirim ke

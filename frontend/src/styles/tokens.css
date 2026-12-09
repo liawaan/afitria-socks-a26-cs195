@@ -55,4 +55,28 @@
   /* ---- z scale ---- */
   --z-sticky: 200;
   --z-toast: 500;
+
+  /* ---- single-page brand palette (WCAG AA compliant) ---- */
+  --p-bg: #ffffff;
+  --p-surface: #f2f2f2;
+  --p-surface-subtle: #fafafa;
+  --p-ink: #0a0a0a;
+  --p-muted: #4a4a4a;
+  --p-accent: #BB9471;
+  --p-accent-ink: #ffffff;
+  --p-action: #7D5C3E;
+  --p-action-ink: #ffffff;
+  --p-shopee: #c93b1f;
+  --p-inv-bg: #000000;
+  --p-inv-surface: #010101;
+  --p-inv-ink: #ffffff;
+  --p-inv-muted: #b4b4b4;
+  --p-inv-desc: #b8b8b8;
+  --p-inv-soft: #c8c8c8;
+  --p-inv-light: #e6e6e6;
+  --p-inv-subtle: #9e9e9e;
+  --p-inv-accent: #BB9471;
+  --p-inv-accent-ink: #ffffff;
+  --p-inv-action: #7D5C3E;
+  --p-inv-action-ink: #ffffff;
 }
