@@ -26,9 +26,13 @@ services:
       - key: NODE_VERSION
         value: "20.11.1"
       - key: AI_MODE
-        value: mock # Ubah ke `real` di dashboard Render setelah mapping 4 label di ai-service siap
+        value: real
       - key: AI_TIMEOUT_MS
-        value: "2500"
+        value: "3000"
+      - key: RATE_LIMIT_WINDOW_MS
+        value: "60000"
+      - key: RATE_LIMIT_MAX
+        value: "30"
       - key: SHOPEE_URL
         value: https://shopee.co.id/afitria89
       - key: AI_SERVICE_URL
@@ -64,7 +68,7 @@ services:
       - key: GEMINI_EMBED_MODEL
         value: gemini-embedding-001
       - key: RAG_TOP_K
-        value: "3"
+        value: "4"
       - key: RAG_MIN_SCORE
         value: "0.66"
       - key: RAG_TIMEOUT_S

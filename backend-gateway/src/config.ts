@@ -26,5 +26,9 @@ export const config = {
   },
   waNumber: (process.env.WA_NUMBER ?? '').replace(/\D/g, ''),
   shopeeUrl: process.env.SHOPEE_URL ?? 'https://shopee.co.id/afitria89',
+  rateLimit: {
+    windowMs: intFromEnv('RATE_LIMIT_WINDOW_MS', 60_000, 1_000, 3_600_000),
+    max: intFromEnv('RATE_LIMIT_MAX', 30, 1, 1_000),
+  },
   version: '1.0.0',
 };

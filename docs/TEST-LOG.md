@@ -136,3 +136,4 @@ Setelah penggabungan desain v5 menjadi aplikasi single-page di `/` (Hero + metri
 | 2026-12-09 | Kebocoran rahasia | `git grep -nIE "AIza[0-9A-Za-z_-]{20,}|sk-[A-Za-z0-9]{10,}"` | 0 temuan | LULUS | Rafdi & Arizal |
 | 2026-12-09 | Frontend: unit & komponen | `cd frontend && npx vitest run` | `Test Files 5 passed (5)`, `Tests 29 passed (29)` | LULUS | Rafdi & Arizal |
 | 2026-12-09 | Frontend: tipe & build produksi | `cd frontend && npm run build` (`tsc -b && vite build`) | `built in 3.40s`, CSS `22.93 kB` (gzip `5.57 kB`), JS `256.69 kB` (gzip `78.34 kB`) | LULUS | Rafdi & Arizal |
+| 2026-12-09 | Gateway: keamanan HTTP & rate-limit | `cd backend-gateway && npx vitest run tests/security.test.ts && npm run build` | `2 passed` (`X-Powered-By` nonaktif, `nosniff`/`DENY`/`no-referrer` aktif, `429 RATE_LIMITED` + `Retry-After` bekerja); `tsc` exit 0 | LULUS | Rafdi & Arizal |

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { config } from '../config';
 import { logAssistantQuery } from '../db/client';
+import { createRateLimiter } from '../middleware/rateLimit';
 import { querySchema } from '../schemas/query';
 import type { Action, Deps, Intent } from '../types';
 
@@ -13,8 +14,13 @@ export function actionFor(intent: Intent): Action {
 
 export function assistantRouter(deps: Deps): Router {
   const router = Router();
+  const limitAssistant = createRateLimiter({
+    windowMs: config.rateLimit.windowMs,
+    max: config.rateLimit.max,
+    now: deps.now,
+  });
 
-  router.post('/query', async (req, res, next) => {
+  router.post('/query', limitAssistant, async (req, res, next) => {
     const { error, value } = querySchema.validate(req.body, { abortEarly: false });
     if (error) {
       return res.status(400).json({
