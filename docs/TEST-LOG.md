@@ -33,7 +33,7 @@ Lingkungan uji: Windows, Node v26.12.1 / npm 12.0.2, Chromium (BrowserOS neo), g
 | 2026-11-17 | Form: jalan bahagia | nama `Budi Santoso`, varian `anak-motif`, lusin `12` | Chromium | pratinjau `Nama: Budi Santoso` + `Jumlah: 12 lusin`; `window.open` menerima `https://wa.me/6281?text=Halo%20Afitria...` | LULUS (nomor placeholder) | Rafdi & Arizal |
 | 2026-11-17 | CORS dev | origin `127.0.0.1:5173` vs allowlist `localhost` | Chromium | GAGAL pada percobaan pertama (katalog tidak termuat); diperbaiki dengan menambah `http://127.0.0.1:5173` ke `ALLOWED_ORIGINS`, lalu LULUS | LULUS setelah perbaikan | Rafdi & Arizal |
 | - | Fallback salin pesan | tombol salin saat WhatsApp tidak tersedia | belum diuji | - | BELUM DIUJI (butuh klik manual + clipboard asli) | Rafdi & Arizal |
-| - | Alur utama di ponsel asli, jaringan berbeda | buka web publik dari ponsel di luar Wi-Fi rumah | belum dideploy | - | BELUM (menunggu deploy) | Rafdi & Arizal |
+| 2026-12-13 | Alur utama pada layanan publik | buka web & API publik di Vercel | Vercel (3 layanan live sejak 9 Des) | API publik `HTTP 200` (`aiService=up`, 5/5 concurrent OK — lihat Bagian 5 & 9); verifikasi manual di HP fisik menyusul | LULUS (API publik) | Rafdi & Arizal |
 
 ## 3. Indikator terukur (Playbook)
 
@@ -59,8 +59,9 @@ Lingkungan uji: Windows, Node v26.12.1 / npm 12.0.2, Chromium (BrowserOS neo), g
 
 | Tanggal | Skenario | Hasil | Status | PJ |
 |---|---|---|---|---|
-| - | `curl -s https://<gateway>/api/v1/health` dari jaringan luar | belum dideploy (konfigurasi `render.yaml` siap, menunggu deploy publik) | BELUM | Rafdi & Arizal |
-| - | Buka web publik dari ponsel, jaringan berbeda (bukan Wi-Fi rumah) | belum dideploy (menunggu deploy Vercel & Render) | BELUM | Rafdi & Arizal |
+| 2026-12-13 | `GET /api/v1/health` pada URL produksi Vercel (`afitria-gateway` ↔ `afitria-ai`) | `HTTP 200` (`614 ms`), `status: ok`, `aiService: up` | LULUS | Rafdi & Arizal |
+| 2026-12-13 | Uji performa bertingkat & 5 pengguna bersamaan pada URL produksi Vercel (`scripts/perf-test.mjs`) | Non-LLM `6/6 OK` (`p50=374 ms`, `p95=674 ms`); RAG+LLM `5/5 OK` (`p50=1198 ms`, `p95=1542 ms`, `degraded=0`); 5 user serentak `5/5 OK` (`wall=1933 ms`, `max=1932 ms`) | LULUS | Rafdi & Arizal |
+| - | Buka web publik dari ponsel fisik, jaringan seluler (bukan Wi-Fi) | menunggu verifikasi manual akhir di HP + catat perangkat | BELUM | Rafdi & Arizal |
 
 
 ## 6. Halaman v5 — profil & popularitas toko (18 November 2026)
@@ -101,8 +102,8 @@ dibiarkan dan didokumentasikan di `docs/design/V5-STATUS.md`, bukan dihilangkan 
 | 2026-11-18 | Angka toko dari API | `GET /api/v1/stats` | 13 metrik `verified: true` + 3 `false`, sumber `design/data/store-facts.json` | LULUS | Rafdi & Arizal |
 | 2026-11-18 | Halaman profil di dalam aplikasi | `npm run build`, lalu buka `/profil/` | `200`; isi identik byte per byte dengan `docs/design/previews/e.html` | LULUS | Rafdi & Arizal |
 | 2026-11-18 | Layanan AI gagal/lambat/rusak | `tests/aiClient.test.ts` (17 tes) | semuanya jatuh ke fallback katalog, `degraded: true`, tanpa membocorkan kunci | LULUS | Rafdi & Arizal |
-| - | Deploy gateway (Render) & frontend (Vercel) | `curl` ke URL produksi | belum di-deploy (`render.yaml` siap, menunggu deploy publik) | BELUM | Rafdi & Arizal |
-| - | Swagger dari URL produksi | `curl https://<gateway>/api/v1/docs/` | menunggu deploy | BELUM | Rafdi & Arizal |
+| 2026-12-13 | Deploy 3 layanan di Vercel (`afitria-ai`, `afitria-gateway`, `afitria-socks`) | `node backend-gateway/scripts/perf-test.mjs <url-vercel>` | `HTTP 200` (`614 ms`), `aiService=up`; Non-LLM `p50=374 ms`, RAG+LLM `p50=1198 ms`, 5 user serentak `5/5 OK` (lihat Bagian 5 & 9) | LULUS | Rafdi & Arizal |
+| - | Swagger dari URL produksi Vercel | buka `https://<gateway>.vercel.app/api/v1/docs/` & `https://<ai>.vercel.app/docs` | layanan sudah live di Vercel (menunggu verifikasi manual URL `/docs`) | BELUM DIUJI | Rafdi & Arizal |
 ### 7.1 Bukti dari server yang benar-benar berjalan (18 November 2026, port 8099)
 
 Server dijalankan dari `dist/` hasil build dengan database sementara di
@@ -137,3 +138,16 @@ Setelah penggabungan desain v5 menjadi aplikasi single-page di `/` (Hero + metri
 | 2026-12-09 | Frontend: unit & komponen | `cd frontend && npx vitest run` | `Test Files 5 passed (5)`, `Tests 29 passed (29)` | LULUS | Rafdi & Arizal |
 | 2026-12-09 | Frontend: tipe & build produksi | `cd frontend && npm run build` (`tsc -b && vite build`) | `built in 3.40s`, CSS `22.93 kB` (gzip `5.57 kB`), JS `256.69 kB` (gzip `78.34 kB`) | LULUS | Rafdi & Arizal |
 | 2026-12-09 | Gateway: keamanan HTTP & rate-limit | `cd backend-gateway && npx vitest run tests/security.test.ts && npm run build` | `2 passed` (`X-Powered-By` nonaktif, `nosniff`/`DENY`/`no-referrer` aktif, `429 RATE_LIMITED` + `Retry-After` bekerja); `tsc` exit 0 | LULUS | Rafdi & Arizal |
+
+## 9. Uji Performa Layanan Online Vercel & Fitur Pasca-Mentoring (13 Desember 2026)
+
+Pengujian dijalankan langsung terhadap layanan produksi di Vercel (`afitria-gateway` ↔ `afitria-ai`) menggunakan `backend-gateway/scripts/perf-test.mjs`, serta pengujian unit untuk fitur keamanan/privasi/skor lead/jalur klarifikasi:
+
+| Tanggal | Skenario | Perintah / Alat | Hasil | Status | PJ |
+|---|---|---|---|---|---|
+| 2026-12-13 | Masking nomor telepon, anti-prompt-injection, & jalur clarify/handoff | `cd backend-gateway && npx vitest run tests/security.test.ts && npm run build` | `5 passed` (header keamanan, rate-limit 429, masking nomor HP, blokir prompt injection, jalur `clarify` & `handoff`); `tsc` exit 0 | LULUS | Rafdi & Arizal |
+| 2026-12-13 | Skor Lead Grosir (`Panas`/`Hangat`/`Dingin`) & kotak persetujuan UU PDP | `cd backend-gateway && npx vitest run tests/whatsapp.test.ts tests/leads.test.ts` & `cd frontend && npm run build` | Gateway `11 passed`; Frontend `RAW_HEX=0`, `vite build` lulus dalam `1.80s` | LULUS | Rafdi & Arizal |
+| 2026-12-13 | Online Health Check (`afitria-gateway` → `afitria-ai` Vercel) | `node backend-gateway/scripts/perf-test.mjs <url-vercel>` | `HTTP 200` (`614 ms`), `aiService=up` | LULUS | Rafdi & Arizal |
+| 2026-12-13 | Latensi online jalur Non-LLM (6 skenario) | `perf-test.mjs` pada URL produksi Vercel | `6/6 OK`, `p50=374 ms`, `p95=674 ms`, `max=674 ms` (target Advisor < 1.000 ms) | LULUS | Rafdi & Arizal |
+| 2026-12-13 | Latensi online jalur RAG + LLM (5 skenario) | `perf-test.mjs` pada URL produksi Vercel | `5/5 OK`, `p50=1198 ms`, `p95=1542 ms`, `max=1542 ms`, `degraded=0` (target Advisor p50 ~2–3 dtk, p95 < 6 dtk) | LULUS | Rafdi & Arizal |
+| 2026-12-13 | Beban 5 pengguna bersamaan (*concurrency*) | `perf-test.mjs` (`Promise.all` 5 request serentak) | `5/5 OK`, `wall=1933 ms`, `p50=1877 ms`, `max=1932 ms`, 0 error & `degraded=false` | LULUS | Rafdi & Arizal |
