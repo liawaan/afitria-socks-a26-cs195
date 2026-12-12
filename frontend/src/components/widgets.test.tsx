@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import App from '../App'
 import AssistantWidget from './AssistantWidget'
+import { api } from '../lib/api'
 
 const catalogBody = {
   updatedAt: '2026-11-17T00:00:00.000Z',
@@ -12,21 +13,13 @@ const catalogBody = {
   ],
 }
 
-function jsonResponse(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  })
-}
-
 afterEach(() => {
-  vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
 
-describe('App (single-page branding + gallery + cara pemesanan + pesan lusinan + footer)', () => {
-  it('renders hero, gallery, cara pemesanan, pesan lusinan, footer copyright, and floating triggers', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(catalogBody)))
+describe('App (single-page branding + gallery + cara pemesanan + pesan partai besar + footer)', () => {
+  it('renders hero, gallery, cara pemesanan, pesan partai besar, consent checkbox, footer copyright, and floating triggers', async () => {
+    vi.spyOn(api, 'catalog').mockResolvedValue(catalogBody)
 
     render(<App />)
 
@@ -37,8 +30,9 @@ describe('App (single-page branding + gallery + cara pemesanan + pesan lusinan +
     expect(screen.getByText('Produk lebih lengkapnya, klik disini')).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: /cara pemesanan/i })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 3, name: /beli eceran/i })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 3, name: /beli lusinan/i })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 2, name: /pesan lusinan/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 3, name: /beli partai besar|beli lusinan/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: /pesan partai besar/i })).toBeInTheDocument()
+    expect(screen.getByRole('checkbox')).toBeInTheDocument()
     expect(screen.getByText(/capstone team a26-cs195/i)).toBeInTheDocument()
     expect(await screen.findByRole('option', { name: 'Muslimah dewasa polos' })).toBeInTheDocument()
 
@@ -48,7 +42,7 @@ describe('App (single-page branding + gallery + cara pemesanan + pesan lusinan +
   })
 
   it('shows retry button in wholesale form when variants fail to load', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')))
+    vi.spyOn(api, 'catalog').mockRejectedValue(new Error('offline'))
 
     render(<App />)
 
@@ -59,20 +53,15 @@ describe('App (single-page branding + gallery + cara pemesanan + pesan lusinan +
 
 describe('AssistantWidget (floating Messenger-style popup)', () => {
   it('opens the popup, shows the gateway reply + Shopee action, and closes with X', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue(
-        jsonResponse({
-          intent: 'beli_eceran',
-          confidence: 0.6,
-          reply: 'Pembelian eceran dilakukan langsung di toko resmi kami di Shopee.',
-          action: 'shopee',
-          source: 'template',
-          degraded: false,
-          links: { shopee: 'https://shopee.co.id/afitria89' },
-        }),
-      ),
-    )
+    vi.spyOn(api, 'ask').mockResolvedValue({
+      intent: 'beli_eceran',
+      confidence: 0.6,
+      reply: 'Pembelian eceran dilakukan langsung di toko resmi kami di Shopee.',
+      action: 'shopee',
+      source: 'template',
+      degraded: false,
+      links: { shopee: 'https://shopee.co.id/afitria89' },
+    })
 
     render(<AssistantWidget />)
 
@@ -97,7 +86,7 @@ describe('AssistantWidget (floating Messenger-style popup)', () => {
   })
 
   it('keeps a usable state when the assistant request fails', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')))
+    vi.spyOn(api, 'ask').mockRejectedValue(new Error('offline'))
 
     render(<AssistantWidget />)
 

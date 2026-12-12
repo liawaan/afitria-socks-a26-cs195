@@ -2,12 +2,12 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Afitria Socks Gateway",
-    "version": "1.0.0",
-    "description": "API gateway tim Full-Stack (A26-CS195). Menyajikan katalog hasil panen etalase Shopee, mem-proxy asisten AI ke layanan tim Gen AI, dan menghasilkan tautan pemesanan grosir. Kontrak ini disepakati bersama tim Gen AI dan Data Science — lihat docs/API-CONTRACT.md."
+    "version": "1.1.0",
+    "description": "API gateway tim Full-Stack (A26-CS195). Menyajikan katalog hasil panen etalase Shopee, mem-proxy asisten AI ke layanan tim Gen AI, dan menghasilkan tautan pemesanan grosir beserta skor prioritas lead. Kontrak ini disepakati bersama tim Gen AI dan Data Science — lihat docs/API-CONTRACT.md."
   },
   "servers": [
     { "url": "http://localhost:8080/api/v1", "description": "Lokal" },
-    { "url": "https://afitria-gateway.onrender.com/api/v1", "description": "Produksi (Render free tier)" }
+    { "url": "https://afitria-gateway.vercel.app/api/v1", "description": "Produksi (Vercel Free Tier)" }
   ],
   "tags": [
     { "name": "health", "description": "Status layanan" },
@@ -145,7 +145,7 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "message": { "type": "string", "minLength": 3, "maxLength": 400, "example": "apakah ada ukuran 40?" }
+                  "message": { "type": "string", "minLength": 1, "maxLength": 300, "example": "apakah ada ukuran L?" }
                 },
                 "required": ["message"]
               }
@@ -163,12 +163,15 @@
                     "intent": { "type": "string", "enum": ["tanya_produk", "beli_eceran", "order_grosir", "lainnya"] },
                     "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
                     "reply": { "type": "string" },
-                    "action": { "type": "string", "enum": ["answer", "shopee", "form", "decline"] },
+                    "action": { "type": "string", "enum": ["answer", "shopee", "form", "decline", "clarify", "handoff"] },
                     "source": { "type": "string", "enum": ["rag", "template"] },
                     "degraded": { "type": "boolean" },
                     "links": {
                       "type": "object",
-                      "properties": { "shopee": { "type": "string", "format": "uri" } }
+                      "properties": {
+                        "shopee": { "type": "string", "format": "uri" },
+                        "whatsapp": { "type": "string", "format": "uri" }
+                      }
                     }
                   },
                   "required": ["intent", "confidence", "reply", "action", "source", "degraded"]
@@ -177,6 +180,7 @@
             }
           },
           "400": { "$ref": "#/components/responses/ValidationError" },
+          "429": { "$ref": "#/components/responses/RateLimited" },
           "500": { "$ref": "#/components/responses/ServerError" }
         }
       }
@@ -210,16 +214,26 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "orderRef": { "type": "string", "example": "AFT-20261117-A1B2" },
+                    "orderRef": { "type": "string", "example": "AFT-20261213-A1B2" },
                     "waUrl": { "type": "string", "format": "uri" },
-                    "previewText": { "type": "string" }
+                    "previewText": { "type": "string" },
+                    "leadScore": {
+                      "type": "object",
+                      "properties": {
+                        "score": { "type": "integer", "example": 4 },
+                        "tier": { "type": "string", "enum": ["Panas", "Hangat", "Dingin"], "example": "Hangat" },
+                        "reason": { "type": "string" }
+                      },
+                      "required": ["score", "tier", "reason"]
+                    }
                   },
-                  "required": ["orderRef", "waUrl", "previewText"]
+                  "required": ["orderRef", "waUrl", "previewText", "leadScore"]
                 }
               }
             }
           },
           "400": { "$ref": "#/components/responses/ValidationError" },
+          "429": { "$ref": "#/components/responses/RateLimited" },
           "502": {
             "description": "Nomor WhatsApp pengelola belum dikonfigurasi di server",
             "content": {
@@ -272,6 +286,20 @@
                 "code": "VALIDATION_ERROR",
                 "message": "Data yang dikirim belum lengkap atau tidak valid.",
                 "details": [{ "field": "dozens", "message": "Jumlah lusin minimal 1." }]
+              }
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "Melebihi batas rate-limit per IP (disertai header Retry-After)",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "example": {
+              "error": {
+                "code": "RATE_LIMITED",
+                "message": "Terlalu banyak permintaan dalam waktu singkat. Coba lagi sebentar."
               }
             }
           }

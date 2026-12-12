@@ -3,6 +3,7 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import { config } from './config';
 import { apiRouter } from './routes';
 import { answer } from './services/aiClient';
+import { maskPhoneNumbers } from './services/privacy';
 import type { Deps } from './types';
 
 export function createApp(overrides: Partial<Deps> = {}) {
@@ -28,7 +29,7 @@ export function createApp(overrides: Partial<Deps> = {}) {
   });
 
   app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
-    console.error('[error]', err.message);
+    console.error('[error]', maskPhoneNumbers(err.message));
     res.status(500).json({ error: { code: 'INTERNAL', message: 'Terjadi kesalahan di server. Coba lagi.' } });
   });
 

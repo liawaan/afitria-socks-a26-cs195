@@ -16,7 +16,7 @@ Aplikasi ini menyelesaikan masalah tersebut melalui satu alur terpadu:
 
 ## Arsitektur & Pembagian Modul
 - `/frontend` — Antarmuka web single-page responsif (*React, TypeScript, Vite, Tailwind CSS, Axios*)
-- `/backend-gateway` — API Gateway, validasi skema (*Zod*), generator routing WhatsApp, & pencatatan log inferensi (*Node.js, Express.js, libSQL/SQLite / Turso*)
+- `/backend-gateway` — API Gateway, validasi skema (*Joi*), security headers, rate-limit, masking nomor telepon, generator routing WhatsApp + skor lead grosir, & pencatatan log inferensi (*Node.js, Express.js, libSQL/SQLite / Turso*)
 - `/ai-service` — Layanan klasifikasi *intent* & asisten RAG (*Python, FastAPI, Scikit-Learn, FAISS, Google Gemini API*)
 - `/data` & `/notebooks` — *Data wrangling* etalase publik Shopee `afitria89`, EDA, dan dataset teks sintetis klasifikasi *intent* (*Python, Pandas, Scikit-Learn*)
 - `/docs` & `/shared-contracts` — Spesifikasi kontrak REST API (`docs/API-CONTRACT.md`), dokumentasi desain, dan laporan evaluasi RAG (`docs/RAG-EVAL.md`)
@@ -27,7 +27,7 @@ Aplikasi ini menyelesaikan masalah tersebut melalui satu alur terpadu:
 - **API Eksternal:** Google Gemini API (`google-genai` SDK — `gemini-embedding-001` & `gemini-3.5-flash-lite`, *Free Tier*).
 - **Library Utama:**
   - *AI Service:* `fastapi`, `uvicorn`, `scikit-learn`, `joblib`, `pandas`, `numpy`, `faiss-cpu`, `google-genai`, `python-dotenv`, `pytest`.
-  - *Backend Gateway:* `express`, `zod`, `@libsql/client`, `cors`, `dotenv`, `vitest`.
+  - *Backend Gateway:* `express`, `joi`, `@libsql/client`, `cors`, `dotenv`, `swagger-ui-express`, `vitest`.
   - *Frontend:* `react`, `typescript`, `vite`, `tailwindcss`, `axios`, `vitest`.
 
 ## Cara Menjalankan
@@ -177,7 +177,19 @@ Evaluasi terbaru (`2026-12-02`) pada 46 pertanyaan draf (`22 spec`, `5 gap`, `9 
 - **Timeout (`HTTP 504`):** **2/46 (4,3%)** (jitter jaringan sporadis; seluruh 44/44 HTTP 200 akurat 100%).
 - **Latensi (seluruh 46 request, termasuk timeout):** p50 **984 ms**, p95 **1.366 ms** (target < 2.200 ms), maks **2.215 ms** (HTTP 200 saja: p50 **980 ms**, p95 **1.235 ms**, maks **1.385 ms**).
 
-Detail lengkap per pertanyaan, kalibrasi threshold, dan perbandingan terhadap baseline sebelumnya tersedia di [`docs/RAG-EVAL.md`](docs/RAG-EVAL.md).
+Detail lengkap per pertanyaan, kalibrasi threshold, dan perbandingan terhadap baseline sebelumnya tersedia di [`docs/RAG-EVAL.md`](docs/RAG-EVAL.md). Set uji beku (*frozen test set*, disusun oleh tim Full-Stack sebagai non-pembuat model) tersedia di `ai-service/eval/frozen_intent_test.csv` (160 soal) dan `ai-service/eval/frozen_rag_test.json` (110 soal).
+
+### Status Deployment & Performa Layanan Online (Vercel)
+Ketiga layanan (`afitria-ai`, `afitria-gateway`, dan `afitria-socks`) telah di-deploy publik pada **Vercel (Free Tier / Fluid Compute)** dengan `AI_MODE=real`. Hasil pengujian performa online (`13 Desember 2026`, melalui `backend-gateway/scripts/perf-test.mjs`):
+- **Health Check (`gateway` ↔ `ai`):** `HTTP 200` (`614 ms`), `aiService=up`.
+- **Jalur Non-LLM (6/6 OK):** `p50 = 374 ms`, `p95 = 674 ms`, `max = 674 ms` (target < 1.000 ms).
+- **Jalur RAG + Gemini (5/5 OK, `degraded=0`):** `p50 = 1.198 ms`, `p95 = 1.542 ms`, `max = 1.542 ms` (target p50 ~2–3 dtk, p95 < 6 dtk).
+- **Beban 5 Pengguna Bersamaan:** `5/5 OK`, total `1.933 ms`, `max = 1.932 ms`, 0 error.
+
+### Keterbatasan Sistem & Tautan Model AI
+- **Cakupan di luar MVP:** Pembayaran online terintegrasi, API internal Shopee/WhatsApp Business Cloud API berbayar, panel admin/database pelanggan, model IndoBERT (berat di *free tier*), dan dukungan bahasa daerah tidak dikerjakan pada versi MVP ini.
+- **Sumber Data & Keterbatasan Informasi:** Basis pengetahuan berasal dari data etalase publik Shopee `afitria89` (tanpa data chat internal pelanggan). Informasi grosir internal yang belum tercantum (MOQ pasti, diskon bertingkat, custom/sablon) tidak ditebak oleh AI, melainkan diarahkan langsung ke Form Partai Besar atau WhatsApp pengelola.
+- **Tautan Google Drive Model AI:** *(Akan diisi tautan folder Google Drive model `intent_model.joblib` & indeks FAISS dengan akses dibuka ke `capstone@student.devacademy.id` sebelum pengumpulan 20 Desember 2026).*
 
 ### Hasil Pengujian 10 Pertanyaan di Luar Konteks (`out_of_scope`)
 Seluruh 10 pertanyaan di luar topik Afitria Socks ditolak secara sopan oleh penjaga skor kemiripan (`RAG_MIN_SCORE=0.66`, `grounded: false`) tanpa memanggil LLM:

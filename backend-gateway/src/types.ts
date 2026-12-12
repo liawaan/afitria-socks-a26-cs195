@@ -1,5 +1,5 @@
 export type Intent = 'tanya_produk' | 'beli_eceran' | 'order_grosir' | 'lainnya';
-export type Action = 'answer' | 'shopee' | 'form' | 'decline';
+export type Action = 'answer' | 'shopee' | 'form' | 'decline' | 'clarify' | 'handoff';
 
 export type AssistantAnswer = {
   intent: Intent;

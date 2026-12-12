@@ -20,6 +20,6 @@ export function appendError(history: ChatMessage[], prefix: string): ChatMessage
 }
 
 /** Satu-satunya tempat keputusan intent dipetakan ke UI. */
-export function uiActionFor(action: AssistantResponse['action']): 'answer' | 'shopee' | 'form' | 'decline' {
+export function uiActionFor(action: AssistantResponse['action']): AssistantResponse['action'] {
   return action;
 }

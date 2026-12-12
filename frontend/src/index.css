@@ -618,6 +618,40 @@ footer.closing>.wrap {
   min-width: 140px;
 }
 
+.lusinan-consent {
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  background: var(--p-surface-subtle);
+  border: 1px solid rgba(10, 10, 10, 0.1);
+}
+
+.lusinan-consent__label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  min-height: 44px;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--p-ink);
+  cursor: pointer;
+}
+
+.lusinan-consent__checkbox {
+  width: 20px;
+  height: 20px;
+  margin-top: 0.1rem;
+  flex-shrink: 0;
+  accent-color: var(--p-action);
+  cursor: pointer;
+}
+
+.lusinan-consent__note {
+  margin: 0.45rem 0 0 1.9rem;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--p-muted);
+}
+
 .lusinan-preview__panel {
   border-radius: 16px;
 }
@@ -627,6 +661,35 @@ footer.closing>.wrap {
   font-family: var(--font-display);
   font-size: 1.1rem;
   font-weight: 700;
+  color: var(--p-ink);
+}
+
+.lusinan-score-row {
+  margin-top: 0.75rem;
+}
+
+.lusinan-score-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.lusinan-score-badge--panas {
+  background: var(--p-shopee);
+  color: var(--p-action-ink);
+}
+
+.lusinan-score-badge--hangat {
+  background: var(--p-action);
+  color: var(--p-action-ink);
+}
+
+.lusinan-score-badge--dingin {
+  background: var(--p-surface);
   color: var(--p-ink);
 }
 
@@ -1233,6 +1296,14 @@ footer.closing>.wrap {
   flex-wrap: wrap;
   gap: 0.4rem;
   margin-top: 0.55rem;
+}
+
+.chat-handoff-hours {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  font-size: 0.74rem;
+  color: var(--p-muted);
 }
 
 .chat-mini-btn {

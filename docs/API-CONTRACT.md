@@ -1,6 +1,6 @@
 # Kontrak API — tim Full-Stack, Gen AI, Data Science
 
-Versi: 1.0.0 · 18 November 2026 · Sumber kebenaran mesin: `backend-gateway/openapi.json`
+Versi: 1.1.0 · Diperbarui 13 Desember 2026 · Sumber kebenaran mesin: `backend-gateway/openapi.json`
 (dapat dicoba di `/api/v1/docs`).
 
 Aturan yang mengikat ketiga tim:
@@ -35,13 +35,14 @@ Aturan yang mengikat ketiga tim:
 
 | | |
 |---|---|
-| Request | `{ "message": "string, 3–400 karakter" }` |
-| 200 | `{ intent, confidence, reply, action, source, degraded, links: { shopee } }` |
+| Request | `{ "message": "string, 1–300 karakter" }` |
+| 200 | `{ intent, confidence, reply, action, source, degraded, links: { shopee, whatsapp? } }` |
 | `intent` | `tanya_produk` \| `beli_eceran` \| `order_grosir` \| `lainnya` |
-| `action` | `answer` \| `shopee` \| `form` \| `decline` |
-| `source` | `rag` (jawaban dari layanan Gen AI) \| `template` (fallback gateway) |
+| `action` | `answer` \| `shopee` \| `form` \| `decline` \| `clarify` (tombol cepat untuk pesan ambigu singkat) \| `handoff` (tombol WA admin & jam layanan untuk komplain/custom) |
+| `source` | `rag` (jawaban dari layanan Gen AI) \| `template` (fallback gateway / guardrail) |
 | `degraded` | `true` bila layanan Gen AI gagal/lambat/menjawab tidak valid |
 | 400 | `VALIDATION_ERROR` |
+| 429 | `RATE_LIMITED` (melebihi batas *rate-limit* per IP, disertai header `Retry-After`) |
 | 500 | `INTERNAL` |
 | 502 | `AI_UNAVAILABLE` — **hanya** bila fallback pun tidak bisa menyusun jawaban (jangan dipakai untuk kegagalan biasa; kegagalan biasa = `source: "template"`, `degraded: true`, HTTP 200) |
 
@@ -97,7 +98,7 @@ memetakan 5xx/timeout/JSON rusak/intent di luar 4 label kontrak ke fallback, dan
 | | |
 |---|---|
 | Request | `{ "name": "2–60 karakter", "variantId": "id dari /catalog", "dozens": 1–500 }` |
-| 201 | `{ orderRef, waUrl, previewText }` |
+| 201 | `{ orderRef, waUrl, previewText, leadScore: { score, tier: "Panas" \| "Hangat" \| "Dingin", reason } }` |
 | 400 | `VALIDATION_ERROR` dengan `details[].field` |
 | 502 | `WA_TARGET_UNCONFIGURED` (nomor pengelola belum diisi di env hosting) |
 
