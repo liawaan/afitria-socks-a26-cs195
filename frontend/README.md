@@ -31,20 +31,13 @@ If you are developing a production application, we recommend enabling type-aware
 
 See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
 
-## Halaman profil statis di `/profil/`
+## Struktur Halaman Single-Page (`/`)
 
-`public/profil/` adalah salinan apa adanya dari `docs/design/previews/e.html` (halaman profil v5
-yang sudah lolos audit desain) beserta aset yang dipakainya: `assets/system.css`, `assets/system.js`,
-`assets/ui/cards.css`, `assets/motion/`, `assets/backgrounds/backgrounds.css`,
-`assets/layout/layout.css`, `assets/icons/icon.css`, `assets/moments/` (`moments.js` dan `lib.js`
-diimpor `system.js` saat jalan, `word-highlight/` adalah moment yang dipakai halaman) dan
-`assets/img/store/` (tiga foto + favicon).
+Desain v5 telah digabungkan langsung menjadi aplikasi React *single-page* di `src/App.tsx` (rute statis lama `/profil/` telah dihapus):
+- **Hero & Metrik Toko** (`App.tsx`) — logo transparan Afitria Socks, profil produsen tangan pertama, & 3 metrik toko (`.hero-metrics`).
+- **Gallery Produk** (`src/components/ProductGallery.tsx` + `src/data/gallery.ts`) — grid 4 kolom produk pilihan dengan tautan Shopee.
+- **Cara Pemesanan** (`src/components/HowToOrder.tsx`) — panduan eceran (Shopee) & partai besar (Form), plus shortcut Afitria AI.
+- **Form Pesan Partai Besar** (`src/components/WholesaleForm.tsx`) — validasi input, kotak persetujuan privasi UU PDP (`src/data/site.ts`), skor prioritas lead (`Panas`/`Hangat`/`Dingin`), pratinjau pesan WhatsApp, dan tombol Salin Pesan.
+- **Pop-up Melayang Afitria AI** (`src/components/AssistantWidget.tsx`) — terhubung ke `/api/v1/assistant/query` dengan dukungan tombol aksi `shopee`, `form`, `clarify`, `handoff`, dan `decline`.
 
-Vite menyalin `public/` ke `dist/` tanpa mengubahnya, jadi host statis menyajikan
-`dist/profil/index.html` di `/profil/`; `vite dev` dan `vite preview` memetakan rute itu lewat
-plugin kecil di `vite.config.ts` (fallback SPA mereka menjawab `/profil/` dengan shell aplikasi).
-
-Jangan menyunting isi `public/profil/`. Kalau `e.html` berubah, salin ulang seluruh berkasnya
-(dengan struktur dan nama yang sama) lalu jalankan tes: `src/profil/profil-page.test.ts` gagal
-begitu salinan itu menyimpang dari `docs/design/previews/e.html`, ada path aset absolut, atau ada
-berkas aset yang hilang.
+Seluruh warna dipusatkan pada `src/styles/tokens.css` (lolos kontras WCAG AA ≥ 4.5:1, `RAW_HEX=0`).

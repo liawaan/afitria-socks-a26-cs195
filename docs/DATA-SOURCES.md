@@ -9,10 +9,11 @@ Semua data yang dipakai aplikasi ini berasal dari sumber di bawah. Tidak ada ang
 | Profil Google Maps "PRODUSEN KAOSKAKI AFITRIA BEKASI" | Publik | 8 November 2026 | Seksi profil produsen (alamat workshop) | Hanya informasi alamat/profil publik. |
 | Wawancara PIC UMKM (Adi Ezra Anthoni), 24 Oktober 2026 + dokumen use case yang dikonfirmasi 25 Oktober 2026 | Izin PIC | 24–25 Oktober 2026 | Rumusan masalah, alur utama 4 intent, cakupan MVP | Tidak ada data pelanggan atau data finansial internal. |
 | Nomor WhatsApp pengelola | Izin PIC | dari PIC / Project Plan | Tujuan Click-to-WhatsApp (dibuat server) | **Tidak** disimpan di repositori; hanya di `.env` lokal dan environment hosting. |
-| Dataset teks sintetis 4 intent (dibuat tim DS) | Sintetis (buatan tim) | Minggu 1 implementasi | Pelatihan/uji model intent | Diberi label jelas sebagai data buatan; tanpa data pribadi pelanggan. |
+| Dataset teks sintetis 4 intent (dibuat tim DS) | Sintetis (buatan tim) | Minggu 1 implementasi | Pelatihan/uji model intent (`data/class_intent.csv`, 1.500 baris) | Diberi label jelas sebagai data buatan; tanpa data pribadi pelanggan. |
+| Set Uji Beku / *Frozen Test Set* (dibuat tim FS — non-pembuat model) | Sintetis & kasual buatan tim | 13 Desember 2026 | Evaluasi akhir satu kali pakai (`ai-service/eval/frozen_intent_test.csv` 160 soal & `frozen_rag_test.json` 110 soal) | Digunakan sebagai pengganti pesan WA internal yang tidak dipublikasikan; berlabel jelas dan dilarang dipakai untuk pelatihan model. |
 
 ## Catatan penanganan gap data
 
-1. Atribut yang tidak ada di etalase masuk daftar konfirmasi PIC (ketebalan, elastisitas, panjang cm per varian).
-2. Sampai PIC mengonfirmasi, aplikasi menampilkan "belum dikonfirmasi PIC" dan asisten mengarahkan pertanyaan tersebut ke WhatsApp pengelola.
+1. Atribut yang tidak ada di etalase (ketebalan pasti/gsm, elastisitas, MOQ resmi, diskon bertingkat, kapasitas produksi, custom/sablon) tidak ditebak oleh AI; asisten mengarahkan pertanyaan tersebut ke Form Partai Besar atau WhatsApp pengelola.
+2. Nomor telepon yang mungkin diketik pengunjung pada chat atau form otomatis di-masking (`0812****890`) sebelum disimpan ke log/database server (`backend-gateway/src/services/privacy.ts`).
 3. Perubahan angka katalog wajib lewat `node scripts/build-catalog.mjs` (regenerasi dari berkas harvest), bukan edit manual.
