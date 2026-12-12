@@ -31,8 +31,19 @@ export default function WholesaleForm() {
   }, [])
 
   useEffect(() => {
-    loadVariants()
-  }, [loadVariants])
+    let active = true
+    api
+      .catalog()
+      .then((data) => {
+        if (active) setVariantState({ status: 'ready', variants: data.variants })
+      })
+      .catch(() => {
+        if (active) setVariantState({ status: 'error' })
+      })
+    return () => {
+      active = false
+    }
+  }, [])
 
   function update<K extends keyof LeadFields>(key: K, value: string) {
     setFields((previous) => ({ ...previous, [key]: value }))

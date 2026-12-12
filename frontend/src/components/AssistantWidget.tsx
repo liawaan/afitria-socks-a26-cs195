@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { site } from '../data/site'
 import { api } from '../lib/api'
@@ -25,14 +25,17 @@ interface AssistantWidgetProps {
 export default function AssistantWidget({ open: controlledOpen, onOpenChange }: AssistantWidgetProps = {}) {
   const [internalOpen, setInternalOpen] = useState(false)
   const open = controlledOpen ?? internalOpen
-  const setOpen = (next: boolean | ((current: boolean) => boolean)) => {
-    const resolved = typeof next === 'function' ? next(open) : next
-    if (onOpenChange) {
-      onOpenChange(resolved)
-    } else {
-      setInternalOpen(resolved)
-    }
-  }
+  const setOpen = useCallback(
+    (next: boolean | ((current: boolean) => boolean)) => {
+      const resolved = typeof next === 'function' ? next(open) : next
+      if (onOpenChange) {
+        onOpenChange(resolved)
+      } else {
+        setInternalOpen(resolved)
+      }
+    },
+    [open, onOpenChange],
+  )
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [input, setInput] = useState('')
   const [pending, setPending] = useState(false)
@@ -49,7 +52,7 @@ export default function AssistantWidget({ open: controlledOpen, onOpenChange }: 
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [open])
+  }, [open, setOpen])
 
   useEffect(() => {
     if (bodyRef.current) {
