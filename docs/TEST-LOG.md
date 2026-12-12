@@ -32,8 +32,8 @@ Lingkungan uji: Windows, Node v26.12.1 / npm 12.0.2, Chromium (BrowserOS neo), g
 | 2026-11-17 | Form: data salah | nama terisi, lusin `0` | Chromium | pesan `Jumlah lusin harus angka 1 sampai 500.`; `window.open` tidak terpanggil | LULUS | Rafdi & Arizal |
 | 2026-11-17 | Form: jalan bahagia | nama `Budi Santoso`, varian `anak-motif`, lusin `12` | Chromium | pratinjau `Nama: Budi Santoso` + `Jumlah: 12 lusin`; `window.open` menerima `https://wa.me/6281?text=Halo%20Afitria...` | LULUS (nomor placeholder) | Rafdi & Arizal |
 | 2026-11-17 | CORS dev | origin `127.0.0.1:5173` vs allowlist `localhost` | Chromium | GAGAL pada percobaan pertama (katalog tidak termuat); diperbaiki dengan menambah `http://127.0.0.1:5173` ke `ALLOWED_ORIGINS`, lalu LULUS | LULUS setelah perbaikan | Rafdi & Arizal |
-| - | Fallback salin pesan | tombol salin saat WhatsApp tidak tersedia | belum diuji | - | BELUM DIUJI (butuh klik manual + clipboard asli) | Rafdi & Arizal |
-| 2026-12-13 | Alur utama pada layanan publik | buka web & API publik di Vercel | Vercel (3 layanan live sejak 9 Des) | API publik `HTTP 200` (`aiService=up`, 5/5 concurrent OK — lihat Bagian 5 & 9); verifikasi manual di HP fisik menyusul | LULUS (API publik) | Rafdi & Arizal |
+| 2026-12-13 | Fallback salin pesan | klik tombol "Salin pesan" pada pratinjau form partai besar | Android (Chrome) | teks pratinjau pesan berhasil tersalin ke clipboard | LULUS | Rafdi & Arizal |
+| 2026-12-13 | Alur utama di ponsel fisik (layanan publik Vercel) | buka web publik Vercel, uji Afitria AI, form partai besar, salin pesan, & direct WhatsApp | Android (Chrome, jaringan publik) | Afitria AI merespons lancar, tombol salin pesan bekerja, dan redirect ke WhatsApp terbuka normal | LULUS | Rafdi & Arizal |
 
 ## 3. Indikator terukur (Playbook)
 
@@ -61,7 +61,7 @@ Lingkungan uji: Windows, Node v26.12.1 / npm 12.0.2, Chromium (BrowserOS neo), g
 |---|---|---|---|---|
 | 2026-12-13 | `GET /api/v1/health` pada URL produksi Vercel (`afitria-gateway` ↔ `afitria-ai`) | `HTTP 200` (`614 ms`), `status: ok`, `aiService: up` | LULUS | Rafdi & Arizal |
 | 2026-12-13 | Uji performa bertingkat & 5 pengguna bersamaan pada URL produksi Vercel (`scripts/perf-test.mjs`) | Non-LLM `6/6 OK` (`p50=374 ms`, `p95=674 ms`); RAG+LLM `5/5 OK` (`p50=1198 ms`, `p95=1542 ms`, `degraded=0`); 5 user serentak `5/5 OK` (`wall=1933 ms`, `max=1932 ms`) | LULUS | Rafdi & Arizal |
-| - | Buka web publik dari ponsel fisik, jaringan seluler (bukan Wi-Fi) | menunggu verifikasi manual akhir di HP + catat perangkat | BELUM | Rafdi & Arizal |
+| 2026-12-13 | Buka web publik dari ponsel fisik | Android (Chrome): tampilan responsif, chat Afitria AI, form partai besar + salin pesan, & direct WhatsApp berjalan normal | LULUS | Rafdi & Arizal |
 
 
 ## 6. Halaman v5 — profil & popularitas toko (18 November 2026)
@@ -103,7 +103,7 @@ dibiarkan dan didokumentasikan di `docs/design/V5-STATUS.md`, bukan dihilangkan 
 | 2026-11-18 | Halaman profil di dalam aplikasi | `npm run build`, lalu buka `/profil/` | `200`; isi identik byte per byte dengan `docs/design/previews/e.html` | LULUS | Rafdi & Arizal |
 | 2026-11-18 | Layanan AI gagal/lambat/rusak | `tests/aiClient.test.ts` (17 tes) | semuanya jatuh ke fallback katalog, `degraded: true`, tanpa membocorkan kunci | LULUS | Rafdi & Arizal |
 | 2026-12-13 | Deploy 3 layanan di Vercel (`afitria-ai`, `afitria-gateway`, `afitria-socks`) | `node backend-gateway/scripts/perf-test.mjs <url-vercel>` | `HTTP 200` (`614 ms`), `aiService=up`; Non-LLM `p50=374 ms`, RAG+LLM `p50=1198 ms`, 5 user serentak `5/5 OK` (lihat Bagian 5 & 9) | LULUS | Rafdi & Arizal |
-| - | Swagger dari URL produksi Vercel | buka `https://<gateway>.vercel.app/api/v1/docs/` & `https://<ai>.vercel.app/docs` | layanan sudah live di Vercel (menunggu verifikasi manual URL `/docs`) | BELUM DIUJI | Rafdi & Arizal |
+| 2026-12-13 | Swagger UI (`/api/v1/docs/`) | buka `/api/v1/docs/` & `Try it out` → `Execute` | diperbaiki memakai CDN `swagger-ui-dist@5` agar tampil penuh di Vercel serverless; terverifikasi `200 OK` & `tests/openapi.test.ts` (`2 passed`) | LULUS | Rafdi & Arizal |
 ### 7.1 Bukti dari server yang benar-benar berjalan (18 November 2026, port 8099)
 
 Server dijalankan dari `dist/` hasil build dengan database sementara di
