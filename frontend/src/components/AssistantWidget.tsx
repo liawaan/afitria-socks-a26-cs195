@@ -114,6 +114,52 @@ export default function AssistantWidget({ open: controlledOpen, onOpenChange }: 
       )
     }
 
+    if (message.action === 'clarify') {
+      return (
+        <div className="chat-bubble__actions">
+          <button
+            type="button"
+            className="btn btn--secondary chat-mini-btn"
+            onClick={() => fillSample(site.asisten.sampleQuestions[0])}
+          >
+            Tanya Produk
+          </button>
+          <a className="btn btn--secondary chat-mini-btn" href={shopeeUrl} target="_blank" rel="noopener noreferrer">
+            Beli Eceran (Shopee)
+          </a>
+          <button
+            type="button"
+            className="btn btn--primary chat-mini-btn"
+            onClick={() => goToWholesaleForm(() => setOpen(false))}
+          >
+            Pesan Partai Besar
+          </button>
+        </div>
+      )
+    }
+
+    if (message.action === 'handoff') {
+      const waUrl = message.links?.whatsapp
+      return (
+        <div className="chat-bubble__actions">
+          {waUrl ? (
+            <a className="btn btn--primary chat-mini-btn" href={waUrl} target="_blank" rel="noopener noreferrer">
+              Hubungi Admin via WhatsApp
+            </a>
+          ) : (
+            <button
+              type="button"
+              className="btn btn--primary chat-mini-btn"
+              onClick={() => goToWholesaleForm(() => setOpen(false))}
+            >
+              Isi Form Hubungi Pengelola
+            </button>
+          )}
+          <span className="chat-handoff-hours">Jam layanan: Senin–Sabtu, 08.00–16.00 WIB</span>
+        </div>
+      )
+    }
+
     if (message.action === 'decline') {
       return (
         <div className="chat-bubble__actions">

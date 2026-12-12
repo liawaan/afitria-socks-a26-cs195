@@ -2,18 +2,20 @@ import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { site } from '../data/site'
 import { api } from '../lib/api'
-import type { Variant } from '../lib/api'
+import type { LeadScore, Variant } from '../lib/api'
 import { toLeadRequest, validateLead } from '../lib/lead'
 import type { LeadErrors, LeadFields } from '../lib/lead'
 
 type VariantState = { status: 'loading' } | { status: 'error' } | { status: 'ready'; variants: Variant[] }
-type LeadResult = { orderRef: string; waUrl: string; previewText: string }
+type LeadResult = { orderRef: string; waUrl: string; previewText: string; leadScore?: LeadScore }
 
 const EMPTY_FIELDS: LeadFields = { name: '', variantId: '', dozens: '' }
 
 export default function WholesaleForm() {
   const [fields, setFields] = useState<LeadFields>(EMPTY_FIELDS)
   const [errors, setErrors] = useState<LeadErrors>({})
+  const [consent, setConsent] = useState(false)
+  const [consentError, setConsentError] = useState<string | null>(null)
   const [variantState, setVariantState] = useState<VariantState>({ status: 'loading' })
   const [submitting, setSubmitting] = useState(false)
   const [result, setResult] = useState<LeadResult | null>(null)
@@ -52,9 +54,11 @@ export default function WholesaleForm() {
       variantState.variants.map((variant) => variant.id),
     )
     setErrors(found)
+    const missingConsent = !consent
+    setConsentError(missingConsent ? site.form.consentError : null)
     setFormError(null)
     setNotice(null)
-    if (Object.keys(found).length > 0) return
+    if (Object.keys(found).length > 0 || missingConsent) return
 
     setSubmitting(true)
     try {
@@ -218,6 +222,32 @@ export default function WholesaleForm() {
                 </div>
               </div>
 
+              <div className="lusinan-consent">
+                <label className="lusinan-consent__label" htmlFor="lead-consent">
+                  <input
+                    id="lead-consent"
+                    className="lusinan-consent__checkbox"
+                    type="checkbox"
+                    checked={consent}
+                    onChange={(event) => {
+                      setConsent(event.target.checked)
+                      if (event.target.checked) setConsentError(null)
+                    }}
+                    aria-invalid={consentError ? true : undefined}
+                    aria-describedby={consentError ? 'lead-consent-error' : 'lead-consent-note'}
+                  />
+                  <span>{site.form.consentLabel}</span>
+                </label>
+                <p id="lead-consent-note" className="lusinan-consent__note">
+                  {site.form.consentDisclaimer}
+                </p>
+                {consentError && (
+                  <p className="widget-error mt-1" id="lead-consent-error" role="alert">
+                    {consentError}
+                  </p>
+                )}
+              </div>
+
               <div>
                 <button
                   className="btn btn--primary lusinan-submit"
@@ -250,6 +280,15 @@ export default function WholesaleForm() {
               <h3 className="lusinan-preview__title">{site.form.previewLabel}</h3>
               {result ? (
                 <>
+                  {result.leadScore && (
+                    <div className="lusinan-score-row">
+                      <span
+                        className={`lusinan-score-badge lusinan-score-badge--${result.leadScore.tier.toLowerCase()}`}
+                      >
+                        Prioritas Lead: {result.leadScore.tier} (Skor {result.leadScore.score})
+                      </span>
+                    </div>
+                  )}
                   <pre className="widget-preview">{result.previewText}</pre>
                   <p className="mt-3 widget-muted">
                     {site.form.orderRefLabel}:{' '}

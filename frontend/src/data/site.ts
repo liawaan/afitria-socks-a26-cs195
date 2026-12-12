@@ -136,6 +136,12 @@ export const site = {
     serverWaUnconfigured:
       'Nomor WhatsApp pengelola belum diatur di server. Coba lagi nanti atau hubungi kami lewat Shopee.',
     serverGeneric: 'Pesanan belum bisa dikirim. Periksa koneksi, lalu coba lagi.',
+    // Teks persetujuan privasi & disclaimer (UU PDP No. 27/2022) — redaksi final dapat disesuaikan oleh Arizal
+    consentLabel:
+      'Saya menyetujui data yang diisi (nama, varian, dan jumlah lusin) digunakan untuk menyusun pesan pemesanan partai besar ke WhatsApp pengelola Afitria Socks.',
+    consentDisclaimer:
+      'Website ini hanya membantu penyusunan pesan dan tidak menyimpan nomor telepon atau memproses pembayaran. Konfirmasi ketersediaan, harga grosir, dan transaksi dilakukan langsung dengan pengelola.',
+    consentError: 'Harap centang kotak persetujuan privasi terlebih dahulu.',
     fieldErrors: {
       name: 'Nama minimal 2 karakter.',
       variantId: 'Pilih salah satu varian.',

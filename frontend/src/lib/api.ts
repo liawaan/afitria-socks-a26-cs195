@@ -1,5 +1,5 @@
 export type Intent = 'tanya_produk' | 'beli_eceran' | 'order_grosir' | 'lainnya';
-export type Action = 'answer' | 'shopee' | 'form' | 'decline';
+export type Action = 'answer' | 'shopee' | 'form' | 'decline' | 'clarify' | 'handoff';
 
 export type CatalogItem = {
   id: string;
@@ -21,7 +21,7 @@ export type AssistantResponse = {
   action: Action;
   source: 'rag' | 'template';
   degraded: boolean;
-  links: { shopee: string };
+  links: { shopee: string; whatsapp?: string };
 };
 
 export type StoreMetric = {
@@ -58,13 +58,19 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
+export type LeadScore = {
+  score: number;
+  tier: 'Panas' | 'Hangat' | 'Dingin';
+  reason: string;
+};
+
 export const api = {
   catalog: () => request<{ updatedAt: string; items: CatalogItem[]; variants: Variant[] }>('/catalog'),
   stats: () => request<StoreStats>('/stats'),
   ask: (message: string) =>
     request<AssistantResponse>('/assistant/query', { method: 'POST', body: JSON.stringify({ message }) }),
   lead: (input: { name: string; variantId: string; dozens: number }) =>
-    request<{ orderRef: string; waUrl: string; previewText: string }>('/leads/wholesale', {
+    request<{ orderRef: string; waUrl: string; previewText: string; leadScore?: LeadScore }>('/leads/wholesale', {
       method: 'POST',
       body: JSON.stringify(input),
     }),
