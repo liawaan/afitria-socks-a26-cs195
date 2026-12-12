@@ -3,7 +3,8 @@ import catalog from '../data/catalog.json';
 import { config } from '../config';
 import { insertLead } from '../db/client';
 import { leadSchema } from '../schemas/lead';
-import { buildLeadMessage, buildWhatsAppUrl, orderRef } from '../services/whatsapp';
+import { maskPhoneNumbers } from '../services/privacy';
+import { buildLeadMessage, buildWhatsAppUrl, orderRef, scoreWholesaleLead } from '../services/whatsapp';
 import type { Deps } from '../types';
 
 export function leadsRouter(deps: Deps): Router {
@@ -39,19 +40,32 @@ export function leadsRouter(deps: Deps): Router {
     }
 
     const ref = orderRef(deps.now(), deps.rand);
-    const previewText = buildLeadMessage({ name: value.name, variantLabel: variant.label, dozens: value.dozens });
+    const leadScore = scoreWholesaleLead({ dozens: value.dozens, hasVariant: true });
+    const previewText = buildLeadMessage({
+      name: value.name,
+      variantLabel: variant.label,
+      dozens: value.dozens,
+      leadTier: leadScore.tier,
+      leadScore: leadScore.score,
+    });
 
     // Best-effort: a logging failure must never cost the seller an order.
     try {
-      await insertLead({ ref, name: value.name, variantId: value.variantId, dozens: value.dozens });
+      await insertLead({
+        ref,
+        name: maskPhoneNumbers(value.name),
+        variantId: value.variantId,
+        dozens: value.dozens,
+      });
     } catch (error) {
-      console.warn('[leads] could not persist lead:', (error as Error).message);
+      console.warn('[leads] could not persist lead:', maskPhoneNumbers((error as Error).message));
     }
 
     return res.status(201).json({
       orderRef: ref,
       waUrl: buildWhatsAppUrl(config.waNumber, previewText),
       previewText,
+      leadScore,
     });
   });
 
