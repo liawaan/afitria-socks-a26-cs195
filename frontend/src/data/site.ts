@@ -53,43 +53,6 @@ export const site = {
     sourceNote:
       'Sumber: wawancara PIC dan data publik etalase Shopee afitria89 (lihat docs/DATA-SOURCES.md).',
   },
-  katalog: {
-    title: 'Katalog',
-    filterAll: 'Semua',
-    filterLabels: {
-      muslimah: 'Muslimah dewasa',
-      anak: 'Motif anak',
-      lainnya: 'Lainnya',
-    } as Record<string, string>,
-    filterGroupLabel: 'Saring katalog',
-    searchLabel: 'Cari produk',
-    searchPlaceholder: 'Contoh: motif anak',
-    empty: 'Tidak ada produk yang cocok dengan pencarian itu.',
-    reset: 'Tampilkan semua',
-    loading: 'Memuat katalog…',
-    error: 'Katalog belum bisa dimuat. Periksa koneksi, lalu coba lagi.',
-    retry: 'Coba lagi',
-    resultPrefix: 'produk ditampilkan',
-    priceNote: 'Harga eceran dari etalase Shopee; harga partai besar dikonfirmasi pengelola.',
-    buyLabel: 'Lihat di Shopee',
-    detailLabel: 'Detail',
-    detailMaterialLabel: 'Bahan',
-    detailSizeLabel: 'Ukuran',
-    unconfirmed: 'Belum dikonfirmasi PIC',
-  },
-  spesifikasi: {
-    title: 'Spesifikasi dan panduan ukuran',
-    status:
-      'Panduan ukuran per varian belum tersedia. Kami belum menerima hasil analisis ukuran, jadi halaman ini tidak menampilkan angka perkiraan.',
-    note: 'Informasi yang belum ada tidak kami isi dengan perkiraan. Silakan tanyakan langsung lewat asisten atau pengelola.',
-    rows: [
-      { label: 'Panjang per varian', value: 'Belum tersedia' },
-      { label: 'Ketebalan', value: 'Belum tersedia' },
-      { label: 'Elastisitas', value: 'Belum tersedia' },
-      { label: 'Rekomendasi pemakaian', value: 'Belum tersedia' },
-    ],
-    cta: 'Tanya lewat asisten',
-  },
   asisten: {
     title: 'Asisten informasi produk',
     hint: 'Tanya spesifikasi (bahan, ukuran, pengiriman) atau minta diarahkan ke pembelian.',
@@ -147,18 +110,6 @@ export const site = {
       variantId: 'Pilih salah satu varian.',
       dozens: 'Jumlah lusin harus angka 1 sampai 500.',
     },
-  },
-  stats: {
-    eyebrow: 'Angka toko',
-    title: 'Yang sudah terjadi di etalase',
-    intro:
-      'Angka di bawah diambil dari etalase publik toko dan dihitung ulang dari data panen, bukan perkiraan pemasaran.',
-    sourceLabel: 'Sumber',
-    harvestLabel: 'panen',
-    unverifiedNote: 'Ditandai belum terverifikasi: angka perkiraan, bukan angka etalase.',
-    loading: 'Memuat angka toko…',
-    error: 'Angka toko gagal dimuat.',
-    retry: 'Coba lagi',
   },
   footer: {
     addressTitle: 'Alamat workshop',
