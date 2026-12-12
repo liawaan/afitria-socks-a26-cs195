@@ -2,6 +2,7 @@ import { Router } from 'express';
 import catalog from '../data/catalog.json';
 import { config } from '../config';
 import { insertLead } from '../db/client';
+import { createRateLimiter } from '../middleware/rateLimit';
 import { leadSchema } from '../schemas/lead';
 import { maskPhoneNumbers } from '../services/privacy';
 import { buildLeadMessage, buildWhatsAppUrl, orderRef, scoreWholesaleLead } from '../services/whatsapp';
@@ -9,8 +10,13 @@ import type { Deps } from '../types';
 
 export function leadsRouter(deps: Deps): Router {
   const router = Router();
+  const limitLeads = createRateLimiter({
+    windowMs: config.rateLimit.windowMs,
+    max: Math.max(15, Math.floor(config.rateLimit.max / 2)),
+    now: deps.now,
+  });
 
-  router.post('/wholesale', async (req, res, next) => {
+  router.post('/wholesale', limitLeads, async (req, res, next) => {
     const { error, value } = leadSchema.validate(req.body, { abortEarly: false });
     if (error) {
       return res.status(400).json({
