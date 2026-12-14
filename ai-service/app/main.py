@@ -61,6 +61,8 @@ class PredictRequest(BaseModel):
 
 class PredictResponse(BaseModel):
     intent: str
+    intents: list[str]
+    sub_intents: list[str]
     confidence: float
 
 api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
@@ -70,23 +72,29 @@ def verify_api_key(x_api_key: str = Depends(api_key_header)):
         raise HTTPException(status_code=401, detail="Invalid or missing X-API-Key")
     return x_api_key
 
-def classify_internal_intent(text: str) -> tuple[str, float]:
+def classify_internal_intents(text: str) -> tuple[list[str], float]:
     if model is None:
         raise HTTPException(status_code=503, detail="Intent model not loaded")
 
     cleaned = clean_text(text)
     if not cleaned:
-        return FALLBACK_INTENT, 1.0
+        return [FALLBACK_INTENT], 1.0
 
-    probs = model.predict_proba([cleaned])[0]
-    max_idx = probs.argmax()
-    raw_intent = str(model.classes_[max_idx])
-    confidence = float(probs[max_idx])
+    probabilities = model.predict_proba([cleaned])[0]
+    classes = model.classes_
+    confidence = float(max(probabilities))
+    selected_indices = [
+        index
+        for index, probability in enumerate(probabilities)
+        if probability >= CONFIDENCE_THRESHOLD
+    ]
 
-    if confidence < CONFIDENCE_THRESHOLD:
-        raw_intent = FALLBACK_INTENT
+    if not selected_indices:
+        return [FALLBACK_INTENT], confidence
 
-    return raw_intent, confidence
+    selected_indices.sort(key=lambda index: probabilities[index], reverse=True)
+    return [str(classes[index]) for index in selected_indices], confidence
+
 
 @app.get("/health")
 def health_check():
@@ -96,12 +104,23 @@ def health_check():
 
 @app.post("/predict-intent", response_model=PredictResponse)
 def predict_intent(payload: PredictRequest, api_key: str = Depends(verify_api_key)):
-    raw_intent, confidence = classify_internal_intent(payload.text)
+    raw_intents, confidence = classify_internal_intents(payload.text)
 
-    gateway_intent = INTENT_TO_GATEWAY_MAP.get(raw_intent, "lainnya")
+    gateway_intents = list(
+        dict.fromkeys(
+            INTENT_TO_GATEWAY_MAP.get(raw_intent, "lainnya")
+            for raw_intent in raw_intents
+        )
+    )
+    sub_intents = [
+        "out_of_scope" if raw_intent == FALLBACK_INTENT else raw_intent
+        for raw_intent in raw_intents
+    ]
 
     return PredictResponse(
-        intent=gateway_intent,
+        intent=gateway_intents[0],
+        intents=gateway_intents,
+        sub_intents=sub_intents,
         confidence=round(confidence, 4)
     )
 
@@ -121,7 +140,8 @@ async def short_circuit_static_intents(request: Request, call_next):
             sub_intent = body.get("sub_intent")
 
             if not sub_intent and question and model is not None:
-                sub_intent, _ = classify_internal_intent(question)
+                raw_intents, _ = classify_internal_intents(question)
+                sub_intent = raw_intents[0]
 
             if sub_intent in STATIC_RESPONSES:
                 latency_ms = int(round((time.perf_counter() - t0) * 1000.0))
