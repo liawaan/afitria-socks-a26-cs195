@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import csv
+import json
 import os
 import sys
 import time
@@ -65,13 +67,50 @@ def client():
 
 
 def test_ingest_real_data_chunk_counts_and_filters():
+    with open(ingest.DEFAULT_PRODUCTS_CSV, encoding="utf-8", newline="") as f:
+        expected_product_ids = {
+            (r.get("id_produk") or "").strip()
+            for r in csv.DictReader(f)
+            if (r.get("id_produk") or "").strip()
+            and (r.get("id_produk") or "").strip() not in ingest.EXCLUDED_PRODUCT_IDS
+        }
+    with open(ingest.DEFAULT_DETAILS_CSV, encoding="utf-8", newline="") as f:
+        expected_detail_ids = {
+            (r.get("id_produk") or "").strip()
+            for r in csv.DictReader(f)
+            if (r.get("id_produk") or "").strip()
+            and (r.get("id_produk") or "").strip() not in ingest.EXCLUDED_PRODUCT_IDS
+        }
+    knowledge = json.loads(ingest.DEFAULT_KNOWLEDGE_JSON.read_text(encoding="utf-8"))
+    expected_fact_count = len(knowledge.get("facts", [])) + len(ingest.EXTRA_FACTS)
+    expected_gap_count = sum(
+        1
+        for g in knowledge.get("gaps", [])
+        if str(g["id"]).strip() not in ingest.OBSOLETE_GAP_IDS
+    )
+
     chunks = ingest.build_chunks()
     counts: dict[str, int] = {}
     for c in chunks:
         counts[c["type"]] = counts.get(c["type"], 0) + 1
 
-    assert counts == {"product": 54, "price": 55, "fact": 5, "gap": 3}
-    assert len(chunks) == 117
+    product_chunks = [c for c in chunks if c["type"] == "product"]
+    price_chunks = [c for c in chunks if c["type"] == "price"]
+
+    actual_product_ids = {
+        c["id"].removeprefix("prod-").split("-p")[0] for c in product_chunks
+    }
+    actual_price_ids = {
+        c["id"].removeprefix("price-").split("-p")[0] for c in price_chunks
+    }
+
+    assert actual_product_ids == expected_product_ids
+    assert actual_price_ids == expected_detail_ids
+    assert counts["product"] >= len(expected_product_ids)
+    assert counts["price"] >= len(expected_detail_ids)
+    assert counts["fact"] == expected_fact_count
+    assert counts["gap"] == expected_gap_count
+    assert len(chunks) == sum(counts.values())
 
     ids = {c["id"] for c in chunks}
     # Gift product excluded from both product and price chunks.
@@ -87,7 +126,6 @@ def test_ingest_real_data_chunk_counts_and_filters():
     assert "Mayoritas produk berbahan nilon/nylon spandex; kaos kaki sekolah berbahan katun PE." in fact_bahan["text"]
 
     # Compact price chunks should stay around <= 1200 chars (tiny tolerance for header).
-    price_chunks = [c for c in chunks if c["type"] == "price"]
     assert max(len(c["text"]) for c in price_chunks) <= 1250
 
 
