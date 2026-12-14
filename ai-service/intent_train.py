@@ -13,18 +13,58 @@ from sklearn.base import TransformerMixin
 from sklearn.model_selection import train_test_split, GridSearchCV
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
+from sklearn.multiclass import OneVsRestClassifier
+from sklearn.preprocessing import MultiLabelBinarizer
 from sklearn.svm import LinearSVC
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.metrics import classification_report, confusion_matrix, f1_score, accuracy_score
+from app.intent_model import MultiLabelIntentModel
 from app.preprocess import clean_text
 from pathlib import Path
-from typing import cast
+from typing import TypedDict, cast
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_PATH = BASE_DIR / "data" / "class_intent.csv"
 LABELS_PATH = BASE_DIR / "ai-service" / "intent_labels.json"
 MODEL_DIR = BASE_DIR / "ai-service" / "models"
 MODEL_PATH = os.path.join(MODEL_DIR, "intent_model.joblib")
+
+
+class MultiLabelRecord(TypedDict):
+    text: str
+    labels: list[str]
+
+
+def build_multilabel_training_data(
+    texts: pd.Series,
+    labels: pd.Series,
+    combination_count: int = 2000,
+    random_state: int = 42,
+) -> tuple[list[str], list[list[str]]]:
+    records: list[MultiLabelRecord] = [
+        {"text": str(text), "labels": [str(label)]}
+        for text, label in zip(texts, labels)
+    ]
+    augmented_records = list(records)
+    rng = random.Random(random_state)
+
+    for _ in range(combination_count):
+        item1 = rng.choice(records)
+        item2 = rng.choice(records)
+        if item1["labels"][0] != item2["labels"][0]:
+            combined_labels = sorted(set(item1["labels"] + item2["labels"]))
+            augmented_records.append(
+                {
+                    "text": f"{item1['text']} dan {item2['text']}",
+                    "labels": combined_labels,
+                }
+            )
+
+    return (
+        [record["text"] for record in augmented_records],
+        [record["labels"] for record in augmented_records],
+    )
+
 
 def main():
     # Read data
@@ -160,15 +200,25 @@ def main():
 
     X_train_aug, y_train_aug = build_augmented_train_set(X_train, y_train)
     train_df = pd.DataFrame({"text": X_train_aug, "intent": y_train_aug}).drop_duplicates()
-    X_train_augmented = train_df["text"].apply(clean_text)
-    y_train_augmented = train_df["intent"]
+    multilabel_texts, multilabel_labels = build_multilabel_training_data(
+        X_train, y_train
+    )
+    training_texts = train_df["text"].apply(clean_text).tolist()
+    training_labels = [[str(label)] for label in train_df["intent"]]
+    training_texts.extend(clean_text(text) for text in multilabel_texts[len(X_train):])
+    training_labels.extend(multilabel_labels[len(X_train):])
+    X_train_augmented = pd.Series(training_texts)
+    mlb = MultiLabelBinarizer()
+    y_train_augmented = mlb.fit_transform(training_labels)
 
     # Membersihkan data uji
     X_test = X_test.apply(clean_text)
+    with open(LABELS_PATH, "r", encoding="utf-8") as f:
+        label_config = json.load(f)
+    threshold = float(label_config["confidence_threshold"])
 
     print(f"Jumlah data training asli       : {len(X_train)}")
-    print(f"Jumlah data training teraugmentasi: {len(X_train_aug)}")
-    print(f"Jumlah data training teraugmentasi: {len(X_train_aug)}")
+    print(f"Jumlah data training teraugmentasi: {len(X_train_augmented)}")
 
     # Membangun vectorizer untuk fitur TF-IDF dengan n-gram kata dan karakter
     vectorizer = FeatureUnion([
@@ -182,13 +232,28 @@ def main():
         ("classifier", LinearSVC(C=0.5, random_state=42))
     ])
     
-    calibrated_svm = CalibratedClassifierCV(estimator=pipeline, method='sigmoid', cv=3)
-    calibrated_svm = CalibratedClassifierCV(estimator=pipeline, method='sigmoid', cv=3)
-    calibrated_svm.fit(X_train_augmented.to_numpy(dtype=str), y_train_augmented)
+    calibrated_svm = OneVsRestClassifier(
+        CalibratedClassifierCV(estimator=pipeline, method="sigmoid", cv=3)
+    )
+    calibrated_svm.fit(
+        X_train_augmented.to_numpy(dtype=str), y_train_augmented
+    )
+    multilabel_model = MultiLabelIntentModel(calibrated_svm, mlb.classes_)
+
+    def predict_primary(texts: pd.Series) -> np.ndarray:
+        probabilities = multilabel_model.predict_proba(texts.to_numpy(dtype=str))
+        return mlb.classes_[probabilities.argmax(axis=1)]
+
+    def predict_multilabel(texts: pd.Series) -> np.ndarray:
+        probabilities = multilabel_model.predict_proba(texts.to_numpy(dtype=str))
+        predictions = probabilities >= threshold
+        empty_rows = ~predictions.any(axis=1)
+        predictions[empty_rows, probabilities[empty_rows].argmax(axis=1)] = True
+        return predictions
 
     # Mengevaluasi model pada data uji
-    y_test_pred_svm = calibrated_svm.predict(X_test)
-    y_proba_svm = calibrated_svm.predict_proba(X_test)
+    y_proba_svm = multilabel_model.predict_proba(X_test.to_numpy(dtype=str))
+    y_test_pred_svm = mlb.classes_[y_proba_svm.argmax(axis=1)]
 
     # Menampilkan metrik evaluasi
     print("\n=== EVALUASI MODEL PADA DATA UJI ===")
@@ -212,9 +277,6 @@ def main():
     plt.close()
 
     # Menampilkan hasil prediksi dengan confidence
-    with open(LABELS_PATH, "r", encoding="utf-8") as f:
-        label_config = json.load(f)
-    threshold = float(label_config["confidence_threshold"])
     max_probas = np.max(y_proba_svm, axis=1)
     hasil_df = pd.DataFrame({
         "text": X_test.values,
@@ -226,16 +288,16 @@ def main():
     print(hasil_df.head(15))
 
     # Analisis train-test gap untuk mendeteksi overfitting
-    train_aug_preds = calibrated_svm.predict(X_train_augmented.to_numpy(dtype=str))
+    train_aug_preds = predict_multilabel(X_train_augmented)
     train_aug_acc = accuracy_score(y_train_augmented, train_aug_preds)
-    train_aug_f1 = f1_score(y_train_augmented, train_aug_preds, average="macro")
+    train_aug_f1 = f1_score(y_train_augmented, train_aug_preds, average="micro")
 
     X_train_orig_clean = X_train.apply(clean_text)
-    train_orig_preds = calibrated_svm.predict(X_train_orig_clean.to_numpy(dtype=str))
+    train_orig_preds = predict_primary(X_train_orig_clean)
     train_orig_acc = accuracy_score(y_train, train_orig_preds)
     train_orig_f1 = f1_score(y_train, train_orig_preds, average="macro")
 
-    test_preds = calibrated_svm.predict(X_test.to_numpy(dtype=str))
+    test_preds = predict_primary(X_test)
     test_acc = accuracy_score(y_test, test_preds)
     test_f1 = f1_score(y_test, test_preds, average="macro")
 
@@ -244,37 +306,47 @@ def main():
 
     print("=== ANALISIS TRAIN-TEST GAP ===")
     print(f"Train (Asli) Accuracy : {train_orig_acc:.4f} | Macro F1: {train_orig_f1:.4f}")
-    print(f"Train (Aug)  Accuracy : {train_aug_acc:.4f} | Macro F1: {train_aug_f1:.4f}")
+    print(f"Train (Aug) Exact Match: {train_aug_acc:.4f} | Micro F1: {train_aug_f1:.4f}")
     print(f"Test (Murni) Accuracy : {test_acc:.4f} | Macro F1: {test_f1:.4f}")
     print(f"Accuracy Gap          : {acc_gap:.4f} ({acc_gap * 100:.2f}%)")
     print(f"Macro F1 Gap          : {f1_gap:.4f} ({f1_gap * 100:.2f}%)")
 
-    train_aug_preds = calibrated_svm.predict(X_train_augmented.to_numpy(dtype=str))
-    train_aug_acc = accuracy_score(y_train_augmented, train_aug_preds)
-    train_aug_f1 = f1_score(y_train_augmented, train_aug_preds, average="macro")
+    query_uji_akhir = [
+    # === 5 SINGLE INTENT ===
+    "apakah ada stok untuk kaos kaki warna putih polos?", # stock_check
+    "tolong batalkan saja pesanan saya yang nomor 54321", # cancel_order
+    "bagaimana cara saya melakukan pembayaran via transfer bank?", # payment_info
+    "berapa lama waktu pengiriman paket ke area Surabaya?", # shipping_info
+    "saya mau beli eceran kaos kaki jempol dua pasang", # beli_eceran
 
-    X_train_orig_clean = X_train.apply(clean_text)
-    train_orig_preds = calibrated_svm.predict(X_train_orig_clean.to_numpy(dtype=str))
-    train_orig_acc = accuracy_score(y_train, train_orig_preds)
-    train_orig_f1 = f1_score(y_train, train_orig_preds, average="macro")
+    # === 10 MULTI-LABEL INTENT (TANPA TYPO) ===
+    "halo selamat pagi, apakah produk kaos kaki olahraga ini masih ready?", # greeting_chitchat & stock_check
+    "apakah bisa kirim pakai gosend hari ini dan sekalian saya mau tanya ongkir ke Jakarta Barat", # shipping_info (double confirmation)
+    "bisa beli grosir untuk reseller? dapat potongan harga berapa ya admin?", # order_grosir & tanya_product
+    "saya mau komplain barang yang dikirim rusak, mohon info cara retur dan pengembalian dana", # complain_return
+    "halo admin, tolong batalkan pesanan saya karena salah memilih metode pembayaran", # greeting_chitchat, cancel_order & payment_info
+    "apakah ada kaos kaki ukuran anak-anak dan bisa bayar di tempat atau COD?", # tanya_product & payment_info
+    "saya ingin memesan grosir dalam jumlah banyak sekaligus menanyakan status pengiriman resi saya", # order_grosir & shipping_info
+    "halo kak, terima kasih banyak atas bantuannya, sangat ramah sekali responnya!", # greeting_chitchat
+    "apakah bumi itu memiliki atmosfer pelindung yang tebal?", # out_of_scope
+    "saya mau membatalkan pesanan ini dan mengajukan komplain karena barang tidak kunjung sampai", # cancel_order, complain_return & shipping_info
 
-    test_preds = calibrated_svm.predict(X_test.to_numpy(dtype=str))
-    test_acc = accuracy_score(y_test, test_preds)
-    test_f1 = f1_score(y_test, test_preds, average="macro")
+    # === 5 MULTI-LABEL INTENT (DENGAN TYPO) ===
+    "halo min, brgny ready gk? sy bwt pesenny kirimnya pake gosend besok ya", # greeting_chitchat, stock_check & shipping_info
+    "batalin pesanan sy min, sekalian gmn cara refund balikin uang sy tdg tf lewat gopay", # cancel_order, complain_return & payment_info
+    "permisi kak mau tny hargany dapet diskon klu ambil grosiran bwt reseller banyak", # greeting_chitchat, order_grosir & tanya_product
+    "nyampe jkt kirimnya pake jne brp hari ya? bs bayar cod tdk ya admin", # shipping_info & payment_info
+    "balikin uang sy, brgny robek parah ini sy mau retur komplain fast respon ya" # complain_return
+    ]
 
-    acc_gap = train_orig_acc - test_acc
-    f1_gap = train_orig_f1 - test_f1
-
-    print("=== ANALISIS TRAIN-TEST GAP ===")
-    print(f"Train (Asli) Accuracy : {train_orig_acc:.4f} | Macro F1: {train_orig_f1:.4f}")
-    print(f"Train (Aug)  Accuracy : {train_aug_acc:.4f} | Macro F1: {train_aug_f1:.4f}")
-    print(f"Test (Murni) Accuracy : {test_acc:.4f} | Macro F1: {test_f1:.4f}")
-    print(f"Accuracy Gap          : {acc_gap:.4f} ({acc_gap * 100:.2f}%)")
-    print(f"Macro F1 Gap          : {f1_gap:.4f} ({f1_gap * 100:.2f}%)")
+    print("=== PENGUJIAN AKHIR MODEL MULTI-LABEL SVM TERBAIK ===\n")
+    for q in query_uji_akhir:
+        predicted = predict_multilabel(pd.Series([clean_text(q)]))[0]
+        print(f"{q} -> {mlb.classes_[predicted].tolist()}")
 
     # Menyimpan model terlatih ke file
     os.makedirs(MODEL_DIR, exist_ok=True)
-    joblib.dump(calibrated_svm, MODEL_PATH)
+    joblib.dump(multilabel_model, MODEL_PATH)
     
 if __name__ == "__main__":
     main()
