@@ -51,11 +51,32 @@ describe('POST /api/v1/assistant/query', () => {
 
   it('reports degradation when the AI path fails and the template answers instead', async () => {
     const app = createApp({
-      answer: async () => ({ intent: 'lainnya', confidence: 0.2, reply: 'fallback', source: 'template', degraded: true }),
+      answer: async () => ({ intent: 'lainnya', intents: ['lainnya'], subIntents: [], confidence: 0.2, reply: 'fallback', source: 'template', degraded: true }),
     });
     const res = await request(app).post('/api/v1/assistant/query').send({ message: 'halo' });
     expect(res.status).toBe(200);
     expect(res.body.degraded).toBe(true);
     expect(res.body.source).toBe('template');
+  });
+
+  it('returns all predicted intents while preserving the primary intent', async () => {
+    const app = createApp({
+      answer: async () => ({
+        intent: 'beli_eceran',
+        intents: ['beli_eceran', 'tanya_produk'],
+        subIntents: ['beli_eceran', 'tanya_product'],
+        confidence: 0.82,
+        reply: 'Pembelian eceran tersedia di Shopee.',
+        source: 'rag',
+        degraded: false,
+      }),
+    });
+
+    const res = await request(app).post('/api/v1/assistant/query').send({ message: 'mau beli, bahannya apa?' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.intent).toBe('beli_eceran');
+    expect(res.body.intents).toEqual(['beli_eceran', 'tanya_produk']);
+    expect(res.body.sub_intents).toEqual(['beli_eceran', 'tanya_product']);
   });
 });

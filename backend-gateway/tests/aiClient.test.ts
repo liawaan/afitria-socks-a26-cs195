@@ -47,6 +47,24 @@ afterEach(() => {
 });
 
 describe('proksi Gen AI: ketahanan terhadap kegagalan', () => {
+  it('preserves multiple intents returned by the AI service', async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(
+      jsonResponse({
+        intent: 'beli_eceran',
+        intents: ['beli_eceran'],
+        sub_intents: ['beli_eceran', 'tanya_product'],
+        confidence: 0.82,
+      }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await answer('mau beli kaos kaki, bahannya apa?');
+
+    expect(result.intent).toBe('beli_eceran');
+    expect(result.intents).toEqual(['beli_eceran']);
+    expect(result.subIntents).toEqual(['beli_eceran', 'tanya_product']);
+  });
+
   it('mencoba ulang sekali saat 5xx lalu memakai jawaban AI bila percobaan kedua berhasil', async () => {
     const fetchMock = vi
       .fn()

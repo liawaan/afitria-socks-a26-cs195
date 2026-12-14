@@ -36,8 +36,10 @@ Aturan yang mengikat ketiga tim:
 | | |
 |---|---|
 | Request | `{ "message": "string, 1–300 karakter" }` |
-| 200 | `{ intent, confidence, reply, action, source, degraded, links: { shopee, whatsapp? } }` |
+| 200 | `{ intent, intents, sub_intents, confidence, reply, action, source, degraded, links: { shopee, whatsapp? } }` |
 | `intent` | `tanya_produk` \| `beli_eceran` \| `order_grosir` \| `lainnya` |
+| `intents` | Daftar label intent untuk routing gateway; `intent` adalah label utama |
+| `sub_intents` | Daftar intent terperinci hasil model, misalnya `payment_info` dan `tanya_product` |
 | `action` | `answer` \| `shopee` \| `form` \| `decline` \| `clarify` (tombol cepat untuk pesan ambigu singkat) \| `handoff` (tombol WA admin & jam layanan untuk komplain/custom) |
 | `source` | `rag` (jawaban dari layanan Gen AI) \| `template` (fallback gateway / guardrail) |
 | `degraded` | `true` bila layanan Gen AI gagal/lambat/menjawab tidak valid |
@@ -63,11 +65,18 @@ Content-Type: application/json
 Respons yang diharapkan (200):
 
 ```json
-{ "intent": "tanya_produk", "confidence": 0.91 }
+{
+  "intent": "tanya_produk",
+  "intents": ["tanya_produk"],
+  "sub_intents": ["payment_info", "tanya_product"],
+  "confidence": 0.91
+}
 ```
 
 Nilai `intent` yang dikembalikan ke gateway **wajib** salah satu dari 4 label kontrak:
 `tanya_produk` | `beli_eceran` | `order_grosir` | `lainnya`.
+`intents` berisi label routing yang sama; `sub_intents` mempertahankan label rinci multi-intent
+dari model tanpa mengubah pilihan `intent` utama.
 
 **2. Jawaban RAG** *(hanya dipanggil gateway bila `intent` = `tanya_produk`)*
 

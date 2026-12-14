@@ -1,6 +1,6 @@
 import { config } from '../config';
 import { answerFromKnowledge } from './knowledge';
-import type { AssistantAnswer, Intent } from '../types';
+import type { AssistantAnswer, Intent, SubIntent } from '../types';
 
 // Kata kunci di luar konteks usaha. Diperiksa LEBIH DULU supaya pertanyaan seperti
 // "harga tiket kereta" tidak ikut terjawab sebagai pertanyaan produk (temuan 17 Nov 2026:
@@ -34,13 +34,38 @@ export function replyFor(intent: Intent, message: string): string {
 
 export async function templateAnswer(message: string): Promise<AssistantAnswer> {
   const { intent, confidence } = classifyMock(message);
-  return { intent, confidence, reply: replyFor(intent, message), source: 'template', degraded: false };
+  return {
+    intent,
+    intents: [intent],
+    subIntents: [],
+    confidence,
+    reply: replyFor(intent, message),
+    source: 'template',
+    degraded: false,
+  };
 }
 
 const INTENTS: readonly Intent[] = ['tanya_produk', 'beli_eceran', 'order_grosir', 'lainnya'];
+const SUB_INTENTS: readonly SubIntent[] = [
+  'beli_eceran',
+  'cancel_order',
+  'closure_chitchat',
+  'complain_return',
+  'greeting_chitchat',
+  'order_grosir',
+  'out_of_scope',
+  'payment_info',
+  'shipping_info',
+  'stock_check',
+  'tanya_product',
+];
 
 function isIntent(value: unknown): value is Intent {
   return typeof value === 'string' && (INTENTS as readonly string[]).includes(value);
+}
+
+function isSubIntent(value: unknown): value is SubIntent {
+  return typeof value === 'string' && (SUB_INTENTS as readonly string[]).includes(value);
 }
 
 // Kegagalan proxy dibedakan supaya kebijakan percobaan ulang tidak menebak-nebak:
@@ -128,13 +153,32 @@ function normalizeConfidence(raw: unknown): number {
 
 async function realAnswer(message: string): Promise<AssistantAnswer> {
   const predicted = await post('/predict-intent', { text: message });
-  const rawIntent = predicted.intent;
-  if (!isIntent(rawIntent)) {
-    throw new AiInvalidResponseError(`unknown intent ${JSON.stringify(rawIntent)}`);
+  const rawIntents: unknown[] = Array.isArray(predicted.intents)
+    ? predicted.intents
+    : [predicted.intent];
+  if (rawIntents.length === 0 || !rawIntents.every(isIntent)) {
+    throw new AiInvalidResponseError(`unknown intent list ${JSON.stringify(rawIntents)}`);
   }
+  const intents = rawIntents.filter(isIntent);
+  const rawSubIntents: unknown[] = Array.isArray(predicted.sub_intents)
+    ? predicted.sub_intents
+    : [];
+  if (!rawSubIntents.every(isSubIntent)) {
+    throw new AiInvalidResponseError(`unknown sub-intent list ${JSON.stringify(rawSubIntents)}`);
+  }
+  const subIntents = [...new Set(rawSubIntents.filter(isSubIntent))];
+  const rawIntent = intents[0];
   const confidence = normalizeConfidence(predicted.confidence);
   if (rawIntent !== 'tanya_produk') {
-    return { intent: rawIntent, confidence, reply: replyFor(rawIntent, message), source: 'rag', degraded: false };
+    return {
+      intent: rawIntent,
+      intents,
+      subIntents,
+      confidence,
+      reply: replyFor(rawIntent, message),
+      source: 'rag',
+      degraded: false,
+    };
   }
   const answered = await post('/answer', { question: message });
   const reply = answered.answer;
@@ -142,9 +186,25 @@ async function realAnswer(message: string): Promise<AssistantAnswer> {
     // Intent tetap dari AI, tetapi teks jawabannya tidak bisa dipakai: jawab dari
     // basis pengetahuan terverifikasi dan tandai degradasi supaya terlihat di audit log.
     console.warn('[ai] /answer returned no usable reply, using verified knowledge');
-    return { intent: rawIntent, confidence, reply: answerFromKnowledge(message), source: 'template', degraded: true };
+    return {
+      intent: rawIntent,
+      intents,
+      subIntents,
+      confidence,
+      reply: answerFromKnowledge(message),
+      source: 'template',
+      degraded: true,
+    };
   }
-  return { intent: rawIntent, confidence, reply, source: 'rag', degraded: false };
+  return {
+    intent: rawIntent,
+    intents,
+    subIntents,
+    confidence,
+    reply,
+    source: 'rag',
+    degraded: false,
+  };
 }
 
 export async function answer(message: string): Promise<AssistantAnswer> {

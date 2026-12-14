@@ -97,6 +97,8 @@ export function assistantRouter(deps: Deps): Router {
       });
       return res.json({
         intent: 'lainnya' as Intent,
+        intents: ['lainnya'] as Intent[],
+        sub_intents: [],
         confidence: 1,
         reply:
           'Maaf, permintaan tersebut di luar informasi kaos kaki Afitria Socks. Saya hanya membantu spesifikasi produk, pembelian eceran di Shopee, atau pemesanan grosir lusinan.',
@@ -118,6 +120,8 @@ export function assistantRouter(deps: Deps): Router {
       const whatsapp = buildAdminWhatsAppLink();
       return res.json({
         intent: 'lainnya' as Intent,
+        intents: ['lainnya'] as Intent[],
+        sub_intents: [],
         confidence: 0.95,
         reply:
           'Untuk kendala pesanan, komplain/retur, atau permintaan custom/kerja sama, silakan hubungi admin Afitria Socks langsung melalui WhatsApp pada jam layanan Senin–Sabtu pukul 08.00–16.00 WIB.',
@@ -138,6 +142,8 @@ export function assistantRouter(deps: Deps): Router {
       });
       return res.json({
         intent: 'lainnya' as Intent,
+        intents: ['lainnya'] as Intent[],
+        sub_intents: [],
         confidence: 0.5,
         reply:
           'Biar jawabannya lebih pas, apakah Anda ingin menanyakan spesifikasi produk, beli eceran di Shopee, atau pesan partai besar (lusinan)? Pilih cepat di bawah ini:',
@@ -160,6 +166,8 @@ export function assistantRouter(deps: Deps): Router {
       });
       return res.json({
         intent: result.intent,
+        intents: result.intents,
+        sub_intents: result.subIntents,
         confidence: result.confidence,
         reply: result.reply,
         action: actionFor(result.intent),
