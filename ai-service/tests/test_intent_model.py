@@ -30,14 +30,14 @@ def client():
     [
         ("mau beli kaos kaki hitam 2 pasang dong", "beli_eceran"),
         ("bisa order grosir atau partai besar?", "order_grosir"),
-        ("bahan kaos kaki ini nilon atau katun?", "tanya_product"),
-        ("warna abu-abu masih ready?", "stock_check"),
-        ("ongkir dari Bekasi ke Bandung berapa?", "shipping_info"),
-        ("bisa bayar COD?", "payment_info"),
-        ("tolong batalkan pesanan saya", "cancel_order"),
-        ("paket sampai tapi barangnya rusak", "complain_return"),
-        ("halo min selamat siang", "greeting_chitchat"),
-        ("rekomendasi tempat makan enak dong", "out_of_scope"),
+        ("bahan kaos kaki ini nilon atau katun?", "tanya_produk"),
+        ("warna abu-abu masih ready?", "tanya_produk"),
+        ("ongkir dari Bekasi ke Bandung berapa?", "tanya_produk"),
+        ("bisa bayar COD?", "tanya_produk"),
+        ("tolong batalkan pesanan saya", "tanya_produk"),
+        ("paket sampai tapi barangnya rusak", "tanya_produk"),
+        ("halo min selamat siang", "tanya_produk"),
+        ("rekomendasi tempat makan enak dong", "lainnya"),
     ],
 )
 def test_trained_model_predicts_representative_intent(
@@ -75,7 +75,52 @@ def test_predict_intent_uses_fallback_when_confidence_is_below_threshold(
     )
 
     assert response.status_code == 200
-    assert response.json() == {"intent": "OutOfScope", "confidence": 0.64}
+    assert response.json() == {
+        "intent": "lainnya",
+        "intents": ["lainnya"],
+        "sub_intents": ["out_of_scope"],
+        "confidence": 0.64,
+    }
+
+
+def test_predict_intent_returns_multiple_intents_above_threshold(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+):
+    class MultiIntentModel:
+        classes_ = np.array(["beli_eceran", "tanya_product", "out_of_scope"])
+
+        @staticmethod
+        def predict_proba(_texts: list[str]) -> np.ndarray:
+            return np.array([[0.81, 0.72, 0.2]])
+
+    monkeypatch.setattr(main_module, "model", MultiIntentModel())
+    response = client.post(
+        "/predict-intent",
+        headers={"X-API-Key": main_module.EXPECTED_API_KEY},
+        json={"text": "mau beli ini, bahannya apa?"},
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "intent": "beli_eceran",
+        "intents": ["beli_eceran", "tanya_produk"],
+        "sub_intents": ["beli_eceran", "tanya_product"],
+        "confidence": 0.81,
+    }
+
+
+def test_trained_model_returns_distinct_internal_intents_for_a_combined_query(
+    client: TestClient,
+):
+    response = client.post(
+        "/predict-intent",
+        headers={"X-API-Key": main_module.EXPECTED_API_KEY},
+        json={"text": "mau beli kaos kaki hitam dan bahan kaos kaki ini nilon?"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["intents"] == ["beli_eceran", "tanya_produk"]
+    assert response.json()["sub_intents"] == ["beli_eceran", "tanya_product"]
 
 
 def test_predict_intent_requires_api_key(client: TestClient):
