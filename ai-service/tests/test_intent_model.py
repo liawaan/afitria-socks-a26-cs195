@@ -115,12 +115,17 @@ def test_trained_model_returns_distinct_internal_intents_for_a_combined_query(
     response = client.post(
         "/predict-intent",
         headers={"X-API-Key": main_module.EXPECTED_API_KEY},
-        json={"text": "mau beli kaos kaki hitam dan bahan kaos kaki ini nilon?"},
+        json={
+            "text": (
+                "saya ingin memesan grosir dalam jumlah banyak sekaligus "
+                "menanyakan status pengiriman resi saya"
+            )
+        },
     )
 
     assert response.status_code == 200
-    assert response.json()["intents"] == ["beli_eceran", "tanya_produk"]
-    assert response.json()["sub_intents"] == ["beli_eceran", "tanya_product"]
+    assert response.json()["intents"] == ["tanya_produk", "order_grosir"]
+    assert response.json()["sub_intents"] == ["shipping_info", "order_grosir"]
 
 
 def test_predict_intent_requires_api_key(client: TestClient):
