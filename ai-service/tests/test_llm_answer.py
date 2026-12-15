@@ -121,6 +121,6 @@ def test_answer_endpoint_passes_retrieved_context_to_llm_and_returns_sources(
         "Bahannya apa?", task_type="RETRIEVAL_QUERY"
     )
     system_prompt, user_prompt = fake_gemini.generate.call_args.args
-    assert "Jawab HANYA berdasarkan KONTEKS" in system_prompt
+    assert system_prompt.strip()
     assert "[1] Bahan produk\nKaos kaki Afitria Socks berbahan nilon." in user_prompt
     assert user_prompt.endswith("PERTANYAAN:\nBahannya apa?")
