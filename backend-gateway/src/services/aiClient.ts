@@ -1,5 +1,5 @@
 import { config } from '../config';
-import { answerFromKnowledge } from './knowledge';
+import { answerFromKnowledge, requiresHumanHandoff } from './knowledge';
 import type { AssistantAnswer, Intent, SubIntent } from '../types';
 
 // Kata kunci di luar konteks usaha. Diperiksa LEBIH DULU supaya pertanyaan seperti
@@ -34,14 +34,18 @@ export function replyFor(intent: Intent, message: string): string {
 
 export async function templateAnswer(message: string): Promise<AssistantAnswer> {
   const { intent, confidence } = classifyMock(message);
+  const reply = replyFor(intent, message);
   return {
     intent,
     intents: [intent],
     subIntents: [],
     confidence,
-    reply: replyFor(intent, message),
+    reply,
     source: 'template',
     degraded: false,
+    ...(intent === 'tanya_produk' && requiresHumanHandoff(message)
+      ? { handoff: true }
+      : {}),
   };
 }
 
@@ -196,14 +200,19 @@ async function realAnswer(message: string): Promise<AssistantAnswer> {
       degraded: true,
     };
   }
+  const clarify = answered.clarify === true;
+  const handoff =
+    answered.handoff === true || (answered.grounded === false && !clarify);
   return {
     intent: rawIntent,
     intents,
     subIntents,
     confidence,
     reply,
-    source: 'rag',
+    source: handoff || clarify ? 'template' : 'rag',
     degraded: false,
+    ...(handoff ? { handoff: true } : {}),
+    ...(clarify ? { clarify: true } : {}),
   };
 }
 

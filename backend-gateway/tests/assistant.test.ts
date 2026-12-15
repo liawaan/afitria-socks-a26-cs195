@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../src/app';
+import { config } from '../src/config';
 
 describe('POST /api/v1/assistant/query', () => {
   it('classifies a product question and answers from the verified knowledge file', async () => {
@@ -78,5 +79,69 @@ describe('POST /api/v1/assistant/query', () => {
     expect(res.body.intent).toBe('beli_eceran');
     expect(res.body.intents).toEqual(['beli_eceran', 'tanya_produk']);
     expect(res.body.sub_intents).toEqual(['beli_eceran', 'tanya_product']);
+  });
+
+  it('exposes configured support links for an AI handoff', async () => {
+    const previousNumber = config.waNumber;
+    config.waNumber = '6281234567890';
+    try {
+      const app = createApp({
+        answer: async () => ({
+          intent: 'tanya_produk',
+          intents: ['tanya_produk'],
+          subIntents: [],
+          confidence: 0.82,
+          reply: 'Mohon konfirmasi melalui admin.',
+          source: 'template',
+          degraded: false,
+          handoff: true,
+        }),
+      });
+
+      const res = await request(app)
+        .post('/api/v1/assistant/query')
+        .send({ message: 'stok produk ini masih tersedia?' });
+
+      expect(res.status).toBe(200);
+      expect(res.body.action).toBe('handoff');
+      expect(res.body.links.whatsapp).toMatch(/^https:\/\/wa\.me\/6281234567890/);
+      expect(res.body.links.shopee).toBe(config.shopeeUrl);
+    } finally {
+      config.waNumber = previousNumber;
+    }
+  });
+
+  it('routes an AI clarification response to the clarify action', async () => {
+    const app = createApp({
+      answer: async () => ({
+        intent: 'tanya_produk',
+        intents: ['tanya_produk'],
+        subIntents: [],
+        confidence: 0.5,
+        reply: 'Mohon sebutkan nama produk yang dimaksud.',
+        source: 'template',
+        degraded: false,
+        clarify: true,
+      }),
+    });
+
+    const res = await request(app)
+      .post('/api/v1/assistant/query')
+      .send({ message: 'Ukuran M panjangnya berapa cm?' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.action).toBe('clarify');
+    expect(res.body.reply).toContain('nama produk');
+  });
+
+  it('uses the knowledge gap to hand off unavailable product facts', async () => {
+    const res = await request(createApp())
+      .post('/api/v1/assistant/query')
+      .send({ message: 'Informasi ketebalan produk ini apa?' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.action).toBe('handoff');
+    expect(res.body.reply).toContain('WhatsApp');
+    expect(res.body.links.shopee).toBe(config.shopeeUrl);
   });
 });

@@ -190,6 +190,56 @@ describe('proksi Gen AI: ketahanan terhadap kegagalan', () => {
     expect(result.degraded).toBe(false);
   });
 
+  it('meneruskan handoff eksplisit dari AI ke gateway', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        jsonResponse({ intent: 'tanya_produk', confidence: 0.9 }),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({
+          answer: 'Mohon konfirmasi melalui admin.',
+          grounded: false,
+          handoff: true,
+        }),
+      );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await answer('stok produk ini masih tersedia?');
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(result).toMatchObject({
+      handoff: true,
+      source: 'template',
+      degraded: false,
+    });
+  });
+
+  it('meneruskan permintaan klarifikasi dari AI ke gateway', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        jsonResponse({ intent: 'tanya_produk', confidence: 0.9 }),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({
+          answer: 'Mohon sebutkan nama produk yang dimaksud.',
+          grounded: false,
+          clarify: true,
+        }),
+      );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await answer('Ukuran M panjangnya berapa cm?');
+
+    expect(result).toMatchObject({
+      clarify: true,
+      source: 'template',
+      degraded: false,
+    });
+    expect(result.handoff).toBeUndefined();
+  });
+
   it('turun ke template bila /answer gagal setelah intent valid', async () => {
     const fetchMock = vi
       .fn()

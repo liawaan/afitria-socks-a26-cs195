@@ -21,6 +21,8 @@ export type AssistantAnswer = {
   reply: string;
   source: 'rag' | 'template';
   degraded: boolean;
+  handoff?: boolean;
+  clarify?: boolean;
 };
 
 export type Deps = {

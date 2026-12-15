@@ -164,16 +164,21 @@ export function assistantRouter(deps: Deps): Router {
         source: result.source,
         degraded: result.degraded,
       });
+      const whatsapp = result.handoff ? buildAdminWhatsAppLink() : undefined;
       return res.json({
         intent: result.intent,
         intents: result.intents,
         sub_intents: result.subIntents,
         confidence: result.confidence,
         reply: result.reply,
-        action: actionFor(result.intent),
+        action: result.handoff
+          ? 'handoff'
+          : result.clarify
+            ? 'clarify'
+            : actionFor(result.intent),
         source: result.source,
         degraded: result.degraded,
-        links: { shopee: config.shopeeUrl },
+        links: { shopee: config.shopeeUrl, ...(whatsapp ? { whatsapp } : {}) },
       });
     } catch (err) {
       return next(err);

@@ -12,3 +12,12 @@ export function answerFromKnowledge(message: string): string {
   if (gap) return gap.answer;
   return knowledge.fallback;
 }
+
+export function requiresHumanHandoff(message: string): boolean {
+  const answer = answerFromKnowledge(message).toLowerCase();
+  return (
+    answer === knowledge.fallback.toLowerCase() ||
+    answer.includes('whatsapp') ||
+    answer.includes('hubungi admin')
+  );
+}
