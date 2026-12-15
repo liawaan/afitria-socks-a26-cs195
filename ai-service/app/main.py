@@ -21,6 +21,7 @@ with open(LABELS_PATH, "r", encoding="utf-8") as f:
     LABEL_CONFIG = json.load(f)
 
 CONFIDENCE_THRESHOLD = LABEL_CONFIG["confidence_threshold"]
+SUB_INTENT_CONFIDENCE_THRESHOLD = LABEL_CONFIG["sub_intent_confidence_threshold"]
 FALLBACK_INTENT = LABEL_CONFIG["fallback_intent"]
 
 INTENT_TO_GATEWAY_MAP = {
@@ -90,7 +91,11 @@ def classify_internal_intents(text: str) -> tuple[list[str], float]:
     ]
 
     if not selected_indices:
-        return [FALLBACK_INTENT], confidence
+        if confidence < SUB_INTENT_CONFIDENCE_THRESHOLD:
+            return [FALLBACK_INTENT], confidence
+        selected_indices = [
+            max(range(len(probabilities)), key=lambda index: probabilities[index])
+        ]
 
     selected_indices.sort(key=lambda index: probabilities[index], reverse=True)
     return [str(classes[index]) for index in selected_indices], confidence
