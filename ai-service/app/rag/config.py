@@ -38,6 +38,7 @@ class RAGConfig:
     timeout_s: float = 2.2
     temperature: float = 0.2
     max_output_tokens: int = 256
+    faq_cache_ttl_s: int = 300
     vector_store_dir: Path = AI_SERVICE_DIR / "vector_store"
 
     @property
@@ -66,5 +67,6 @@ class RAGConfig:
             timeout_s=_get_float("RAG_TIMEOUT_S", 2.2),
             temperature=_get_float("RAG_TEMPERATURE", 0.2),
             max_output_tokens=_get_int("RAG_MAX_OUTPUT_TOKENS", 256),
+            faq_cache_ttl_s=_get_int("RAG_FAQ_CACHE_TTL_S", 300),
             vector_store_dir=vector_store_dir,
         )
