@@ -65,7 +65,7 @@ def test_predict_intent_uses_fallback_when_confidence_is_below_threshold(
 
         @staticmethod
         def predict_proba(_texts: list[str]) -> np.ndarray:
-            return np.array([[0.64, 0.36]])
+            return np.array([[0.34, 0.30]])
 
     monkeypatch.setattr(main_module, "model", LowConfidenceModel())
     response = client.post(
@@ -79,7 +79,33 @@ def test_predict_intent_uses_fallback_when_confidence_is_below_threshold(
         "intent": "lainnya",
         "intents": ["lainnya"],
         "sub_intents": ["out_of_scope"],
-        "confidence": 0.64,
+        "confidence": 0.34,
+    }
+
+
+def test_predict_intent_uses_best_sub_intent_below_multi_label_threshold(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+):
+    class MediumConfidenceModel:
+        classes_ = np.array(["tanya_product", "beli_eceran"])
+
+        @staticmethod
+        def predict_proba(_texts: list[str]) -> np.ndarray:
+            return np.array([[0.52, 0.30]])
+
+    monkeypatch.setattr(main_module, "model", MediumConfidenceModel())
+    response = client.post(
+        "/predict-intent",
+        headers={"X-API-Key": main_module.EXPECTED_API_KEY},
+        json={"text": "pertanyaan yang belum pasti"},
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "intent": "tanya_produk",
+        "intents": ["tanya_produk"],
+        "sub_intents": ["tanya_product"],
+        "confidence": 0.52,
     }
 
 
@@ -126,6 +152,26 @@ def test_trained_model_returns_distinct_internal_intents_for_a_combined_query(
     assert response.status_code == 200
     assert response.json()["intents"] == ["tanya_produk", "order_grosir"]
     assert response.json()["sub_intents"] == ["shipping_info", "order_grosir"]
+
+
+def test_trained_model_returns_multiple_intents_for_purchase_and_product_question(
+    client: TestClient,
+):
+    response = client.post(
+        "/predict-intent",
+        headers={"X-API-Key": main_module.EXPECTED_API_KEY},
+        json={
+            "text": (
+                "saya mau beli kaos kaki hitam dua pasang, "
+                "bahannya katun atau nilon?"
+            )
+        },
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["intents"] == ["beli_eceran", "tanya_produk"]
+    assert body["sub_intents"] == ["beli_eceran", "tanya_product"]
 
 
 def test_predict_intent_requires_api_key(client: TestClient):
