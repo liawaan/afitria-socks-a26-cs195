@@ -25,8 +25,10 @@ if str(AI_SERVICE_DIR) not in sys.path:
 import ingest
 from app.main import EXPECTED_API_KEY, app
 from app.rag.config import RAGConfig
+from app.rag.faq import FAQCache
 from app.rag.gemini_client import EMBED_CACHE_MAXSIZE, GeminiClient
 from app.rag.normalize import normalize_query
+from app.rag.number_verifier import verify_numeric_claims
 from app.rag.router import RAGService, get_rag_service
 from app.rag.store import VectorStore
 
@@ -248,20 +250,21 @@ def test_answer_normalizes_for_embedding_but_sends_original_to_llm(client: TestC
     store = _build_in_memory_store(dim=8)
     fake_gemini = MagicMock()
     fake_gemini.embed.return_value = _make_unit_vector(8, 0)
-    fake_gemini.generate.return_value = "Harga 12 pasang hitam ukuran M Rp65,520."
+    fake_gemini.generate.return_value = "Informasi dari konteks tersedia."
 
     cfg = RAGConfig(gemini_api_key="test-key", min_score=0.66, timeout_s=2.2)
     service = RAGService(config=cfg, store=store, gemini=fake_gemini)
     app.dependency_overrides[get_rag_service] = lambda: service
 
-    original = "harga yg 12 pcs item uk M brp?"
+    original = "kak yg ada di etalase brp?"
     res = client.post(
         "/answer",
         headers={"X-API-Key": EXPECTED_API_KEY},
         json={"question": original},
     )
     assert res.status_code == 200
-    assert fake_gemini.embed.call_args.args[0] == "harga yang 12 pasang hitam ukuran M berapa?"
+    assert fake_gemini.embed.call_args.args[0] == normalize_query(original)
+    assert fake_gemini.embed.call_args.args[0] != original
     user_prompt = fake_gemini.generate.call_args.args[1]
     assert original in user_prompt
 
@@ -295,7 +298,7 @@ def test_answer_validation_errors_return_422(client: TestClient):
     assert res_empty.status_code == 422
 
 
-def test_answer_below_threshold_skips_llm_and_returns_ungrounded(client: TestClient):
+def test_answer_below_threshold_skips_llm_and_escalates_to_handoff(client: TestClient):
     store = _build_in_memory_store(dim=8)
     fake_gemini = MagicMock()
     # Orthogonal vector to stored hot_index 0 and 1 -> score == 0.0 < 0.66.
@@ -316,38 +319,47 @@ def test_answer_below_threshold_skips_llm_and_returns_ungrounded(client: TestCli
     assert body["grounded"] is False
     assert body["sources"] == []
     assert body["answer"].strip() != ""
+    assert body["handoff"] is True
     assert isinstance(body["latency_ms"], int)
     fake_gemini.generate.assert_not_called()
 
 
-def test_answer_gemini_timeout_returns_504(client: TestClient):
+def test_answer_gemini_timeout_uses_extractive_fallback(client: TestClient):
     store = _build_in_memory_store(dim=8)
     fake_gemini = MagicMock()
     fake_gemini.embed.return_value = _make_unit_vector(8, 0)
 
     def _slow_generate(*args, **kwargs):
-        time.sleep(0.25)
+        time.sleep(0.5)
         return "terlambat"
 
     fake_gemini.generate.side_effect = _slow_generate
 
-    cfg = RAGConfig(gemini_api_key="test-key", min_score=0.66, timeout_s=0.05)
+    cfg = RAGConfig(gemini_api_key="test-key", min_score=0.66, timeout_s=0.25)
     service = RAGService(config=cfg, store=store, gemini=fake_gemini)
     app.dependency_overrides[get_rag_service] = lambda: service
 
     res = client.post(
         "/answer",
         headers={"X-API-Key": EXPECTED_API_KEY},
-        json={"question": "bahannya apa?"},
+        json={"question": "Jelaskan informasi pada dokumen yang tersedia."},
     )
-    assert res.status_code == 504
+    assert res.status_code == 200
+    assert res.json()["grounded"] is True
+    assert "Berdasarkan dokumentasi yang tersedia" in res.json()["answer"]
+    fake_gemini.generate.assert_called_once()
 
 
-def test_answer_upstream_gemini_error_fails_fast_with_503(client: TestClient):
+@pytest.mark.parametrize("status_code", [429, 500])
+def test_answer_generation_error_uses_extractive_fallback(
+    client: TestClient, status_code: int
+):
     store = _build_in_memory_store(dim=8)
     fake_gemini = MagicMock()
-    fake_gemini.embed.side_effect = genai_errors.APIError(
-        429, {"error": {"code": 429, "message": "rate limited"}}
+    fake_gemini.embed.return_value = _make_unit_vector(8, 0)
+    fake_gemini.generate.side_effect = genai_errors.APIError(
+        status_code,
+        {"error": {"code": status_code, "message": "upstream unavailable"}},
     )
 
     cfg = RAGConfig(gemini_api_key="test-key", min_score=0.66, timeout_s=2.2)
@@ -357,9 +369,274 @@ def test_answer_upstream_gemini_error_fails_fast_with_503(client: TestClient):
     res = client.post(
         "/answer",
         headers={"X-API-Key": EXPECTED_API_KEY},
-        json={"question": "bahannya apa?"},
+        json={"question": "Jelaskan informasi pada dokumen yang tersedia."},
     )
-    assert res.status_code == 503
+    assert res.status_code == 200
+    assert res.json()["grounded"] is True
+    assert "Berdasarkan dokumentasi yang tersedia" in res.json()["answer"]
+    fake_gemini.generate.assert_called_once()
+
+
+def test_answer_non_recoverable_generation_error_escalates_to_handoff(
+    client: TestClient,
+):
+    store = _build_in_memory_store(dim=8)
+    fake_gemini = MagicMock()
+    fake_gemini.embed.return_value = _make_unit_vector(8, 0)
+    fake_gemini.generate.side_effect = genai_errors.APIError(
+        400, {"error": {"code": 400, "message": "invalid request"}}
+    )
+
+    service = RAGService(
+        config=RAGConfig(gemini_api_key="test-key"),
+        store=store,
+        gemini=fake_gemini,
+    )
+    app.dependency_overrides[get_rag_service] = lambda: service
+
+    response = client.post(
+        "/answer",
+        headers={"X-API-Key": EXPECTED_API_KEY},
+        json={"question": "Jelaskan informasi pada dokumen yang tersedia."},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["grounded"] is False
+    assert response.json()["handoff"] is True
+    fake_gemini.generate.assert_called_once()
+
+
+def test_answer_l0_faq_is_normalized_cached_and_needs_no_vector_store(
+    client: TestClient,
+):
+    now = [0.0]
+    faq_cache = FAQCache(
+        [
+            {
+                "question": "Di mana saya bisa membeli produk Afitria Socks?",
+                "answer": "Produk tersedia di toko Shopee afitria89.",
+            }
+        ],
+        ttl_seconds=5,
+        clock=lambda: now[0],
+    )
+    service = RAGService(
+        config=RAGConfig(gemini_api_key=""),
+        store=None,
+        gemini=None,
+        faq_cache=faq_cache,
+    )
+    app.dependency_overrides[get_rag_service] = lambda: service
+    headers = {"X-API-Key": EXPECTED_API_KEY}
+
+    first = client.post(
+        "/answer",
+        headers=headers,
+        json={"question": "DI MANA saya bisa membeli produk Afitria Socks!!!"},
+    )
+    second = client.post(
+        "/answer",
+        headers=headers,
+        json={"question": "Di mana saya bisa membeli produk Afitria Socks?"},
+    )
+
+    assert first.status_code == second.status_code == 200
+    assert first.json()["answer"] == "Produk tersedia di toko Shopee afitria89."
+    assert faq_cache.cache_info() == {"hits": 1, "misses": 1, "size": 1}
+
+    now[0] = 6.0
+    expired = faq_cache.lookup("Di mana saya bisa membeli produk Afitria Socks?")
+    assert expired == "Produk tersedia di toko Shopee afitria89."
+    assert faq_cache.cache_info() == {"hits": 1, "misses": 2, "size": 1}
+
+
+def test_faq_cache_reads_the_canonical_knowledge_file():
+    faq_cache = FAQCache.from_file()
+
+    answer = faq_cache.lookup("Di mana saya bisa membeli produk Afitria Socks?")
+
+    assert answer == "Produk Afitria Socks dapat dibeli melalui toko Shopee afitria89."
+
+
+def test_answer_l1_structured_size_skips_gemini(client: TestClient):
+    chunks = [
+        {
+            "id": "prod-12345678",
+            "type": "product",
+            "title": "Kaos Kaki Afitria Muslimah Nylon Polos Hitam S-M-L-XL",
+            "url": "https://shopee.co.id/example",
+            "text": (
+                "Produk: Kaos Kaki Afitria Muslimah Nylon Polos Hitam S-M-L-XL\n"
+                "Bahan: Nilon, Spandex\n"
+                "Deskripsi & ukuran:\n"
+                "- Comp- M (bisa untuk SMP) 32 s/d 34 Cm"
+            ),
+        }
+    ]
+    index = faiss.IndexFlatIP(8)
+    index.add(_make_unit_vector(8, 0))
+    store = VectorStore(index=index, chunks=chunks)
+    fake_gemini = MagicMock()
+    service = RAGService(
+        config=RAGConfig(gemini_api_key="test-key"),
+        store=store,
+        gemini=fake_gemini,
+    )
+    app.dependency_overrides[get_rag_service] = lambda: service
+
+    response = client.post(
+        "/answer",
+        headers={"X-API-Key": EXPECTED_API_KEY},
+        json={
+            "question": (
+                "Kaos kaki Afitria muslimah nylon polos hitam ukuran M berapa cm?"
+            )
+        },
+    )
+
+    assert response.status_code == 200
+    assert "32 s/d 34 Cm" in response.json()["answer"]
+    assert response.json()["sources"][0]["id"] == "prod-12345678"
+    fake_gemini.embed.assert_not_called()
+    fake_gemini.generate.assert_not_called()
+
+    material_response = client.post(
+        "/answer",
+        headers={"X-API-Key": EXPECTED_API_KEY},
+        json={
+            "question": (
+                "Kaos kaki Afitria muslimah nylon polos hitam bahannya apa?"
+            )
+        },
+    )
+    assert material_response.status_code == 200
+    assert "Nilon, Spandex" in material_response.json()["answer"]
+    fake_gemini.embed.assert_not_called()
+    fake_gemini.generate.assert_not_called()
+
+
+def test_ambiguous_structured_query_requests_clarification(client: TestClient):
+    service = RAGService(
+        config=RAGConfig(gemini_api_key="test-key"),
+        store=_build_in_memory_store(dim=8),
+        gemini=MagicMock(),
+    )
+    app.dependency_overrides[get_rag_service] = lambda: service
+
+    response = client.post(
+        "/answer",
+        headers={"X-API-Key": EXPECTED_API_KEY},
+        json={"question": "Ukuran M panjangnya berapa cm?"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["clarify"] is True
+    assert "nama produk" in response.json()["answer"]
+    service.gemini.embed.assert_not_called()
+    service.gemini.generate.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "question",
+    ["Berapa harga produk ini sekarang?", "Stok produk ini masih tersedia?"],
+)
+def test_dynamic_price_or_stock_query_is_not_answered_from_stale_snapshot(
+    client: TestClient, question: str
+):
+    store = _build_in_memory_store(dim=8)
+    fake_gemini = MagicMock()
+    service = RAGService(
+        config=RAGConfig(gemini_api_key="test-key"),
+        store=store,
+        gemini=fake_gemini,
+    )
+    app.dependency_overrides[get_rag_service] = lambda: service
+
+    response = client.post(
+        "/answer",
+        headers={"X-API-Key": EXPECTED_API_KEY},
+        json={"question": question},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["grounded"] is False
+    assert response.json()["handoff"] is True
+    assert "tidak memvalidasi kondisi terbaru" in response.json()["answer"]
+    fake_gemini.embed.assert_not_called()
+    fake_gemini.generate.assert_not_called()
+
+
+def test_explanatory_material_query_uses_rag(client: TestClient):
+    store = _build_in_memory_store(dim=8)
+    fake_gemini = MagicMock()
+    fake_gemini.embed.return_value = _make_unit_vector(8, 0)
+    fake_gemini.generate.return_value = (
+        "Dokumen hanya mencantumkan bahan nilon dan spandex."
+    )
+    service = RAGService(
+        config=RAGConfig(gemini_api_key="test-key"),
+        store=store,
+        gemini=fake_gemini,
+    )
+    app.dependency_overrides[get_rag_service] = lambda: service
+
+    response = client.post(
+        "/answer",
+        headers={"X-API-Key": EXPECTED_API_KEY},
+        json={"question": "Apakah bahan ini terasa panas saat dipakai?"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["answer"] == (
+        "Dokumen hanya mencantumkan bahan nilon dan spandex."
+    )
+    fake_gemini.embed.assert_called_once()
+    fake_gemini.generate.assert_called_once()
+
+
+def test_number_verifier_normalizes_formats_and_units():
+    evidence = [
+        {
+            "type": "price",
+            "text": "- 12 Pasang Uk L: 68640 (asli 88000, -22%)",
+        },
+        {"type": "product", "text": "Ukuran M 32 s/d 34 cm"},
+    ]
+
+    assert verify_numeric_claims(
+        "Harga Rp68,640 untuk 12 pasang. Ukuran M 32–34 cm.",
+        evidence,
+    )
+    assert not verify_numeric_claims(
+        "Harga Rp69,999 untuk 12 pasang. Ukuran M 32–34 cm.",
+        evidence,
+    )
+
+
+def test_unsupported_numeric_generation_uses_extractive_context(
+    client: TestClient,
+):
+    store = _build_in_memory_store(dim=8)
+    fake_gemini = MagicMock()
+    fake_gemini.embed.return_value = _make_unit_vector(8, 0)
+    fake_gemini.generate.return_value = "Ukuran produk ini panjangnya 40 cm."
+    service = RAGService(
+        config=RAGConfig(gemini_api_key="test-key"),
+        store=store,
+        gemini=fake_gemini,
+    )
+    app.dependency_overrides[get_rag_service] = lambda: service
+
+    response = client.post(
+        "/answer",
+        headers={"X-API-Key": EXPECTED_API_KEY},
+        json={"question": "Jelaskan informasi pada dokumen produk ini."},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["grounded"] is True
+    assert "40 cm" not in response.json()["answer"]
+    assert "32 s/d 34 cm" in response.json()["answer"]
 
 
 def test_answer_missing_store_or_api_key_returns_503(client: TestClient):
@@ -378,7 +655,9 @@ def test_answer_missing_store_or_api_key_returns_503(client: TestClient):
     app.dependency_overrides[get_rag_service] = lambda: RAGService(
         config=cfg_no_key, store=_build_in_memory_store(dim=8), gemini=None
     )
-    res_no_key = client.post("/answer", headers=headers, json={"question": "bahannya apa?"})
+    res_no_key = client.post(
+        "/answer", headers=headers, json={"question": "Jelaskan isi dokumen produk."}
+    )
     assert res_no_key.status_code == 503
 
 
@@ -395,7 +674,7 @@ def test_answer_200_always_returns_non_empty_answer_and_sources(client: TestClie
     res = client.post(
         "/answer",
         headers={"X-API-Key": EXPECTED_API_KEY},
-        json={"question": "bahannya apa?"},
+        json={"question": "Jelaskan informasi yang tersedia."},
     )
     assert res.status_code == 200
     body = res.json()
@@ -411,7 +690,7 @@ def test_answer_200_always_returns_non_empty_answer_and_sources(client: TestClie
     res_empty_llm = client.post(
         "/answer",
         headers={"X-API-Key": EXPECTED_API_KEY},
-        json={"question": "bahannya apa?"},
+        json={"question": "Jelaskan informasi yang tersedia."},
     )
     assert res_empty_llm.status_code == 200
     assert res_empty_llm.json()["answer"].strip() != ""
