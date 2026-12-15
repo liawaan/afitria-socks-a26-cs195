@@ -9,8 +9,8 @@ Dokumentasi ini menjelaskan struktur dataset yang digunakan dalam pengembangan C
 |---|---:|---:|
 | Products | 51 | 21 |
 | Products Details | 400 | 5 |
-| Class Intent | 1.500 | 3 |
-| **Total** | **1.951** | **29** |
+| Class Intent | 5.036 | 3 |
+| **Total** | **5.487** | **29** |
 
 ## 2. Data Source
 
