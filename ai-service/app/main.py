@@ -28,8 +28,6 @@ INTENT_TO_GATEWAY_MAP = {
     "beli_eceran": "beli_eceran",
     "payment_info": "tanya_produk",
     "shipping_info": "tanya_produk",
-    "payment_info": "tanya_produk",
-    "shipping_info": "tanya_produk",
     "order_grosir": "order_grosir",
     "cancel_order": "tanya_produk",
     "complain_return": "tanya_produk",

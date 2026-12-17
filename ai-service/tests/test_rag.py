@@ -1244,6 +1244,22 @@ def test_readme_has_no_git_conflict_markers():
         assert not line.startswith(("<<<<<<<", "=======", ">>>>>>>")), f"Conflict marker found: {line}"
 
 
+def test_intent_to_gateway_map_has_no_duplicate_keys():
+    import ast
+
+    source = (AI_SERVICE_DIR / "app" / "main.py").read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    for node in tree.body:
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name) and target.id == "INTENT_TO_GATEWAY_MAP":
+                    assert isinstance(node.value, ast.Dict)
+                    keys = [ast.literal_eval(k) for k in node.value.keys if k is not None]
+                    assert len(keys) == len(set(keys)), f"Duplicate keys found: {keys}"
+                    return
+    pytest.fail("INTENT_TO_GATEWAY_MAP not found in app/main.py")
+
+
 def test_existing_health_and_predict_intent_still_work(client: TestClient):
     res_health = client.get("/health")
     assert res_health.status_code == 200
