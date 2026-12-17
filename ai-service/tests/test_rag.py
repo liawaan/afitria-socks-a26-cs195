@@ -864,6 +864,83 @@ def test_number_verifier_normalizes_formats_and_units():
     )
 
 
+def test_number_verifier_allows_question_numbers_time_formats_rupiah_and_size_m():
+    # 1) Number from user question ("7 thn" / "7 tahun") should be allowed
+    size_evidence = [
+        {"type": "product", "text": "Comp- S (bisa untuk Sd) 27 s/d 28 Cm"}
+    ]
+    assert verify_numeric_claims(
+        "Untuk anak umur 7 tahun cocok ukuran S dengan panjang 27-28 cm.",
+        size_evidence,
+        question="anak umur 7 thn cocok size apa",
+    )
+
+    # 2) Clock time format 08:00/16:00 should match 08.00/16.00
+    hours_evidence = [
+        {"type": "fact", "text": "Jam operasional Senin-Sabtu 08.00 sampai 16.00 WIB."}
+    ]
+    assert verify_numeric_claims(
+        "Toko buka Senin-Sabtu pukul 08:00 - 16:00 WIB.",
+        hours_evidence,
+    )
+
+    # 3) "rupiah" must be treated as currency (rejected when evidence is not type="price")
+    non_price_evidence = [
+        {"type": "product", "text": "Harga eceran 68640 untuk 12 pasang."}
+    ]
+    assert not verify_numeric_claims(
+        "Harganya 68.640 rupiah untuk 12 pasang.",
+        non_price_evidence,
+    )
+    price_evidence = [
+        {"type": "price", "text": "12 Pasang Uk L: 68640"}
+    ]
+    assert verify_numeric_claims(
+        "Harganya 68.640 rupiah untuk 12 pasang.",
+        price_evidence,
+    )
+
+    # 4) Uppercase "M" (size M) after a number must not be parsed as unit "m" (meter)
+    pack_evidence = [
+        {"type": "product", "text": "Paket isi 12 untuk ukuran M panjang 32 s/d 33 cm."}
+    ]
+    assert verify_numeric_claims(
+        "Tersedia paket 12 M dengan panjang 32-33 cm.",
+        pack_evidence,
+    )
+    # Real meter unit is still caught when unsupported
+    assert not verify_numeric_claims(
+        "Panjangnya 12 meter.",
+        pack_evidence,
+    )
+
+
+def test_answer_passes_user_question_numbers_to_number_verifier(client: TestClient):
+    store = _build_in_memory_store(dim=8)
+    fake_gemini = MagicMock()
+    fake_gemini.embed.return_value = _make_unit_vector(8, 0)
+    fake_gemini.generate.return_value = (
+        "Untuk anak umur 7 tahun bisa lihat ukuran M dengan panjang 32-34 cm."
+    )
+    service = RAGService(
+        config=RAGConfig(gemini_api_key="test-key"),
+        store=store,
+        gemini=fake_gemini,
+    )
+    app.dependency_overrides[get_rag_service] = lambda: service
+
+    response = client.post(
+        "/answer",
+        headers={"X-API-Key": EXPECTED_API_KEY},
+        json={"question": "anak umur 7 thn cocok size apa?"},
+    )
+    assert response.status_code == 200
+    assert response.json()["answer"] == (
+        "Untuk anak umur 7 tahun bisa lihat ukuran M dengan panjang 32-34 cm."
+    )
+    assert "Berdasarkan dokumentasi yang tersedia" not in response.json()["answer"]
+
+
 def test_unsupported_numeric_generation_uses_extractive_context(
     client: TestClient,
 ):

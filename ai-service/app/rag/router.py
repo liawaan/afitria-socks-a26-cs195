@@ -394,7 +394,7 @@ async def answer_question(
     answer_text = (raw_answer or "").strip()
     if not answer_text:
         return _extractive_response(context_hits, t_req_start, "empty generation")
-    if not verify_numeric_claims(answer_text, context_hits):
+    if not verify_numeric_claims(answer_text, context_hits, question=payload.question):
         return _extractive_response(
             context_hits, t_req_start, "unsupported numeric claim"
         )
