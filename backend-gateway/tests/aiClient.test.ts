@@ -65,6 +65,39 @@ describe('proksi Gen AI: ketahanan terhadap kegagalan', () => {
     expect(result.subIntents).toEqual(['beli_eceran', 'tanya_product']);
   });
 
+  it('memanggil /answer ketika tanya_produk muncul sebagai intent sekunder', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        jsonResponse({
+          intent: 'beli_eceran',
+          intents: ['beli_eceran', 'tanya_produk'],
+          sub_intents: ['beli_eceran', 'tanya_product'],
+          confidence: 0.85,
+        }),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({
+          answer: 'Kaos kaki muslimah hitam berbahan nilon spandex.',
+          sources: [],
+          grounded: true,
+          handoff: false,
+          clarify: false,
+          latency_ms: 5,
+        }),
+      );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await answer('mau beli kaos kaki muslimah hitam, bahannya apa ya?');
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(result.intent).toBe('beli_eceran');
+    expect(result.intents).toEqual(['beli_eceran', 'tanya_produk']);
+    expect(result.reply).toBe('Kaos kaki muslimah hitam berbahan nilon spandex.');
+    expect(result.source).toBe('rag');
+    expect(result.degraded).toBe(false);
+  });
+
   it('mencoba ulang sekali saat 5xx lalu memakai jawaban AI bila percobaan kedua berhasil', async () => {
     const fetchMock = vi
       .fn()
@@ -238,6 +271,67 @@ describe('proksi Gen AI: ketahanan terhadap kegagalan', () => {
       degraded: false,
     });
     expect(result.handoff).toBeUndefined();
+  });
+
+  it.each([
+    ['halo min', 'greeting_chitchat', 'Halo! Selamat datang di Afitria Socks.'],
+    ['terima kasih', 'closure_chitchat', 'Terima kasih telah menghubungi Afitria Socks.'],
+    ['bisa bayar COD?', 'payment_info', 'Afitria Socks menyediakan berbagai metode pembayaran melalui Shopee.'],
+  ])(
+    'tidak mengubah jawaban statis ungrounded (%s) menjadi handoff',
+    async (message, subIntent, staticReply) => {
+      const fetchMock = vi
+        .fn()
+        .mockResolvedValueOnce(
+          jsonResponse({
+            intent: 'tanya_produk',
+            intents: ['tanya_produk'],
+            sub_intents: [subIntent],
+            confidence: 0.9,
+          }),
+        )
+        .mockResolvedValueOnce(
+          jsonResponse({
+            answer: staticReply,
+            sources: [],
+            grounded: false,
+            handoff: false,
+            clarify: false,
+            latency_ms: 1,
+          }),
+        );
+      vi.stubGlobal('fetch', fetchMock);
+
+      const result = await answer(message);
+
+      expect(result.reply).toBe(staticReply);
+      expect(result.handoff).toBeUndefined();
+      expect(result.clarify).toBeUndefined();
+      expect(result.source).toBe('rag');
+      expect(result.degraded).toBe(false);
+    },
+  );
+
+  it('tidak menurunkan handoff hanya dari grounded=false bila field handoff tidak diset', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        jsonResponse({ intent: 'tanya_produk', confidence: 0.9 }),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({
+          answer: 'Halo! Selamat datang di Afitria Socks.',
+          sources: [],
+          grounded: false,
+          latency_ms: 1,
+        }),
+      );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await answer('halo min');
+
+    expect(result.handoff).toBeUndefined();
+    expect(result.source).toBe('rag');
   });
 
   it('turun ke template bila /answer gagal setelah intent valid', async () => {

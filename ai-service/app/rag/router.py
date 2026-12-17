@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 import json
 import logging
 import os
+import re
 import time
 from typing import Annotated, Any
 
@@ -152,14 +153,98 @@ def _source_items(chunks: list[dict[str, Any]]) -> list[SourceItem]:
     ]
 
 
+EXTRACTIVE_PREFIX = "Berdasarkan dokumentasi yang tersedia:\n"
+EXTRACTIVE_MAX_CHARS = 400
+INTERNAL_LINE_PREFIXES = (
+    "kategori:",
+    "sumber:",
+    "topik terkait:",
+    "informasi belum tersedia:",
+)
+DESC_HEADER_RE = re.compile(
+    r"^\s*deskripsi\s*&\s*ukuran(?:\s*\(lanjutan\))?:\s*", re.IGNORECASE
+)
+UNAVAILABLE_INLINE_RE = re.compile(r"informasi\s+belum\s+tersedia:\s*", re.IGNORECASE)
+SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+")
+
+
+def _clean_extractive_snippet(chunk: dict[str, Any]) -> str:
+    title = str(chunk.get("title", "")).split("//", 1)[0].strip()
+    sentences: list[str] = []
+    for raw_line in str(chunk.get("text", "")).splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        lower = line.casefold()
+        if lower.startswith(INTERNAL_LINE_PREFIXES):
+            continue
+        if lower.startswith("produk:"):
+            prod_val = line.split(":", 1)[1].split("//", 1)[0].strip()
+            if title and prod_val.casefold() == title.casefold():
+                continue
+        line = DESC_HEADER_RE.sub("", line)
+        line = UNAVAILABLE_INLINE_RE.sub("", line).strip()
+        line = line.lstrip("-*• ").strip()
+        if not line:
+            continue
+        for part in SENTENCE_SPLIT_RE.split(line):
+            cleaned_part = part.strip()
+            if cleaned_part:
+                sentences.append(cleaned_part)
+            if len(sentences) >= 2:
+                break
+        if len(sentences) >= 2:
+            break
+
+    if not sentences:
+        return ""
+
+    body = ""
+    for sentence in sentences:
+        if not body:
+            body = sentence
+        elif body.endswith((".", "!", "?")):
+            body = f"{body} {sentence}"
+        else:
+            body = f"{body}; {sentence}"
+    return f"{title}: {body}" if title else body
+
+
+def _truncate_text(text: str, max_chars: int) -> str:
+    if len(text) <= max_chars:
+        return text
+    cutoff = max(0, max_chars - 3)
+    trimmed = text[:cutoff].rstrip()
+    if " " in trimmed:
+        trimmed = trimmed.rsplit(" ", 1)[0].rstrip(" ,;:-")
+    return f"{trimmed}..."
+
+
 def _extractive_response(
     hits: list[SearchHit], started_at: float, reason: str
 ) -> AnswerResponse:
-    snippets = [
-        f"{hit.chunk.get('title', 'Dokumentasi')}: {str(hit.chunk.get('text', '')).strip()}"
-        for hit in hits[:3]
-        if str(hit.chunk.get("text", "")).strip()
-    ]
+    snippets: list[str] = []
+    used_chunks: list[dict[str, Any]] = []
+    budget = EXTRACTIVE_MAX_CHARS - len(EXTRACTIVE_PREFIX)
+
+    for hit in hits:
+        if hit.chunk.get("type") == "gap":
+            continue
+        snippet = _clean_extractive_snippet(hit.chunk)
+        if not snippet:
+            continue
+        if not snippets:
+            snippets.append(_truncate_text(snippet, budget))
+            used_chunks.append(hit.chunk)
+        else:
+            candidate = "\n".join(snippets + [snippet])
+            if len(candidate) <= budget:
+                snippets.append(snippet)
+                used_chunks.append(hit.chunk)
+            break
+        if len(snippets) >= 2:
+            break
+
     if not snippets:
         logger.warning("rag_answer L3 unavailable (%s); escalating to handoff", reason)
         return AnswerResponse(
@@ -171,8 +256,8 @@ def _extractive_response(
         )
     logger.warning("rag_answer L3 extractive fallback (%s)", reason)
     return AnswerResponse(
-        answer="Berdasarkan dokumentasi yang tersedia:\n" + "\n\n".join(snippets),
-        sources=_source_items([hit.chunk for hit in hits]),
+        answer=EXTRACTIVE_PREFIX + "\n".join(snippets),
+        sources=_source_items(used_chunks),
         grounded=True,
         latency_ms=int(round((time.perf_counter() - started_at) * 1000.0)),
     )
@@ -257,140 +342,160 @@ async def answer_question(
     if service.gemini is None or not service.config.gemini_api_key:
         raise HTTPException(status_code=503, detail="GEMINI_API_KEY is not configured")
 
-    async def _run_pipeline() -> AnswerResponse:
-        embed_query = normalize_query(payload.question)
-        t0 = time.perf_counter()
-        query_vec = await asyncio.to_thread(
-            service.gemini.embed,
-            embed_query,
-            task_type="RETRIEVAL_QUERY",
+    embed_query = normalize_query(payload.question)
+    t0 = time.perf_counter()
+    embed_budget_s = max(0.01, service.config.timeout_s - (t0 - t_req_start))
+    try:
+        query_vec = await asyncio.wait_for(
+            asyncio.to_thread(
+                service.gemini.embed,
+                embed_query,
+                task_type="RETRIEVAL_QUERY",
+            ),
+            timeout=embed_budget_s,
         )
-        embed_ms = (time.perf_counter() - t0) * 1000.0
+    except (asyncio.TimeoutError, TimeoutError):
+        elapsed_ms = (time.perf_counter() - t_req_start) * 1000.0
+        logger.warning(
+            "rag_answer embed timeout after %.1fms (limit=%.2fs); escalating to L4 handoff",
+            elapsed_ms,
+            service.config.timeout_s,
+        )
+        return AnswerResponse(
+            answer=FALLBACK_UNGROUNDED_ANSWER,
+            sources=[],
+            grounded=False,
+            latency_ms=int(round(elapsed_ms)),
+            handoff=True,
+        )
+    except (
+        genai_errors.APIError,
+        OSError,
+        ConnectionError,
+        httpx.NetworkError,
+        httpx.TimeoutException,
+    ) as exc:
+        elapsed_ms = (time.perf_counter() - t_req_start) * 1000.0
+        code = getattr(exc, "code", None)
+        logger.warning(
+            "rag_answer embed error (%s, code=%s) after %.1fms; escalating to L4 handoff",
+            type(exc).__name__,
+            code,
+            elapsed_ms,
+        )
+        return AnswerResponse(
+            answer=FALLBACK_UNGROUNDED_ANSWER,
+            sources=[],
+            grounded=False,
+            latency_ms=int(round(elapsed_ms)),
+            handoff=True,
+        )
+    embed_ms = (time.perf_counter() - t0) * 1000.0
 
-        t1 = time.perf_counter()
-        hits = service.store.search(query_vec, top_k=service.config.top_k)
-        search_ms = (time.perf_counter() - t1) * 1000.0
-        top_score = hits[0].score if hits else 0.0
+    t1 = time.perf_counter()
+    hits = service.store.search(query_vec, top_k=service.config.top_k)
+    search_ms = (time.perf_counter() - t1) * 1000.0
+    top_score = hits[0].score if hits else 0.0
 
-        if not hits or top_score < service.config.min_score:
-            total_ms = int(round((time.perf_counter() - t_req_start) * 1000.0))
-            logger.info(
-                "rag_answer level=L4 embed_ms=%.1f search_ms=%.1f llm_ms=0.0 top_score=%.4f grounded=False",
-                embed_ms,
-                search_ms,
-                top_score,
+    if not hits or top_score < service.config.min_score:
+        total_ms = int(round((time.perf_counter() - t_req_start) * 1000.0))
+        logger.info(
+            "rag_answer level=L4 embed_ms=%.1f search_ms=%.1f llm_ms=0.0 top_score=%.4f grounded=False",
+            embed_ms,
+            search_ms,
+            top_score,
+        )
+        return AnswerResponse(
+            answer=FALLBACK_UNGROUNDED_ANSWER,
+            sources=[],
+            grounded=False,
+            latency_ms=total_ms,
+            handoff=True,
+        )
+
+    context_hits = _safe_context_hits(hits)
+    if not context_hits:
+        return _extractive_response([], t_req_start, "no non-dynamic context")
+
+    user_prompt = build_user_prompt(payload.question, context_hits)
+    t2 = time.perf_counter()
+    timeout_margin_s = min(0.1, service.config.timeout_s * 0.5)
+    remaining_s = (
+        service.config.timeout_s
+        - (time.perf_counter() - t_req_start)
+        - timeout_margin_s
+    )
+    if remaining_s <= 0:
+        return _extractive_response(
+            context_hits, t_req_start, "insufficient generation budget"
+        )
+    try:
+        raw_answer = await asyncio.wait_for(
+            asyncio.to_thread(
+                service.gemini.generate,
+                SYSTEM_PROMPT,
+                user_prompt,
+            ),
+            timeout=remaining_s,
+        )
+    except (asyncio.TimeoutError, TimeoutError):
+        return _extractive_response(
+            context_hits, t_req_start, "generation timeout"
+        )
+    except genai_errors.APIError as exc:
+        code = getattr(exc, "code", None)
+        try:
+            status_code = int(code)
+        except (TypeError, ValueError):
+            status_code = None
+        if status_code != 429 and not (
+            status_code is not None and 500 <= status_code < 600
+        ):
+            logger.error(
+                "rag_answer non-recoverable Gemini generation error (code=%s)",
+                code,
             )
             return AnswerResponse(
                 answer=FALLBACK_UNGROUNDED_ANSWER,
                 sources=[],
                 grounded=False,
-                latency_ms=total_ms,
+                latency_ms=int(round((time.perf_counter() - t_req_start) * 1000.0)),
                 handoff=True,
             )
-
-        context_hits = _safe_context_hits(hits)
-        if not context_hits:
-            return _extractive_response([], t_req_start, "no non-dynamic context")
-
-        user_prompt = build_user_prompt(payload.question, context_hits)
-        t2 = time.perf_counter()
-        timeout_margin_s = min(0.1, service.config.timeout_s * 0.5)
-        remaining_s = (
-            service.config.timeout_s
-            - (time.perf_counter() - t_req_start)
-            - timeout_margin_s
+        return _extractive_response(
+            context_hits, t_req_start, f"Gemini HTTP {status_code}"
         )
-        if remaining_s <= 0:
-            return _extractive_response(
-                context_hits, t_req_start, "insufficient generation budget"
-            )
-        try:
-            raw_answer = await asyncio.wait_for(
-                asyncio.to_thread(
-                    service.gemini.generate,
-                    SYSTEM_PROMPT,
-                    user_prompt,
-                ),
-                timeout=remaining_s,
-            )
-        except (asyncio.TimeoutError, TimeoutError):
-            return _extractive_response(
-                context_hits, t_req_start, "generation timeout"
-            )
-        except genai_errors.APIError as exc:
-            code = getattr(exc, "code", None)
-            try:
-                status_code = int(code)
-            except (TypeError, ValueError):
-                status_code = None
-            if status_code != 429 and not (
-                status_code is not None and 500 <= status_code < 600
-            ):
-                logger.error(
-                    "rag_answer non-recoverable Gemini generation error (code=%s)",
-                    code,
-                )
-                return AnswerResponse(
-                    answer=FALLBACK_UNGROUNDED_ANSWER,
-                    sources=[],
-                    grounded=False,
-                    latency_ms=int(round((time.perf_counter() - t_req_start) * 1000.0)),
-                    handoff=True,
-                )
-            return _extractive_response(
-                context_hits, t_req_start, f"Gemini HTTP {status_code}"
-            )
-        except (
-            OSError,
-            ConnectionError,
-            httpx.NetworkError,
-            httpx.TimeoutException,
-        ) as exc:
-            return _extractive_response(
-                context_hits, t_req_start, type(exc).__name__
-            )
-        llm_ms = (time.perf_counter() - t2) * 1000.0
-
-        answer_text = (raw_answer or "").strip()
-        if not answer_text:
-            return _extractive_response(context_hits, t_req_start, "empty generation")
-        if not verify_numeric_claims(answer_text, context_hits):
-            return _extractive_response(
-                context_hits, t_req_start, "unsupported numeric claim"
-            )
-
-        sources = _source_items([hit.chunk for hit in context_hits])
-        total_ms = int(round((time.perf_counter() - t_req_start) * 1000.0))
-        logger.info(
-            "rag_answer level=L2 embed_ms=%.1f search_ms=%.1f llm_ms=%.1f top_score=%.4f grounded=True",
-            embed_ms,
-            search_ms,
-            llm_ms,
-            top_score,
+    except (
+        OSError,
+        ConnectionError,
+        httpx.NetworkError,
+        httpx.TimeoutException,
+    ) as exc:
+        return _extractive_response(
+            context_hits, t_req_start, type(exc).__name__
         )
-        return AnswerResponse(
-            answer=answer_text,
-            sources=sources,
-            grounded=True,
-            latency_ms=total_ms,
+    llm_ms = (time.perf_counter() - t2) * 1000.0
+
+    answer_text = (raw_answer or "").strip()
+    if not answer_text:
+        return _extractive_response(context_hits, t_req_start, "empty generation")
+    if not verify_numeric_claims(answer_text, context_hits, question=payload.question):
+        return _extractive_response(
+            context_hits, t_req_start, "unsupported numeric claim"
         )
 
-    try:
-        return await asyncio.wait_for(_run_pipeline(), timeout=service.config.timeout_s)
-    except (asyncio.TimeoutError, TimeoutError):
-        elapsed_ms = (time.perf_counter() - t_req_start) * 1000.0
-        logger.warning(
-            "rag_answer timeout after %.1fms (limit=%.2fs)",
-            elapsed_ms,
-            service.config.timeout_s,
-        )
-        raise HTTPException(status_code=504, detail="Gemini request timed out")
-    except genai_errors.APIError as exc:
-        elapsed_ms = (time.perf_counter() - t_req_start) * 1000.0
-        code = getattr(exc, "code", None)
-        logger.warning(
-            "rag_answer upstream Gemini error (code=%s) after %.1fms",
-            code,
-            elapsed_ms,
-        )
-        raise HTTPException(status_code=503, detail="Upstream Gemini service error")
+    sources = _source_items([hit.chunk for hit in context_hits])
+    total_ms = int(round((time.perf_counter() - t_req_start) * 1000.0))
+    logger.info(
+        "rag_answer level=L2 embed_ms=%.1f search_ms=%.1f llm_ms=%.1f top_score=%.4f grounded=True",
+        embed_ms,
+        search_ms,
+        llm_ms,
+        top_score,
+    )
+    return AnswerResponse(
+        answer=answer_text,
+        sources=sources,
+        grounded=True,
+        latency_ms=total_ms,
+    )

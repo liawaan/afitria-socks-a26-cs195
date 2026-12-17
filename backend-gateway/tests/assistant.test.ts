@@ -134,6 +134,34 @@ describe('POST /api/v1/assistant/query', () => {
     expect(res.body.reply).toContain('nama produk');
   });
 
+  it.each([
+    ['halo min', 'greeting_chitchat', 'Halo! Selamat datang di Afitria Socks.'],
+    ['terima kasih', 'closure_chitchat', 'Terima kasih telah menghubungi Afitria Socks.'],
+    ['bisa bayar COD?', 'payment_info', 'Afitria Socks menyediakan berbagai metode pembayaran melalui Shopee.'],
+  ])(
+    'does not turn static ungrounded AI responses (%s) into action=handoff',
+    async (message, subIntent, staticReply) => {
+      const app = createApp({
+        answer: async () => ({
+          intent: 'tanya_produk',
+          intents: ['tanya_produk'],
+          subIntents: [subIntent as 'greeting_chitchat' | 'closure_chitchat' | 'payment_info'],
+          confidence: 0.9,
+          reply: staticReply,
+          source: 'rag',
+          degraded: false,
+        }),
+      });
+
+      const res = await request(app).post('/api/v1/assistant/query').send({ message });
+
+      expect(res.status).toBe(200);
+      expect(res.body.action).not.toBe('handoff');
+      expect(res.body.action).toBe('answer');
+      expect(res.body.reply).toBe(staticReply);
+    },
+  );
+
   it('uses the knowledge gap to hand off unavailable product facts', async () => {
     const res = await request(createApp())
       .post('/api/v1/assistant/query')

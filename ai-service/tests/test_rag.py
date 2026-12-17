@@ -324,6 +324,91 @@ def test_answer_below_threshold_skips_llm_and_escalates_to_handoff(client: TestC
     fake_gemini.generate.assert_not_called()
 
 
+def test_answer_embed_timeout_returns_l4_handoff_200(client: TestClient):
+    store = _build_in_memory_store(dim=8)
+    fake_gemini = MagicMock()
+
+    def _slow_embed(*args, **kwargs):
+        time.sleep(0.4)
+        return _make_unit_vector(8, 0)
+
+    fake_gemini.embed.side_effect = _slow_embed
+    cfg = RAGConfig(gemini_api_key="test-key", min_score=0.66, timeout_s=0.12)
+    service = RAGService(config=cfg, store=store, gemini=fake_gemini)
+    app.dependency_overrides[get_rag_service] = lambda: service
+
+    res = client.post(
+        "/answer",
+        headers={"X-API-Key": EXPECTED_API_KEY},
+        json={"question": "Jelaskan informasi pada dokumen yang tersedia."},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["grounded"] is False
+    assert body["handoff"] is True
+    assert body["sources"] == []
+    fake_gemini.generate.assert_not_called()
+
+
+@pytest.mark.parametrize("status_code", [400, 429, 500])
+def test_answer_embed_api_error_returns_l4_handoff_200(
+    client: TestClient, status_code: int
+):
+    store = _build_in_memory_store(dim=8)
+    fake_gemini = MagicMock()
+    fake_gemini.embed.side_effect = genai_errors.APIError(
+        status_code,
+        {"error": {"code": status_code, "message": "embed failed"}},
+    )
+    cfg = RAGConfig(gemini_api_key="test-key", min_score=0.66, timeout_s=2.2)
+    service = RAGService(config=cfg, store=store, gemini=fake_gemini)
+    app.dependency_overrides[get_rag_service] = lambda: service
+
+    res = client.post(
+        "/answer",
+        headers={"X-API-Key": EXPECTED_API_KEY},
+        json={"question": "Jelaskan informasi pada dokumen yang tersedia."},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["grounded"] is False
+    assert body["handoff"] is True
+    assert body["sources"] == []
+    fake_gemini.generate.assert_not_called()
+
+
+def test_answer_outer_timeout_does_not_cancel_l3_extractive_fallback(
+    client: TestClient,
+):
+    store = _build_in_memory_store(dim=8)
+    original_search = store.search
+
+    def _slightly_slow_search(*args, **kwargs):
+        time.sleep(0.08)
+        return original_search(*args, **kwargs)
+
+    store.search = _slightly_slow_search  # type: ignore[method-assign]
+    fake_gemini = MagicMock()
+
+    def _near_budget_embed(*args, **kwargs):
+        time.sleep(0.14)
+        return _make_unit_vector(8, 0)
+
+    fake_gemini.embed.side_effect = _near_budget_embed
+    cfg = RAGConfig(gemini_api_key="test-key", min_score=0.66, timeout_s=0.18)
+    service = RAGService(config=cfg, store=store, gemini=fake_gemini)
+    app.dependency_overrides[get_rag_service] = lambda: service
+
+    res = client.post(
+        "/answer",
+        headers={"X-API-Key": EXPECTED_API_KEY},
+        json={"question": "Jelaskan informasi pada dokumen yang tersedia."},
+    )
+    assert res.status_code == 200
+    assert res.json()["grounded"] is True
+    fake_gemini.generate.assert_not_called()
+
+
 def test_answer_gemini_timeout_uses_extractive_fallback(client: TestClient):
     store = _build_in_memory_store(dim=8)
     fake_gemini = MagicMock()
@@ -375,6 +460,109 @@ def test_answer_generation_error_uses_extractive_fallback(
     assert res.json()["grounded"] is True
     assert "Berdasarkan dokumentasi yang tersedia" in res.json()["answer"]
     fake_gemini.generate.assert_called_once()
+
+
+def test_l3_extractive_response_strips_internal_headers_gap_chunks_and_caps_length(
+    client: TestClient,
+):
+    long_desc = " ".join(
+        [
+            "Kaos kaki ini terbuat dari bahan nilon spandex lembut yang nyaman dipakai harian.",
+            "Panjang ukuran M sekitar 32 s/d 34 cm untuk pemakaian sehari-hari.",
+            "Kalimat tambahan ketiga yang sangat panjang " + ("detail produk " * 40) + ".",
+        ]
+    )
+    chunks = [
+        {
+            "id": "gap-ketebalan",
+            "type": "gap",
+            "title": "Informasi Belum Tersedia: Ketebalan",
+            "text": "INFORMASI BELUM TERSEDIA: Ketebalan produk belum dicantumkan.\nTopik terkait: tebal",
+        },
+        {
+            "id": "prod-999",
+            "type": "product",
+            "title": "Kaos Kaki Muslimah Hitam",
+            "url": "https://shopee.co.id/999",
+            "text": (
+                "Produk: Kaos Kaki Muslimah Hitam\n"
+                "Kategori: Fashion Muslim, Kaos Kaki\n"
+                "Bahan: Nilon, Spandex\n"
+                f"Deskripsi & ukuran: {long_desc}\n"
+                "Topik terkait: nilon, hitam\n"
+                "Sumber: Shopee"
+            ),
+        },
+    ]
+    index = faiss.IndexFlatIP(8)
+    index.add(np.vstack([_make_unit_vector(8, 0), _make_unit_vector(8, 0)]))
+    store = VectorStore(index=index, chunks=chunks)
+    fake_gemini = MagicMock()
+    fake_gemini.embed.return_value = _make_unit_vector(8, 0)
+    fake_gemini.generate.side_effect = genai_errors.APIError(
+        500, {"error": {"code": 500, "message": "upstream down"}}
+    )
+    service = RAGService(
+        config=RAGConfig(gemini_api_key="test-key"),
+        store=store,
+        gemini=fake_gemini,
+    )
+    app.dependency_overrides[get_rag_service] = lambda: service
+
+    res = client.post(
+        "/answer",
+        headers={"X-API-Key": EXPECTED_API_KEY},
+        json={"question": "Jelaskan informasi produk ini."},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["grounded"] is True
+    ans = body["answer"]
+    assert "Berdasarkan dokumentasi yang tersedia" in ans
+    assert "Kategori:" not in ans
+    assert "Sumber:" not in ans
+    assert "Topik terkait:" not in ans
+    assert "INFORMASI BELUM TERSEDIA" not in ans
+    assert len(ans) <= 400
+    assert all(src["id"] != "gap-ketebalan" for src in body["sources"])
+
+
+def test_l3_extractive_response_escalates_to_handoff_when_only_gap_chunks(
+    client: TestClient,
+):
+    chunks = [
+        {
+            "id": "gap-ketebalan",
+            "type": "gap",
+            "title": "Informasi Belum Tersedia: Ketebalan",
+            "text": "INFORMASI BELUM TERSEDIA: Ketebalan belum tersedia.",
+        }
+    ]
+    index = faiss.IndexFlatIP(8)
+    index.add(_make_unit_vector(8, 0))
+    store = VectorStore(index=index, chunks=chunks)
+    fake_gemini = MagicMock()
+    fake_gemini.embed.return_value = _make_unit_vector(8, 0)
+    fake_gemini.generate.side_effect = genai_errors.APIError(
+        500, {"error": {"code": 500, "message": "upstream down"}}
+    )
+    service = RAGService(
+        config=RAGConfig(gemini_api_key="test-key"),
+        store=store,
+        gemini=fake_gemini,
+    )
+    app.dependency_overrides[get_rag_service] = lambda: service
+
+    res = client.post(
+        "/answer",
+        headers={"X-API-Key": EXPECTED_API_KEY},
+        json={"question": "Jelaskan ketebalan produk ini."},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["grounded"] is False
+    assert body["handoff"] is True
+    assert "INFORMASI BELUM TERSEDIA" not in body["answer"]
 
 
 def test_answer_non_recoverable_generation_error_escalates_to_handoff(
@@ -458,6 +646,88 @@ def test_faq_cache_reads_the_canonical_knowledge_file():
     assert answer == "Produk Afitria Socks dapat dibeli melalui toko Shopee afitria89."
 
 
+def test_faq_cache_applies_normalize_query_for_slang_and_fillers():
+    faq_cache = FAQCache(
+        [
+            {
+                "question": "Bagaimana cara pesan grosir?",
+                "answer": "Silakan isi form pemesanan grosir.",
+            },
+            {
+                "question": "Berapa ukuran kaos kaki yang tersedia?",
+                "answer": "Tersedia ukuran S, M, L, dan XL Long.",
+            },
+        ]
+    )
+
+    assert (
+        faq_cache.lookup("kak, gmn cara pesan grosir ya?")
+        == "Silakan isi form pemesanan grosir."
+    )
+    assert (
+        faq_cache.lookup("min brp uk kaoskaki yg tersedia dong?")
+        == "Tersedia ukuran S, M, L, dan XL Long."
+    )
+
+
+def test_faq_cache_reloads_file_on_mtime_change_after_ttl(tmp_path: Path):
+    faq_file = tmp_path / "knowledge.json"
+    faq_file.write_text(
+        json.dumps(
+            {
+                "faq": [
+                    {
+                        "question": "Di mana saya bisa membeli produk Afitria Socks?",
+                        "answer": "Jawaban versi 1.",
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    now = [0.0]
+    faq_cache = FAQCache.from_file(faq_file, ttl_seconds=10, clock=lambda: now[0])
+
+    assert (
+        faq_cache.lookup("Di mana saya bisa membeli produk Afitria Socks?")
+        == "Jawaban versi 1."
+    )
+
+    # Update file and bump mtime explicitly to avoid filesystem timestamp granularity issues.
+    old_stat = faq_file.stat()
+    faq_file.write_text(
+        json.dumps(
+            {
+                "faq": [
+                    {
+                        "question": "Di mana saya bisa membeli produk Afitria Socks?",
+                        "answer": "Jawaban versi 2.",
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    os.utime(
+        faq_file,
+        ns=(old_stat.st_atime_ns, old_stat.st_mtime_ns + 5_000_000_000),
+    )
+
+    # Still within TTL -> serves cached v1.
+    now[0] = 5.0
+    assert (
+        faq_cache.lookup("Di mana saya bisa membeli produk Afitria Socks?")
+        == "Jawaban versi 1."
+    )
+
+    # Past TTL -> detects mtime change, reloads file, returns v2.
+    now[0] = 11.0
+    assert (
+        faq_cache.lookup("Di mana saya bisa membeli produk Afitria Socks?")
+        == "Jawaban versi 2."
+    )
+
+
 def test_answer_l1_structured_size_skips_gemini(client: TestClient):
     chunks = [
         {
@@ -515,11 +785,14 @@ def test_answer_l1_structured_size_skips_gemini(client: TestClient):
     fake_gemini.generate.assert_not_called()
 
 
-def test_ambiguous_structured_query_requests_clarification(client: TestClient):
+def test_ambiguous_structured_query_falls_back_to_rag(client: TestClient):
+    fake_gemini = MagicMock()
+    fake_gemini.embed.return_value = _make_unit_vector(8, 0)
+    fake_gemini.generate.return_value = "Ukuran M panjangnya sekitar 32 s/d 34 cm."
     service = RAGService(
         config=RAGConfig(gemini_api_key="test-key"),
         store=_build_in_memory_store(dim=8),
-        gemini=MagicMock(),
+        gemini=fake_gemini,
     )
     app.dependency_overrides[get_rag_service] = lambda: service
 
@@ -530,10 +803,139 @@ def test_ambiguous_structured_query_requests_clarification(client: TestClient):
     )
 
     assert response.status_code == 200
-    assert response.json()["clarify"] is True
-    assert "nama produk" in response.json()["answer"]
-    service.gemini.embed.assert_not_called()
-    service.gemini.generate.assert_not_called()
+    body = response.json()
+    assert body["clarify"] is False
+    assert body["grounded"] is True
+    assert "32" in body["answer"]
+    fake_gemini.embed.assert_called_once()
+    fake_gemini.generate.assert_called_once()
+
+
+def test_l1_structured_handles_sd_smp_12_pasang_and_school_material(client: TestClient):
+    chunks = [
+        {
+            "id": "prod-28077586775",
+            "type": "product",
+            "title": "Afitria - 12 Pasang Kaos kaki Jempol Muslimah Nylon Polos Hitam S-M-L-XL long /spam",
+            "url": "https://shopee.co.id/28077586775",
+            "text": (
+                "Produk: Afitria - 12 Pasang Kaos kaki Jempol Muslimah Nylon Polos Hitam\n"
+                "Bahan: Nilon, Spandex\n"
+                "Deskripsi & ukuran: KAOSKAKI JEMPOL POLOS\n"
+                "- Comp- S (bisa untuk Sd) 27 s/d 28 Cm\n"
+                "- Comp- M (bisa untuk Smp) 32 s/d 33 Cm\n"
+                "- Comp- L (bisa untuk Sma) 36 s/d 37 Cm"
+            ),
+        },
+        {
+            "id": "prod-10547543713",
+            "type": "product",
+            "title": "PerPasang Kaos Kaki Jempol Nilon polos Tapak hitam muslimah Warna",
+            "url": "https://shopee.co.id/10547543713",
+            "text": (
+                "Produk: PerPasang Kaos Kaki Jempol Nilon polos Tapak hitam muslimah Warna\n"
+                "Bahan: Nilon, Spandex\n"
+                "Deskripsi & ukuran:\n"
+                "- Untuk dewasa Panjang antara 34 s/d 38cm"
+            ),
+        },
+        {
+            "id": "prod-17302811430",
+            "type": "product",
+            "title": "PerPasang kaos kaki Sekolah bahan katun PE SD SMP SMA",
+            "url": "https://shopee.co.id/17302811430",
+            "text": (
+                "Produk: PerPasang kaos kaki Sekolah bahan katun PE SD SMP SMA\n"
+                "Bahan: Katun Pe\n"
+                "Deskripsi & ukuran: Kaos kaki sekolahan\n"
+                "*Panjang SD +- 27 Cm - 29 Cm\n"
+                "*Panjang SMP +- 32 Cm - 33 Cm\n"
+                "*Panjang SMA +- 36 Cm - 38 Cm"
+            ),
+        },
+        {
+            "id": "prod-17402777877",
+            "type": "product",
+            "title": "12 PASANG KAOS KAKI SEKOLAH (PE)",
+            "url": "https://shopee.co.id/17402777877",
+            "text": (
+                "Produk: 12 PASANG KAOS KAKI SEKOLAH (PE)\n"
+                "Bahan: Katun Pe\n"
+                "Deskripsi & ukuran: Kaos kaki sekolahan\n"
+                "*Panjang TK +- 25-an Cm\n"
+                "*Panjang SD +- 27 Cm - 29 Cm"
+            ),
+        },
+        {
+            "id": "prod-20272132607",
+            "type": "product",
+            "title": "Afitria - 12 Pasang Kaos kaki Jempol Nylon Polos Hitam & putih bisa untuk Sekolah //spam",
+            "url": "https://shopee.co.id/20272132607",
+            "text": (
+                "Produk: Afitria - 12 Pasang Kaos kaki Jempol Nylon Polos Hitam & putih bisa untuk Sekolah\n"
+                "Bahan: Nilon, Spandex\n"
+                "Deskripsi & ukuran: - Comp- M 32 s/d 33 Cm"
+            ),
+        },
+        {
+            "id": "fact-bahan",
+            "type": "fact",
+            "title": "Fakta Toko: Bahan",
+            "text": "Mayoritas produk berbahan nilon/nylon spandex; kaos kaki sekolah berbahan katun PE.",
+        },
+    ]
+    index = faiss.IndexFlatIP(8)
+    index.add(np.vstack([_make_unit_vector(8, i % 8) for i in range(len(chunks))]))
+    store = VectorStore(index=index, chunks=chunks)
+    fake_gemini = MagicMock()
+    service = RAGService(
+        config=RAGConfig(gemini_api_key="test-key"),
+        store=store,
+        gemini=fake_gemini,
+    )
+    app.dependency_overrides[get_rag_service] = lambda: service
+    headers = {"X-API-Key": EXPECTED_API_KEY}
+
+    # 1) 12 pasang muslimah hitam ukuran M -> resolves prod-28077586775 (not tie with PerPasang)
+    res_m = client.post(
+        "/answer",
+        headers=headers,
+        json={
+            "question": "Kaos kaki jempol muslimah nylon polos hitam 12 pasang ukuran M panjangnya berapa cm?"
+        },
+    )
+    assert res_m.status_code == 200
+    assert res_m.json()["clarify"] is False
+    assert res_m.json()["grounded"] is True
+    assert "32 s/d 33 Cm" in res_m.json()["answer"]
+    assert res_m.json()["sources"][0]["id"] == "prod-28077586775"
+
+    # 2) SD dan SMP -> answers both sizes
+    res_sd_smp = client.post(
+        "/answer",
+        headers=headers,
+        json={
+            "question": "Panjang kaos kaki sekolah katun PE untuk SD dan SMP berapa cm?"
+        },
+    )
+    assert res_sd_smp.status_code == 200
+    assert res_sd_smp.json()["clarify"] is False
+    assert res_sd_smp.json()["grounded"] is True
+    assert "27 Cm - 29 Cm" in res_sd_smp.json()["answer"]
+    assert "32 Cm - 33 Cm" in res_sd_smp.json()["answer"]
+
+    # 3) Kaos kaki sekolah 12 pasang bahannya apa? -> Katun Pe (not generic fact-bahan)
+    res_school = client.post(
+        "/answer",
+        headers=headers,
+        json={"question": "Kaos kaki sekolah 12 pasang bahannya apa?"},
+    )
+    assert res_school.status_code == 200
+    assert res_school.json()["clarify"] is False
+    assert res_school.json()["grounded"] is True
+    assert "Katun Pe" in res_school.json()["answer"]
+    assert res_school.json()["sources"][0]["id"] == "prod-17402777877"
+    fake_gemini.embed.assert_not_called()
 
 
 @pytest.mark.parametrize(
@@ -563,6 +965,40 @@ def test_dynamic_price_or_stock_query_is_not_answered_from_stale_snapshot(
     assert response.json()["handoff"] is True
     assert "tidak memvalidasi kondisi terbaru" in response.json()["answer"]
     fake_gemini.embed.assert_not_called()
+    fake_gemini.generate.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Berapa harga tiket kereta api Jakarta ke Bandung?",
+        "Harga emas hari ini berapa?",
+    ],
+)
+def test_out_of_domain_price_query_is_not_intercepted_by_l1_handoff(
+    client: TestClient, question: str
+):
+    store = _build_in_memory_store(dim=8)
+    fake_gemini = MagicMock()
+    # Orthogonal vector -> score 0.0 < min_score -> L2 handles it as out-of-scope,
+    # NOT L1's "Harga dan stok dapat berubah... Shopee Afitria Socks".
+    fake_gemini.embed.return_value = _make_unit_vector(8, 5)
+    service = RAGService(
+        config=RAGConfig(gemini_api_key="test-key", min_score=0.66),
+        store=store,
+        gemini=fake_gemini,
+    )
+    app.dependency_overrides[get_rag_service] = lambda: service
+
+    response = client.post(
+        "/answer",
+        headers={"X-API-Key": EXPECTED_API_KEY},
+        json={"question": question},
+    )
+
+    assert response.status_code == 200
+    assert "tidak memvalidasi kondisi terbaru" not in response.json()["answer"]
+    fake_gemini.embed.assert_called_once()
     fake_gemini.generate.assert_not_called()
 
 
@@ -611,6 +1047,83 @@ def test_number_verifier_normalizes_formats_and_units():
         "Harga Rp69,999 untuk 12 pasang. Ukuran M 32–34 cm.",
         evidence,
     )
+
+
+def test_number_verifier_allows_question_numbers_time_formats_rupiah_and_size_m():
+    # 1) Number from user question ("7 thn" / "7 tahun") should be allowed
+    size_evidence = [
+        {"type": "product", "text": "Comp- S (bisa untuk Sd) 27 s/d 28 Cm"}
+    ]
+    assert verify_numeric_claims(
+        "Untuk anak umur 7 tahun cocok ukuran S dengan panjang 27-28 cm.",
+        size_evidence,
+        question="anak umur 7 thn cocok size apa",
+    )
+
+    # 2) Clock time format 08:00/16:00 should match 08.00/16.00
+    hours_evidence = [
+        {"type": "fact", "text": "Jam operasional Senin-Sabtu 08.00 sampai 16.00 WIB."}
+    ]
+    assert verify_numeric_claims(
+        "Toko buka Senin-Sabtu pukul 08:00 - 16:00 WIB.",
+        hours_evidence,
+    )
+
+    # 3) "rupiah" must be treated as currency (rejected when evidence is not type="price")
+    non_price_evidence = [
+        {"type": "product", "text": "Harga eceran 68640 untuk 12 pasang."}
+    ]
+    assert not verify_numeric_claims(
+        "Harganya 68.640 rupiah untuk 12 pasang.",
+        non_price_evidence,
+    )
+    price_evidence = [
+        {"type": "price", "text": "12 Pasang Uk L: 68640"}
+    ]
+    assert verify_numeric_claims(
+        "Harganya 68.640 rupiah untuk 12 pasang.",
+        price_evidence,
+    )
+
+    # 4) Uppercase "M" (size M) after a number must not be parsed as unit "m" (meter)
+    pack_evidence = [
+        {"type": "product", "text": "Paket isi 12 untuk ukuran M panjang 32 s/d 33 cm."}
+    ]
+    assert verify_numeric_claims(
+        "Tersedia paket 12 M dengan panjang 32-33 cm.",
+        pack_evidence,
+    )
+    # Real meter unit is still caught when unsupported
+    assert not verify_numeric_claims(
+        "Panjangnya 12 meter.",
+        pack_evidence,
+    )
+
+
+def test_answer_passes_user_question_numbers_to_number_verifier(client: TestClient):
+    store = _build_in_memory_store(dim=8)
+    fake_gemini = MagicMock()
+    fake_gemini.embed.return_value = _make_unit_vector(8, 0)
+    fake_gemini.generate.return_value = (
+        "Untuk anak umur 7 tahun bisa lihat ukuran M dengan panjang 32-34 cm."
+    )
+    service = RAGService(
+        config=RAGConfig(gemini_api_key="test-key"),
+        store=store,
+        gemini=fake_gemini,
+    )
+    app.dependency_overrides[get_rag_service] = lambda: service
+
+    response = client.post(
+        "/answer",
+        headers={"X-API-Key": EXPECTED_API_KEY},
+        json={"question": "anak umur 7 thn cocok size apa?"},
+    )
+    assert response.status_code == 200
+    assert response.json()["answer"] == (
+        "Untuk anak umur 7 tahun bisa lihat ukuran M dengan panjang 32-34 cm."
+    )
+    assert "Berdasarkan dokumentasi yang tersedia" not in response.json()["answer"]
 
 
 def test_unsupported_numeric_generation_uses_extractive_context(
@@ -704,6 +1217,47 @@ async def test_warmup_errors_are_swallowed():
     service = RAGService(config=cfg, store=_build_in_memory_store(dim=8), gemini=fake_gemini)
     # Must not raise even when Gemini fails during startup warm-up.
     await service.warmup()
+
+
+@pytest.mark.parametrize(
+    "question",
+    ["halo min", "terima kasih", "bisa bayar COD?"],
+)
+def test_static_middleware_returns_explicit_false_handoff_and_clarify(
+    client: TestClient, question: str
+):
+    res = client.post(
+        "/answer",
+        headers={"X-API-Key": EXPECTED_API_KEY},
+        json={"question": question},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["answer"].strip() != ""
+    assert body["handoff"] is False
+    assert body["clarify"] is False
+
+
+def test_readme_has_no_git_conflict_markers():
+    readme = (AI_SERVICE_DIR.parent / "README.md").read_text(encoding="utf-8")
+    for line in readme.splitlines():
+        assert not line.startswith(("<<<<<<<", "=======", ">>>>>>>")), f"Conflict marker found: {line}"
+
+
+def test_intent_to_gateway_map_has_no_duplicate_keys():
+    import ast
+
+    source = (AI_SERVICE_DIR / "app" / "main.py").read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    for node in tree.body:
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name) and target.id == "INTENT_TO_GATEWAY_MAP":
+                    assert isinstance(node.value, ast.Dict)
+                    keys = [ast.literal_eval(k) for k in node.value.keys if k is not None]
+                    assert len(keys) == len(set(keys)), f"Duplicate keys found: {keys}"
+                    return
+    pytest.fail("INTENT_TO_GATEWAY_MAP not found in app/main.py")
 
 
 def test_existing_health_and_predict_intent_still_work(client: TestClient):
