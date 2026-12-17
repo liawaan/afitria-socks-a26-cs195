@@ -240,6 +240,67 @@ describe('proksi Gen AI: ketahanan terhadap kegagalan', () => {
     expect(result.handoff).toBeUndefined();
   });
 
+  it.each([
+    ['halo min', 'greeting_chitchat', 'Halo! Selamat datang di Afitria Socks.'],
+    ['terima kasih', 'closure_chitchat', 'Terima kasih telah menghubungi Afitria Socks.'],
+    ['bisa bayar COD?', 'payment_info', 'Afitria Socks menyediakan berbagai metode pembayaran melalui Shopee.'],
+  ])(
+    'tidak mengubah jawaban statis ungrounded (%s) menjadi handoff',
+    async (message, subIntent, staticReply) => {
+      const fetchMock = vi
+        .fn()
+        .mockResolvedValueOnce(
+          jsonResponse({
+            intent: 'tanya_produk',
+            intents: ['tanya_produk'],
+            sub_intents: [subIntent],
+            confidence: 0.9,
+          }),
+        )
+        .mockResolvedValueOnce(
+          jsonResponse({
+            answer: staticReply,
+            sources: [],
+            grounded: false,
+            handoff: false,
+            clarify: false,
+            latency_ms: 1,
+          }),
+        );
+      vi.stubGlobal('fetch', fetchMock);
+
+      const result = await answer(message);
+
+      expect(result.reply).toBe(staticReply);
+      expect(result.handoff).toBeUndefined();
+      expect(result.clarify).toBeUndefined();
+      expect(result.source).toBe('rag');
+      expect(result.degraded).toBe(false);
+    },
+  );
+
+  it('tidak menurunkan handoff hanya dari grounded=false bila field handoff tidak diset', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        jsonResponse({ intent: 'tanya_produk', confidence: 0.9 }),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({
+          answer: 'Halo! Selamat datang di Afitria Socks.',
+          sources: [],
+          grounded: false,
+          latency_ms: 1,
+        }),
+      );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await answer('halo min');
+
+    expect(result.handoff).toBeUndefined();
+    expect(result.source).toBe('rag');
+  });
+
   it('turun ke template bila /answer gagal setelah intent valid', async () => {
     const fetchMock = vi
       .fn()

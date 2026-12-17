@@ -157,6 +157,8 @@ async def short_circuit_static_intents(request: Request, call_next):
                         "sources": [],
                         "grounded": False,
                         "latency_ms": latency_ms,
+                        "handoff": False,
+                        "clarify": False,
                     },
                 )
 

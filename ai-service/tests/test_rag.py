@@ -706,6 +706,25 @@ async def test_warmup_errors_are_swallowed():
     await service.warmup()
 
 
+@pytest.mark.parametrize(
+    "question",
+    ["halo min", "terima kasih", "bisa bayar COD?"],
+)
+def test_static_middleware_returns_explicit_false_handoff_and_clarify(
+    client: TestClient, question: str
+):
+    res = client.post(
+        "/answer",
+        headers={"X-API-Key": EXPECTED_API_KEY},
+        json={"question": question},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["answer"].strip() != ""
+    assert body["handoff"] is False
+    assert body["clarify"] is False
+
+
 def test_existing_health_and_predict_intent_still_work(client: TestClient):
     res_health = client.get("/health")
     assert res_health.status_code == 200

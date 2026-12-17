@@ -201,8 +201,7 @@ async function realAnswer(message: string): Promise<AssistantAnswer> {
     };
   }
   const clarify = answered.clarify === true;
-  const handoff =
-    answered.handoff === true || (answered.grounded === false && !clarify);
+  const handoff = answered.handoff === true;
   return {
     intent: rawIntent,
     intents,
