@@ -98,9 +98,6 @@ Endpoint `POST /answer` di `ai-service/` menjawab pertanyaan spesifikasi produk 
 1. **Ingest (`ai-service/ingest.py`):** Membangun 117 chunk dari `data/products.csv` (memakai `clean_deskripsi`, mengecualikan produk hadiah `22100396680`), `data/products_details.csv` (chunk harga ringkas per varian dan dipecah per kelompok ukuran/isi paket bila >1.200 karakter), dan `backend-gateway/src/data/knowledge.json` (fakta toko + gap ketebalan, elastisitas, dan MOQ).
 2. **Vector Store (`ai-service/vector_store/`):** Menggunakan **FAISS** (`faiss-cpu`, `IndexFlatIP` dengan vektor L2-normalized / cosine similarity, dimensi 768) bersama `chunks.json`. FAISS dipilih dibanding ChromaDB karena jauh lebih ringan untuk hosting gratis (RAM ±512 MB), dan indeksnya (~490 KB) di-commit ke repo agar server cepat start tanpa memanggil ulang API embedding saat deploy.
 3. **Embedding & LLM (Gemini API via `google-genai`):** Embedding memakai `gemini-embedding-001` (`output_dimensionality=768`, `RETRIEVAL_DOCUMENT` saat ingest dan `RETRIEVAL_QUERY` saat query setelah normalisasi slang pembeli via `app/rag/normalize.py`, dilengkapi LRU cache maks 256 pertanyaan), sedangkan generasi jawaban memakai `gemini-3.5-flash-lite` (`temperature=0.2`, `thinking_level="minimal"`).
-<<<<<<< Updated upstream
-4. **Penjaga Skor, Warm-up & Timeout:** Permintaan dengan skor kemiripan di bawah `RAG_MIN_SCORE` (`0.66`) langsung mengembalikan jawaban sopan (`grounded: false`) tanpa memanggil LLM; koneksi Gemini di-warm-up saat startup (`lifespan`); retry internal SDK dimatikan untuk request live (`attempts=1`) agar gagal cepat; dan seluruh pipeline dibatasi `RAG_TIMEOUT_S` (default `2.2` detik, di bawah timeout 2,5 detik milik gateway).
-=======
 4. **Penjaga Skor, Warm-up & Timeout:** Permintaan dengan skor kemiripan di bawah `RAG_MIN_SCORE` (`0.66`) langsung dialihkan ke handoff (`grounded: false`) tanpa memanggil LLM; koneksi Gemini di-warm-up saat startup (`lifespan`); retry internal SDK dimatikan untuk request live (`attempts=1`) agar gagal cepat; dan seluruh pipeline dibatasi `RAG_TIMEOUT_S` (default `2.2` detik, di bawah timeout 2,5 detik milik gateway).
 
 ### Structured-First dan Alur L0–L4
@@ -121,7 +118,6 @@ Pertanyaan
 - Timeout, jaringan, HTTP 429, dan 5xx saat **generasi** memakai L3 jika konteks tersedia. Error permanen generasi, skor retrieval rendah, atau konteks kosong tidak dianggap sebagai jawaban AI yang berhasil; jalur handoff memakai tautan Shopee dan WhatsApp yang disediakan gateway bila terkonfigurasi.
 - Berkas FAQ saat ini berisi 5 entri, bukan 30 FAQ berfrekuensi tertinggi. Arsitektur membatasi lookup ke 30 entri pertama yang tersedia.
 - Verifikasi angka adalah pemeriksaan konservatif berdasarkan angka yang dinormalisasi beserta satuan/jenis harganya, bukan pemahaman semantik penuh. Pemeriksaan tidak dapat membuktikan bahwa setiap angka yang cocok merujuk pada fakta yang sama; untuk angka yang gagal diverifikasi, jawaban generatif dibuang.
->>>>>>> Stashed changes
 
 ### Cara Menguji
 

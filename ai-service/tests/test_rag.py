@@ -1238,6 +1238,12 @@ def test_static_middleware_returns_explicit_false_handoff_and_clarify(
     assert body["clarify"] is False
 
 
+def test_readme_has_no_git_conflict_markers():
+    readme = (AI_SERVICE_DIR.parent / "README.md").read_text(encoding="utf-8")
+    for line in readme.splitlines():
+        assert not line.startswith(("<<<<<<<", "=======", ">>>>>>>")), f"Conflict marker found: {line}"
+
+
 def test_existing_health_and_predict_intent_still_work(client: TestClient):
     res_health = client.get("/health")
     assert res_health.status_code == 200
