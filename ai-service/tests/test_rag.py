@@ -698,6 +698,40 @@ def test_dynamic_price_or_stock_query_is_not_answered_from_stale_snapshot(
     fake_gemini.generate.assert_not_called()
 
 
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Berapa harga tiket kereta api Jakarta ke Bandung?",
+        "Harga emas hari ini berapa?",
+    ],
+)
+def test_out_of_domain_price_query_is_not_intercepted_by_l1_handoff(
+    client: TestClient, question: str
+):
+    store = _build_in_memory_store(dim=8)
+    fake_gemini = MagicMock()
+    # Orthogonal vector -> score 0.0 < min_score -> L2 handles it as out-of-scope,
+    # NOT L1's "Harga dan stok dapat berubah... Shopee Afitria Socks".
+    fake_gemini.embed.return_value = _make_unit_vector(8, 5)
+    service = RAGService(
+        config=RAGConfig(gemini_api_key="test-key", min_score=0.66),
+        store=store,
+        gemini=fake_gemini,
+    )
+    app.dependency_overrides[get_rag_service] = lambda: service
+
+    response = client.post(
+        "/answer",
+        headers={"X-API-Key": EXPECTED_API_KEY},
+        json={"question": question},
+    )
+
+    assert response.status_code == 200
+    assert "tidak memvalidasi kondisi terbaru" not in response.json()["answer"]
+    fake_gemini.embed.assert_called_once()
+    fake_gemini.generate.assert_not_called()
+
+
 def test_explanatory_material_query_uses_rag(client: TestClient):
     store = _build_in_memory_store(dim=8)
     fake_gemini = MagicMock()

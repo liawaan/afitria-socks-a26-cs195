@@ -13,6 +13,16 @@ PRICE_OR_STOCK_RE = re.compile(
     r"\b(?:produk|barang|varian|warna|ukuran)\s+(?:[a-z0-9-]+\s+)?tersedia\b",
     re.IGNORECASE,
 )
+# TODO(team): Price chunks are still ingested into FAISS (ingest.py) and then
+# filtered out in router._safe_context_hits(). Decide with the team whether to
+# stop ingesting price chunks once the dynamic price/stock handoff policy is final.
+CATALOG_DOMAIN_RE = re.compile(
+    r"\b(kaos\s*kaki|kaoskaki|kaus\s*kaki|socks|afitria|produk|barang|"
+    r"varian|variasi|etalase|katalog|pasang|psg|lusin|lusinan|"
+    r"jempol|muslimah|nilon|nylon|spande[kx]|katun|tapak|embos|"
+    r"wudhu|paskibra|sekolah|ukuran|ukurannya|size|uk|motif|warna)\b",
+    re.IGNORECASE,
+)
 MATERIAL_RE = re.compile(
     r"\b(bahan|bahannya|material|terbuat|komposisi)\b", re.IGNORECASE
 )
@@ -249,11 +259,18 @@ def _extract_size_line(lines: list[str], size: str) -> str | None:
     return None
 
 
+def _is_catalog_query(question: str, chunks: list[dict[str, Any]]) -> bool:
+    if CATALOG_DOMAIN_RE.search(question):
+        return True
+    product_group, ambiguous = _find_product(question, chunks)
+    return product_group is not None or ambiguous
+
+
 def retrieve_structured_answer(
     question: str, chunks: list[dict[str, Any]]
 ) -> StructuredResult | None:
     """Return a deterministic result for known structured attributes, or None for L2."""
-    if PRICE_OR_STOCK_RE.search(question):
+    if PRICE_OR_STOCK_RE.search(question) and _is_catalog_query(question, chunks):
         return StructuredResult(
             answer=DYNAMIC_DATA_UNAVAILABLE,
             chunks=[],
