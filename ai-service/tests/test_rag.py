@@ -515,11 +515,14 @@ def test_answer_l1_structured_size_skips_gemini(client: TestClient):
     fake_gemini.generate.assert_not_called()
 
 
-def test_ambiguous_structured_query_requests_clarification(client: TestClient):
+def test_ambiguous_structured_query_falls_back_to_rag(client: TestClient):
+    fake_gemini = MagicMock()
+    fake_gemini.embed.return_value = _make_unit_vector(8, 0)
+    fake_gemini.generate.return_value = "Ukuran M panjangnya sekitar 32 s/d 34 cm."
     service = RAGService(
         config=RAGConfig(gemini_api_key="test-key"),
         store=_build_in_memory_store(dim=8),
-        gemini=MagicMock(),
+        gemini=fake_gemini,
     )
     app.dependency_overrides[get_rag_service] = lambda: service
 
@@ -530,10 +533,139 @@ def test_ambiguous_structured_query_requests_clarification(client: TestClient):
     )
 
     assert response.status_code == 200
-    assert response.json()["clarify"] is True
-    assert "nama produk" in response.json()["answer"]
-    service.gemini.embed.assert_not_called()
-    service.gemini.generate.assert_not_called()
+    body = response.json()
+    assert body["clarify"] is False
+    assert body["grounded"] is True
+    assert "32" in body["answer"]
+    fake_gemini.embed.assert_called_once()
+    fake_gemini.generate.assert_called_once()
+
+
+def test_l1_structured_handles_sd_smp_12_pasang_and_school_material(client: TestClient):
+    chunks = [
+        {
+            "id": "prod-28077586775",
+            "type": "product",
+            "title": "Afitria - 12 Pasang Kaos kaki Jempol Muslimah Nylon Polos Hitam S-M-L-XL long /spam",
+            "url": "https://shopee.co.id/28077586775",
+            "text": (
+                "Produk: Afitria - 12 Pasang Kaos kaki Jempol Muslimah Nylon Polos Hitam\n"
+                "Bahan: Nilon, Spandex\n"
+                "Deskripsi & ukuran: KAOSKAKI JEMPOL POLOS\n"
+                "- Comp- S (bisa untuk Sd) 27 s/d 28 Cm\n"
+                "- Comp- M (bisa untuk Smp) 32 s/d 33 Cm\n"
+                "- Comp- L (bisa untuk Sma) 36 s/d 37 Cm"
+            ),
+        },
+        {
+            "id": "prod-10547543713",
+            "type": "product",
+            "title": "PerPasang Kaos Kaki Jempol Nilon polos Tapak hitam muslimah Warna",
+            "url": "https://shopee.co.id/10547543713",
+            "text": (
+                "Produk: PerPasang Kaos Kaki Jempol Nilon polos Tapak hitam muslimah Warna\n"
+                "Bahan: Nilon, Spandex\n"
+                "Deskripsi & ukuran:\n"
+                "- Untuk dewasa Panjang antara 34 s/d 38cm"
+            ),
+        },
+        {
+            "id": "prod-17302811430",
+            "type": "product",
+            "title": "PerPasang kaos kaki Sekolah bahan katun PE SD SMP SMA",
+            "url": "https://shopee.co.id/17302811430",
+            "text": (
+                "Produk: PerPasang kaos kaki Sekolah bahan katun PE SD SMP SMA\n"
+                "Bahan: Katun Pe\n"
+                "Deskripsi & ukuran: Kaos kaki sekolahan\n"
+                "*Panjang SD +- 27 Cm - 29 Cm\n"
+                "*Panjang SMP +- 32 Cm - 33 Cm\n"
+                "*Panjang SMA +- 36 Cm - 38 Cm"
+            ),
+        },
+        {
+            "id": "prod-17402777877",
+            "type": "product",
+            "title": "12 PASANG KAOS KAKI SEKOLAH (PE)",
+            "url": "https://shopee.co.id/17402777877",
+            "text": (
+                "Produk: 12 PASANG KAOS KAKI SEKOLAH (PE)\n"
+                "Bahan: Katun Pe\n"
+                "Deskripsi & ukuran: Kaos kaki sekolahan\n"
+                "*Panjang TK +- 25-an Cm\n"
+                "*Panjang SD +- 27 Cm - 29 Cm"
+            ),
+        },
+        {
+            "id": "prod-20272132607",
+            "type": "product",
+            "title": "Afitria - 12 Pasang Kaos kaki Jempol Nylon Polos Hitam & putih bisa untuk Sekolah //spam",
+            "url": "https://shopee.co.id/20272132607",
+            "text": (
+                "Produk: Afitria - 12 Pasang Kaos kaki Jempol Nylon Polos Hitam & putih bisa untuk Sekolah\n"
+                "Bahan: Nilon, Spandex\n"
+                "Deskripsi & ukuran: - Comp- M 32 s/d 33 Cm"
+            ),
+        },
+        {
+            "id": "fact-bahan",
+            "type": "fact",
+            "title": "Fakta Toko: Bahan",
+            "text": "Mayoritas produk berbahan nilon/nylon spandex; kaos kaki sekolah berbahan katun PE.",
+        },
+    ]
+    index = faiss.IndexFlatIP(8)
+    index.add(np.vstack([_make_unit_vector(8, i % 8) for i in range(len(chunks))]))
+    store = VectorStore(index=index, chunks=chunks)
+    fake_gemini = MagicMock()
+    service = RAGService(
+        config=RAGConfig(gemini_api_key="test-key"),
+        store=store,
+        gemini=fake_gemini,
+    )
+    app.dependency_overrides[get_rag_service] = lambda: service
+    headers = {"X-API-Key": EXPECTED_API_KEY}
+
+    # 1) 12 pasang muslimah hitam ukuran M -> resolves prod-28077586775 (not tie with PerPasang)
+    res_m = client.post(
+        "/answer",
+        headers=headers,
+        json={
+            "question": "Kaos kaki jempol muslimah nylon polos hitam 12 pasang ukuran M panjangnya berapa cm?"
+        },
+    )
+    assert res_m.status_code == 200
+    assert res_m.json()["clarify"] is False
+    assert res_m.json()["grounded"] is True
+    assert "32 s/d 33 Cm" in res_m.json()["answer"]
+    assert res_m.json()["sources"][0]["id"] == "prod-28077586775"
+
+    # 2) SD dan SMP -> answers both sizes
+    res_sd_smp = client.post(
+        "/answer",
+        headers=headers,
+        json={
+            "question": "Panjang kaos kaki sekolah katun PE untuk SD dan SMP berapa cm?"
+        },
+    )
+    assert res_sd_smp.status_code == 200
+    assert res_sd_smp.json()["clarify"] is False
+    assert res_sd_smp.json()["grounded"] is True
+    assert "27 Cm - 29 Cm" in res_sd_smp.json()["answer"]
+    assert "32 Cm - 33 Cm" in res_sd_smp.json()["answer"]
+
+    # 3) Kaos kaki sekolah 12 pasang bahannya apa? -> Katun Pe (not generic fact-bahan)
+    res_school = client.post(
+        "/answer",
+        headers=headers,
+        json={"question": "Kaos kaki sekolah 12 pasang bahannya apa?"},
+    )
+    assert res_school.status_code == 200
+    assert res_school.json()["clarify"] is False
+    assert res_school.json()["grounded"] is True
+    assert "Katun Pe" in res_school.json()["answer"]
+    assert res_school.json()["sources"][0]["id"] == "prod-17402777877"
+    fake_gemini.embed.assert_not_called()
 
 
 @pytest.mark.parametrize(
