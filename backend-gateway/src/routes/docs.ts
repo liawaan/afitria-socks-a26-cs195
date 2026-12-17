@@ -1,8 +1,7 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
 import { Router } from 'express';
+import spec from '../data/openapi.json';
 
-const SWAGGER_CDN = 'https://cdn.jsdelivr.net/npm/swagger-ui-dist@5';
+const SWAGGER_CDN = 'https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.17.14';
 
 const SWAGGER_HTML = `<!doctype html>
 <html lang="id">
@@ -30,13 +29,11 @@ const SWAGGER_HTML = `<!doctype html>
 </html>`;
 
 /**
- * Serve the hand-written contract at /api/v1/openapi.json and a browsable Swagger UI at /api/v1/docs.
- * Uses Swagger UI CDN assets so /api/v1/docs works reliably on serverless hosts (Vercel) where
- * express.static() from node_modules is not served.
+ * Serve the bundled OpenAPI contract at /api/v1/openapi.json and Swagger UI at /api/v1/docs.
+ * Static JSON import keeps openapi.json bundled cleanly on Vercel serverless deployments.
  */
 export function docsRouter(): Router {
   const router = Router();
-  const spec = JSON.parse(readFileSync(path.join(__dirname, '../../openapi.json'), 'utf8'));
 
   router.get('/openapi.json', (_req, res) => {
     res.json(spec);

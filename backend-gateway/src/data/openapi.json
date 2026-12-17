@@ -1,0 +1,430 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Afitria Socks Gateway",
+    "version": "1.1.0",
+    "description": "API gateway tim Full-Stack (A26-CS195). Menyajikan katalog bersih khusus kaos kaki, rekomendasi analisis DS, mem-proxy asisten AI ke layanan tim Gen AI dengan masking PII (UU PDP), dan menghasilkan tautan pemesanan grosir beserta skor prioritas lead. Lihat docs/API-CONTRACT.md."
+  },
+  "servers": [
+    { "url": "http://localhost:8080/api/v1", "description": "Lokal" },
+    { "url": "https://afitria-gateway.vercel.app/api/v1", "description": "Produksi (Vercel Free Tier)" }
+  ],
+  "tags": [
+    { "name": "health", "description": "Status layanan" },
+    { "name": "catalog", "description": "Data produk, statistik toko, dan rekomendasi DS" },
+    { "name": "assistant", "description": "Asisten AI (proxy ke layanan tim Gen AI)" },
+    { "name": "leads", "description": "Pemilahan pembeli grosir" }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": ["health"],
+        "summary": "Status gateway dan layanan AI",
+        "responses": {
+          "200": {
+            "description": "Gateway hidup",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "example": "ok" },
+                    "aiService": { "type": "string", "enum": ["up", "down", "unknown"] },
+                    "version": { "type": "string", "example": "1.1.0" }
+                  },
+                  "required": ["status", "aiService", "version"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/stats": {
+      "get": {
+        "tags": ["catalog"],
+        "summary": "Angka toko terverifikasi khusus kaos kaki",
+        "description": "12 metrik terverifikasi khusus produk kaos kaki dari data/products.csv via design/data/store-facts.json (tanpa item non-kaos-kaki). Metrik unverified tidak disertakan secara default.",
+        "responses": {
+          "200": {
+            "description": "Statistik toko",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "store": {
+                      "type": "object",
+                      "properties": {
+                        "name": { "type": "string" },
+                        "shopee": { "type": "string", "format": "uri" },
+                        "maps": { "type": "string", "format": "uri" },
+                        "hours": { "type": "string" },
+                        "address": { "type": "string" }
+                      }
+                    },
+                    "metrics": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": { "type": "string" },
+                          "label": { "type": "string" },
+                          "value": { "type": "number" },
+                          "display": { "type": "string" },
+                          "note": { "type": "string" },
+                          "source": { "type": "string" },
+                          "verified": { "type": "boolean" }
+                        },
+                        "required": ["key", "label", "value", "verified"]
+                      }
+                    },
+                    "top": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "integer" },
+                          "title": { "type": "string" },
+                          "sold": { "type": "integer" },
+                          "display": { "type": "string" }
+                        },
+                        "required": ["id", "title", "sold", "display"]
+                      }
+                    },
+                    "generatedAt": { "type": "string" },
+                    "harvestDate": { "type": "string" },
+                    "source": { "type": "string" }
+                  },
+                  "required": ["store", "metrics", "top", "source"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/catalog": {
+      "get": {
+        "tags": ["catalog"],
+        "summary": "Katalog produk kaos kaki dan varian grosir",
+        "description": "49 item khusus kaos kaki dari dataset bersih DS (data/products.csv) dengan 5 varian formulir grosir. Item non-kaos-kaki telah disaring.",
+        "responses": {
+          "200": {
+            "description": "Katalog",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "updatedAt": { "type": "string", "format": "date-time" },
+                    "source": { "type": "string", "format": "uri" },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "string" },
+                          "name": { "type": "string" },
+                          "variant": { "type": "string", "enum": ["muslimah", "anak", "sekolah", "pria", "lainnya"] },
+                          "priceIdr": { "type": "integer", "minimum": 1 },
+                          "shopeeUrl": { "type": "string", "format": "uri" },
+                          "sizeCm": { "type": "integer", "nullable": true },
+                          "material": { "type": "string", "nullable": true },
+                          "confirmed": { "type": "boolean" }
+                        },
+                        "required": ["id", "name", "variant", "priceIdr", "shopeeUrl", "confirmed"]
+                      }
+                    },
+                    "variants": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "string" },
+                          "label": { "type": "string" },
+                          "shopeeTab": { "type": "string" }
+                        },
+                        "required": ["id", "label"]
+                      }
+                    }
+                  },
+                  "required": ["items", "variants"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/recommendations": {
+      "get": {
+        "tags": ["catalog"],
+        "summary": "Rekomendasi produk dan insight analisis Data Science",
+        "description": "12 produk kaos kaki terkurasi beserta 3 insight temuan katalog dari tim Data Science (data/rekomendasi.json).",
+        "responses": {
+          "200": {
+            "description": "Rekomendasi dan insight DS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "generatedAt": { "type": "string", "example": "2026-12-07" },
+                    "source": { "type": "string" },
+                    "insights": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "title": { "type": "string" },
+                          "description": { "type": "string" }
+                        },
+                        "required": ["title", "description"]
+                      }
+                    },
+                    "recommendations": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "string" },
+                          "name": { "type": "string" },
+                          "category": { "type": "string" },
+                          "badge": { "type": "string" },
+                          "material": { "type": "string" },
+                          "size_info": { "type": "string" },
+                          "price": { "type": "string" },
+                          "rating": { "type": "number" },
+                          "sold": { "type": "string" },
+                          "reason": { "type": "string" },
+                          "shopee_url": { "type": "string", "format": "uri" },
+                          "image": { "type": "string", "format": "uri" },
+                          "images": { "type": "array", "items": { "type": "string", "format": "uri" } }
+                        },
+                        "required": ["id", "name", "category", "price", "shopee_url"]
+                      }
+                    }
+                  },
+                  "required": ["generatedAt", "source", "insights", "recommendations"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/assistant/query": {
+      "post": {
+        "tags": ["assistant"],
+        "summary": "Tanya spesifikasi produk dan arahkan pembelian",
+        "description": "Gateway menyamarkan PII (nomor telepon, NIK 16 digit, email) sebelum meneruskan ke layanan Gen AI atau mencatat log. Mendukung multi-intent, flag clarify/handoff dari AI, serta fallback basis pengetahuan lokal (degraded=true).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "message": { "type": "string", "minLength": 1, "maxLength": 300, "example": "apakah ada ukuran L?" }
+                },
+                "required": ["message"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Jawaban asisten",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "intent": { "type": "string", "enum": ["tanya_produk", "beli_eceran", "order_grosir", "lainnya"] },
+                    "intents": {
+                      "type": "array",
+                      "items": { "type": "string", "enum": ["tanya_produk", "beli_eceran", "order_grosir", "lainnya"] }
+                    },
+                    "sub_intents": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": ["beli_eceran", "cancel_order", "closure_chitchat", "complain_return", "greeting_chitchat", "order_grosir", "out_of_scope", "payment_info", "shipping_info", "stock_check", "tanya_product"]
+                      }
+                    },
+                    "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+                    "reply": { "type": "string" },
+                    "action": { "type": "string", "enum": ["answer", "shopee", "form", "decline", "clarify", "handoff"] },
+                    "source": { "type": "string", "enum": ["rag", "template"] },
+                    "degraded": { "type": "boolean" },
+                    "links": {
+                      "type": "object",
+                      "properties": {
+                        "shopee": { "type": "string", "format": "uri" },
+                        "whatsapp": { "type": "string", "format": "uri" }
+                      }
+                    }
+                  },
+                  "required": ["intent", "intents", "sub_intents", "confidence", "reply", "action", "source", "degraded"]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ValidationError" },
+          "413": { "$ref": "#/components/responses/PayloadTooLarge" },
+          "429": { "$ref": "#/components/responses/RateLimited" },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    },
+    "/leads/wholesale": {
+      "post": {
+        "tags": ["leads"],
+        "summary": "Ajukan pesanan grosir (wajib persetujuan UU PDP)",
+        "description": "Memvalidasi data pemesan beserta persetujuan privasi (consent=true), mencatat ringkasan pesanan dan skor prioritas lead ke database, lalu mengembalikan tautan WhatsApp siap kirim.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": { "type": "string", "minLength": 2, "maxLength": 60, "example": "Budi Santoso" },
+                  "variantId": { "type": "string", "example": "muslimah-polos" },
+                  "dozens": { "type": "integer", "minimum": 1, "maximum": 500, "example": 12 },
+                  "consent": { "type": "boolean", "enum": [true], "example": true }
+                },
+                "required": ["name", "variantId", "dozens", "consent"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Pesanan diterima",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "orderRef": { "type": "string", "example": "AFT-20261217-A1B2" },
+                    "waUrl": { "type": "string", "format": "uri" },
+                    "previewText": { "type": "string" },
+                    "leadScore": {
+                      "type": "object",
+                      "properties": {
+                        "score": { "type": "integer", "example": 4 },
+                        "tier": { "type": "string", "enum": ["Panas", "Hangat", "Dingin"], "example": "Hangat" },
+                        "reason": { "type": "string" }
+                      },
+                      "required": ["score", "tier", "reason"]
+                    }
+                  },
+                  "required": ["orderRef", "waUrl", "previewText", "leadScore"]
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ValidationError" },
+          "413": { "$ref": "#/components/responses/PayloadTooLarge" },
+          "429": { "$ref": "#/components/responses/RateLimited" },
+          "502": {
+            "description": "Nomor WhatsApp pengelola belum dikonfigurasi dengan valid di server",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": { "code": "WA_TARGET_UNCONFIGURED", "message": "Nomor WhatsApp pengelola belum dikonfigurasi dengan valid di server." } }
+              }
+            }
+          },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": { "type": "string" },
+              "message": { "type": "string" },
+              "details": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "field": { "type": "string" },
+                    "message": { "type": "string" }
+                  }
+                }
+              }
+            },
+            "required": ["code", "message"]
+          }
+        },
+        "required": ["error"]
+      }
+    },
+    "responses": {
+      "ValidationError": {
+        "description": "Data yang dikirim tidak valid atau JSON rusak",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "example": {
+              "error": {
+                "code": "VALIDATION_ERROR",
+                "message": "Data yang dikirim belum lengkap atau tidak valid.",
+                "details": [{ "field": "consent", "message": "Persetujuan privasi wajib dicentang sebelum mengirim pesanan." }]
+              }
+            }
+          }
+        }
+      },
+      "PayloadTooLarge": {
+        "description": "Ukuran body permintaan melebihi batas 16 KB",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "example": {
+              "error": {
+                "code": "PAYLOAD_TOO_LARGE",
+                "message": "Ukuran payload melebihi batas 16 KB."
+              }
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "Melebihi batas rate-limit per IP (disertai header Retry-After)",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "example": {
+              "error": {
+                "code": "RATE_LIMITED",
+                "message": "Terlalu banyak permintaan dalam waktu singkat. Coba lagi sebentar."
+              }
+            }
+          }
+        }
+      },
+      "ServerError": {
+        "description": "Kesalahan di server",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "example": { "error": { "code": "INTERNAL", "message": "Terjadi kesalahan di server. Coba lagi." } }
+          }
+        }
+      }
+    }
+  }
+}

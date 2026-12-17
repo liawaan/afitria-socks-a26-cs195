@@ -6,6 +6,8 @@ import { answer } from './services/aiClient';
 import { maskPhoneNumbers } from './services/privacy';
 import type { Deps } from './types';
 
+type HttpBodyError = Error & { status?: number; statusCode?: number; type?: string };
+
 export function createApp(overrides: Partial<Deps> = {}) {
   const deps: Deps = { now: () => new Date(), rand: Math.random, answer, ...overrides };
   const app = express();
@@ -28,9 +30,22 @@ export function createApp(overrides: Partial<Deps> = {}) {
     res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Endpoint tidak ditemukan.' } });
   });
 
-  app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+  app.use((err: HttpBodyError, _req: Request, res: Response, _next: NextFunction) => {
+    const status = err.status ?? err.statusCode;
+    if (err.type === 'entity.too.large' || status === 413) {
+      return res.status(413).json({
+        error: { code: 'PAYLOAD_TOO_LARGE', message: 'Ukuran payload melebihi batas 16 KB.' },
+      });
+    }
+    if (err.type === 'entity.parse.failed' || (err instanceof SyntaxError && status === 400)) {
+      return res.status(400).json({
+        error: { code: 'INVALID_JSON', message: 'Format JSON permintaan tidak valid.' },
+      });
+    }
     console.error('[error]', maskPhoneNumbers(err.message));
-    res.status(500).json({ error: { code: 'INTERNAL', message: 'Terjadi kesalahan di server. Coba lagi.' } });
+    return res
+      .status(500)
+      .json({ error: { code: 'INTERNAL', message: 'Terjadi kesalahan di server. Coba lagi.' } });
   });
 
   return app;

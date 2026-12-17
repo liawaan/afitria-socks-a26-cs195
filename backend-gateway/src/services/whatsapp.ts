@@ -11,6 +11,11 @@ export function orderRef(now: Date, rand: () => number): string {
   return `AFT-${yyyy}${mm}${dd}-${suffix}`;
 }
 
+export function isValidWhatsAppNumber(raw: string): boolean {
+  const digits = raw.replace(/\D/g, '');
+  return digits.length >= 10 && digits.length <= 15;
+}
+
 export type LeadTier = 'Panas' | 'Hangat' | 'Dingin';
 export type LeadScore = { score: number; tier: LeadTier; reason: string };
 
@@ -51,12 +56,18 @@ export type LeadMessageInput = {
   leadScore?: number;
 };
 
+function sanitizeSingleLine(text: string): string {
+  return text.replace(/[\r\n]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+}
+
 export function buildLeadMessage(input: LeadMessageInput): string {
+  const safeName = sanitizeSingleLine(input.name);
+  const safeVariant = sanitizeSingleLine(input.variantLabel);
   const lines = [
     'Halo Afitria Socks, saya ingin pesan partai besar.',
     '',
-    `Nama: ${input.name}`,
-    `Varian: ${input.variantLabel}`,
+    `Nama: ${safeName}`,
+    `Varian: ${safeVariant}`,
     `Jumlah: ${input.dozens} lusin`,
   ];
   if (input.leadTier && typeof input.leadScore === 'number') {

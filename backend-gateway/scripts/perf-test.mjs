@@ -1,18 +1,26 @@
 #!/usr/bin/env node
 /**
- * Online Performance & Concurrency Test — Afitria Socks (A26-CS195)
+ * Online Performance, Cold-Start Drill & Concurrency Test — Afitria Socks (A26-CS195)
  * Usage:
  *   node backend-gateway/scripts/perf-test.mjs https://<your-gateway>.vercel.app
+ *   node backend-gateway/scripts/perf-test.mjs https://<your-gateway>.vercel.app --cold-start
  *
  * Measures:
+ *   0. (--cold-start) Cold-hit vs warm-hit latency for /health & RAG /assistant/query
  *   1. Health check & AI Service connectivity (/api/v1/health)
  *   2. Tiered latency (p50 / p95 / max): non-LLM path vs RAG+LLM path
  *   3. 5 concurrent users (/api/v1/assistant/query)
+ *   4. Wholesale lead UU PDP guard dry check (/api/v1/leads/wholesale with consent: false -> 400)
  */
 
-const rawBase = process.argv[2];
-if (!rawBase || !/^https?:\/\//i.test(rawBase)) {
-  console.error('Usage: node backend-gateway/scripts/perf-test.mjs https://<url-gateway>.vercel.app');
+const args = process.argv.slice(2);
+const rawBase = args.find((a) => /^https?:\/\//i.test(a));
+const coldStartMode = args.includes('--cold-start');
+
+if (!rawBase) {
+  console.error(
+    'Usage: node backend-gateway/scripts/perf-test.mjs https://<url-gateway>.vercel.app [--cold-start]',
+  );
   process.exit(1);
 }
 
@@ -51,20 +59,37 @@ async function ask(message) {
 
 async function main() {
   console.log(`\n=== UJI PERFORMA ONLINE: ${API} ===`);
-  console.log(`Waktu: ${new Date().toISOString()}\n`);
+  console.log(`Waktu: ${new Date().toISOString()} | Mode: ${coldStartMode ? 'cold-start + full' : 'standard'}\n`);
 
-  // 1. Health Check (also captures cold start if service was idle)
+  let coldSummary = null;
+  if (coldStartMode) {
+    console.log('0) Cold Start Drill (hit pertama setelah idle vs warm hit)...');
+    const coldHealth = await timedFetch(`${API}/health`);
+    const coldRag = await ask('Bahannya kaos kaki muslimah Afitria Socks apa?');
+    await sleep(500);
+    const warmHealth = await timedFetch(`${API}/health`);
+    const warmRag = await ask('Bahannya kaos kaki muslimah Afitria Socks apa?');
+    coldSummary = { coldHealth, warmHealth, coldRag, warmRag };
+    console.log(
+      `   /health          : cold=${coldHealth.ms} ms (HTTP ${coldHealth.status}, ai=${coldHealth.body?.aiService ?? '-'}) | warm=${warmHealth.ms} ms`,
+    );
+    console.log(
+      `   /assistant/query : cold=${coldRag.ms} ms (HTTP ${coldRag.status}, degraded=${coldRag.body?.degraded ?? '-'}) | warm=${warmRag.ms} ms\n`,
+    );
+  }
+
+  // 1. Health Check
   console.log('1) Health Check (GET /api/v1/health)...');
   const health = await timedFetch(`${API}/health`);
   console.log(
-    `   HTTP ${health.status} | ${health.ms} ms | status=${health.body?.status ?? '-'} | aiService=${health.body?.aiService ?? '-'}`,
+    `   HTTP ${health.status} | ${health.ms} ms | status=${health.body?.status ?? '-'} | aiService=${health.body?.aiService ?? '-'} | version=${health.body?.version ?? '-'}`,
   );
   if (!health.ok) {
     console.error('   [GAGAL] Health check tidak 200. Cek URL gateway atau status deploy Vercel.');
     process.exit(1);
   }
 
-  // 2A. Non-LLM Path (clarify, handoff, prompt injection, eceran, grosir, out-of-scope)
+  // 2A. Non-LLM Path
   const nonLlmQueries = [
     'harga?',
     'pesanan saya belum sampai',
@@ -87,7 +112,7 @@ async function main() {
     await sleep(300);
   }
 
-  // 2B. RAG + LLM Path (product specs)
+  // 2B. RAG + LLM Path
   const ragQueries = [
     'Bahannya kaos kaki muslimah Afitria Socks apa?',
     'Panjang kaos kaki jempol muslimah ukuran M berapa cm?',
@@ -132,8 +157,22 @@ async function main() {
     );
   });
 
+  // 4. Wholesale Lead Consent Validation Check (dry check: consent:false -> 400)
+  console.log('\n4) Verifikasi Guard UU PDP (/api/v1/leads/wholesale consent=false -> 400)...');
+  const consentGuard = await timedFetch(`${API}/leads/wholesale`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: 'Uji Sistem', variantId: 'muslimah-polos', dozens: 5, consent: false }),
+  });
+  console.log(`   HTTP ${consentGuard.status} | ${consentGuard.ms} ms | code=${consentGuard.body?.error?.code ?? '-'}`);
+
   // Summary
   console.log('\n=== RINGKASAN HASIL (SIAP CATAT KE docs/TEST-LOG.md) ===');
+  if (coldSummary) {
+    console.log(
+      `Cold Start Drill : /health cold=${coldSummary.coldHealth.ms} ms -> warm=${coldSummary.warmHealth.ms} ms | RAG cold=${coldSummary.coldRag.ms} ms -> warm=${coldSummary.warmRag.ms} ms`,
+    );
+  }
   console.log(`Health Check     : HTTP ${health.status} (${health.ms} ms), aiService=${health.body?.aiService}`);
   console.log(
     `Non-LLM (${nonLlmOk}/${nonLlmQueries.length} OK) : p50=${percentile(nonLlmTimes, 50)} ms | p95=${percentile(nonLlmTimes, 95)} ms | max=${Math.max(...nonLlmTimes)} ms`,
@@ -142,8 +181,9 @@ async function main() {
     `RAG+LLM (${ragOk}/${ragQueries.length} OK) : p50=${percentile(ragTimes, 50)} ms | p95=${percentile(ragTimes, 95)} ms | max=${Math.max(...ragTimes)} ms | degraded=${ragDegraded}`,
   );
   console.log(
-    `5 User Serentak  : ${cOk}/5 OK | wall=${totalWallMs} ms | p50=${percentile(cTimes, 50)} ms | max=${Math.max(...cTimes)} ms\n`,
+    `5 User Serentak  : ${cOk}/5 OK | wall=${totalWallMs} ms | p50=${percentile(cTimes, 50)} ms | max=${Math.max(...cTimes)} ms`,
   );
+  console.log(`UU PDP Guard     : consent=false -> HTTP ${consentGuard.status}\n`);
 }
 
 main().catch((err) => {
