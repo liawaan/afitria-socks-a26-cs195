@@ -646,6 +646,88 @@ def test_faq_cache_reads_the_canonical_knowledge_file():
     assert answer == "Produk Afitria Socks dapat dibeli melalui toko Shopee afitria89."
 
 
+def test_faq_cache_applies_normalize_query_for_slang_and_fillers():
+    faq_cache = FAQCache(
+        [
+            {
+                "question": "Bagaimana cara pesan grosir?",
+                "answer": "Silakan isi form pemesanan grosir.",
+            },
+            {
+                "question": "Berapa ukuran kaos kaki yang tersedia?",
+                "answer": "Tersedia ukuran S, M, L, dan XL Long.",
+            },
+        ]
+    )
+
+    assert (
+        faq_cache.lookup("kak, gmn cara pesan grosir ya?")
+        == "Silakan isi form pemesanan grosir."
+    )
+    assert (
+        faq_cache.lookup("min brp uk kaoskaki yg tersedia dong?")
+        == "Tersedia ukuran S, M, L, dan XL Long."
+    )
+
+
+def test_faq_cache_reloads_file_on_mtime_change_after_ttl(tmp_path: Path):
+    faq_file = tmp_path / "knowledge.json"
+    faq_file.write_text(
+        json.dumps(
+            {
+                "faq": [
+                    {
+                        "question": "Di mana saya bisa membeli produk Afitria Socks?",
+                        "answer": "Jawaban versi 1.",
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    now = [0.0]
+    faq_cache = FAQCache.from_file(faq_file, ttl_seconds=10, clock=lambda: now[0])
+
+    assert (
+        faq_cache.lookup("Di mana saya bisa membeli produk Afitria Socks?")
+        == "Jawaban versi 1."
+    )
+
+    # Update file and bump mtime explicitly to avoid filesystem timestamp granularity issues.
+    old_stat = faq_file.stat()
+    faq_file.write_text(
+        json.dumps(
+            {
+                "faq": [
+                    {
+                        "question": "Di mana saya bisa membeli produk Afitria Socks?",
+                        "answer": "Jawaban versi 2.",
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    os.utime(
+        faq_file,
+        ns=(old_stat.st_atime_ns, old_stat.st_mtime_ns + 5_000_000_000),
+    )
+
+    # Still within TTL -> serves cached v1.
+    now[0] = 5.0
+    assert (
+        faq_cache.lookup("Di mana saya bisa membeli produk Afitria Socks?")
+        == "Jawaban versi 1."
+    )
+
+    # Past TTL -> detects mtime change, reloads file, returns v2.
+    now[0] = 11.0
+    assert (
+        faq_cache.lookup("Di mana saya bisa membeli produk Afitria Socks?")
+        == "Jawaban versi 2."
+    )
+
+
 def test_answer_l1_structured_size_skips_gemini(client: TestClient):
     chunks = [
         {
