@@ -462,6 +462,109 @@ def test_answer_generation_error_uses_extractive_fallback(
     fake_gemini.generate.assert_called_once()
 
 
+def test_l3_extractive_response_strips_internal_headers_gap_chunks_and_caps_length(
+    client: TestClient,
+):
+    long_desc = " ".join(
+        [
+            "Kaos kaki ini terbuat dari bahan nilon spandex lembut yang nyaman dipakai harian.",
+            "Panjang ukuran M sekitar 32 s/d 34 cm untuk pemakaian sehari-hari.",
+            "Kalimat tambahan ketiga yang sangat panjang " + ("detail produk " * 40) + ".",
+        ]
+    )
+    chunks = [
+        {
+            "id": "gap-ketebalan",
+            "type": "gap",
+            "title": "Informasi Belum Tersedia: Ketebalan",
+            "text": "INFORMASI BELUM TERSEDIA: Ketebalan produk belum dicantumkan.\nTopik terkait: tebal",
+        },
+        {
+            "id": "prod-999",
+            "type": "product",
+            "title": "Kaos Kaki Muslimah Hitam",
+            "url": "https://shopee.co.id/999",
+            "text": (
+                "Produk: Kaos Kaki Muslimah Hitam\n"
+                "Kategori: Fashion Muslim, Kaos Kaki\n"
+                "Bahan: Nilon, Spandex\n"
+                f"Deskripsi & ukuran: {long_desc}\n"
+                "Topik terkait: nilon, hitam\n"
+                "Sumber: Shopee"
+            ),
+        },
+    ]
+    index = faiss.IndexFlatIP(8)
+    index.add(np.vstack([_make_unit_vector(8, 0), _make_unit_vector(8, 0)]))
+    store = VectorStore(index=index, chunks=chunks)
+    fake_gemini = MagicMock()
+    fake_gemini.embed.return_value = _make_unit_vector(8, 0)
+    fake_gemini.generate.side_effect = genai_errors.APIError(
+        500, {"error": {"code": 500, "message": "upstream down"}}
+    )
+    service = RAGService(
+        config=RAGConfig(gemini_api_key="test-key"),
+        store=store,
+        gemini=fake_gemini,
+    )
+    app.dependency_overrides[get_rag_service] = lambda: service
+
+    res = client.post(
+        "/answer",
+        headers={"X-API-Key": EXPECTED_API_KEY},
+        json={"question": "Jelaskan informasi produk ini."},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["grounded"] is True
+    ans = body["answer"]
+    assert "Berdasarkan dokumentasi yang tersedia" in ans
+    assert "Kategori:" not in ans
+    assert "Sumber:" not in ans
+    assert "Topik terkait:" not in ans
+    assert "INFORMASI BELUM TERSEDIA" not in ans
+    assert len(ans) <= 400
+    assert all(src["id"] != "gap-ketebalan" for src in body["sources"])
+
+
+def test_l3_extractive_response_escalates_to_handoff_when_only_gap_chunks(
+    client: TestClient,
+):
+    chunks = [
+        {
+            "id": "gap-ketebalan",
+            "type": "gap",
+            "title": "Informasi Belum Tersedia: Ketebalan",
+            "text": "INFORMASI BELUM TERSEDIA: Ketebalan belum tersedia.",
+        }
+    ]
+    index = faiss.IndexFlatIP(8)
+    index.add(_make_unit_vector(8, 0))
+    store = VectorStore(index=index, chunks=chunks)
+    fake_gemini = MagicMock()
+    fake_gemini.embed.return_value = _make_unit_vector(8, 0)
+    fake_gemini.generate.side_effect = genai_errors.APIError(
+        500, {"error": {"code": 500, "message": "upstream down"}}
+    )
+    service = RAGService(
+        config=RAGConfig(gemini_api_key="test-key"),
+        store=store,
+        gemini=fake_gemini,
+    )
+    app.dependency_overrides[get_rag_service] = lambda: service
+
+    res = client.post(
+        "/answer",
+        headers={"X-API-Key": EXPECTED_API_KEY},
+        json={"question": "Jelaskan ketebalan produk ini."},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["grounded"] is False
+    assert body["handoff"] is True
+    assert "INFORMASI BELUM TERSEDIA" not in body["answer"]
+
+
 def test_answer_non_recoverable_generation_error_escalates_to_handoff(
     client: TestClient,
 ):

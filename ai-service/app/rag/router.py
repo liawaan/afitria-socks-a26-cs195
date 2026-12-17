@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 import json
 import logging
 import os
+import re
 import time
 from typing import Annotated, Any
 
@@ -152,14 +153,98 @@ def _source_items(chunks: list[dict[str, Any]]) -> list[SourceItem]:
     ]
 
 
+EXTRACTIVE_PREFIX = "Berdasarkan dokumentasi yang tersedia:\n"
+EXTRACTIVE_MAX_CHARS = 400
+INTERNAL_LINE_PREFIXES = (
+    "kategori:",
+    "sumber:",
+    "topik terkait:",
+    "informasi belum tersedia:",
+)
+DESC_HEADER_RE = re.compile(
+    r"^\s*deskripsi\s*&\s*ukuran(?:\s*\(lanjutan\))?:\s*", re.IGNORECASE
+)
+UNAVAILABLE_INLINE_RE = re.compile(r"informasi\s+belum\s+tersedia:\s*", re.IGNORECASE)
+SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+")
+
+
+def _clean_extractive_snippet(chunk: dict[str, Any]) -> str:
+    title = str(chunk.get("title", "")).split("//", 1)[0].strip()
+    sentences: list[str] = []
+    for raw_line in str(chunk.get("text", "")).splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        lower = line.casefold()
+        if lower.startswith(INTERNAL_LINE_PREFIXES):
+            continue
+        if lower.startswith("produk:"):
+            prod_val = line.split(":", 1)[1].split("//", 1)[0].strip()
+            if title and prod_val.casefold() == title.casefold():
+                continue
+        line = DESC_HEADER_RE.sub("", line)
+        line = UNAVAILABLE_INLINE_RE.sub("", line).strip()
+        line = line.lstrip("-*• ").strip()
+        if not line:
+            continue
+        for part in SENTENCE_SPLIT_RE.split(line):
+            cleaned_part = part.strip()
+            if cleaned_part:
+                sentences.append(cleaned_part)
+            if len(sentences) >= 2:
+                break
+        if len(sentences) >= 2:
+            break
+
+    if not sentences:
+        return ""
+
+    body = ""
+    for sentence in sentences:
+        if not body:
+            body = sentence
+        elif body.endswith((".", "!", "?")):
+            body = f"{body} {sentence}"
+        else:
+            body = f"{body}; {sentence}"
+    return f"{title}: {body}" if title else body
+
+
+def _truncate_text(text: str, max_chars: int) -> str:
+    if len(text) <= max_chars:
+        return text
+    cutoff = max(0, max_chars - 3)
+    trimmed = text[:cutoff].rstrip()
+    if " " in trimmed:
+        trimmed = trimmed.rsplit(" ", 1)[0].rstrip(" ,;:-")
+    return f"{trimmed}..."
+
+
 def _extractive_response(
     hits: list[SearchHit], started_at: float, reason: str
 ) -> AnswerResponse:
-    snippets = [
-        f"{hit.chunk.get('title', 'Dokumentasi')}: {str(hit.chunk.get('text', '')).strip()}"
-        for hit in hits[:3]
-        if str(hit.chunk.get("text", "")).strip()
-    ]
+    snippets: list[str] = []
+    used_chunks: list[dict[str, Any]] = []
+    budget = EXTRACTIVE_MAX_CHARS - len(EXTRACTIVE_PREFIX)
+
+    for hit in hits:
+        if hit.chunk.get("type") == "gap":
+            continue
+        snippet = _clean_extractive_snippet(hit.chunk)
+        if not snippet:
+            continue
+        if not snippets:
+            snippets.append(_truncate_text(snippet, budget))
+            used_chunks.append(hit.chunk)
+        else:
+            candidate = "\n".join(snippets + [snippet])
+            if len(candidate) <= budget:
+                snippets.append(snippet)
+                used_chunks.append(hit.chunk)
+            break
+        if len(snippets) >= 2:
+            break
+
     if not snippets:
         logger.warning("rag_answer L3 unavailable (%s); escalating to handoff", reason)
         return AnswerResponse(
@@ -171,8 +256,8 @@ def _extractive_response(
         )
     logger.warning("rag_answer L3 extractive fallback (%s)", reason)
     return AnswerResponse(
-        answer="Berdasarkan dokumentasi yang tersedia:\n" + "\n\n".join(snippets),
-        sources=_source_items([hit.chunk for hit in hits]),
+        answer=EXTRACTIVE_PREFIX + "\n".join(snippets),
+        sources=_source_items(used_chunks),
         grounded=True,
         latency_ms=int(round((time.perf_counter() - started_at) * 1000.0)),
     )
