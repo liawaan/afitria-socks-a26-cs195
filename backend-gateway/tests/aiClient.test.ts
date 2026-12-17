@@ -65,6 +65,39 @@ describe('proksi Gen AI: ketahanan terhadap kegagalan', () => {
     expect(result.subIntents).toEqual(['beli_eceran', 'tanya_product']);
   });
 
+  it('memanggil /answer ketika tanya_produk muncul sebagai intent sekunder', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        jsonResponse({
+          intent: 'beli_eceran',
+          intents: ['beli_eceran', 'tanya_produk'],
+          sub_intents: ['beli_eceran', 'tanya_product'],
+          confidence: 0.85,
+        }),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({
+          answer: 'Kaos kaki muslimah hitam berbahan nilon spandex.',
+          sources: [],
+          grounded: true,
+          handoff: false,
+          clarify: false,
+          latency_ms: 5,
+        }),
+      );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await answer('mau beli kaos kaki muslimah hitam, bahannya apa ya?');
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(result.intent).toBe('beli_eceran');
+    expect(result.intents).toEqual(['beli_eceran', 'tanya_produk']);
+    expect(result.reply).toBe('Kaos kaki muslimah hitam berbahan nilon spandex.');
+    expect(result.source).toBe('rag');
+    expect(result.degraded).toBe(false);
+  });
+
   it('mencoba ulang sekali saat 5xx lalu memakai jawaban AI bila percobaan kedua berhasil', async () => {
     const fetchMock = vi
       .fn()

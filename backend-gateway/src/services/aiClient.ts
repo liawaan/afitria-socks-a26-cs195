@@ -173,7 +173,7 @@ async function realAnswer(message: string): Promise<AssistantAnswer> {
   const subIntents = [...new Set(rawSubIntents.filter(isSubIntent))];
   const rawIntent = intents[0];
   const confidence = normalizeConfidence(predicted.confidence);
-  if (rawIntent !== 'tanya_produk') {
+  if (!intents.includes('tanya_produk')) {
     return {
       intent: rawIntent,
       intents,
