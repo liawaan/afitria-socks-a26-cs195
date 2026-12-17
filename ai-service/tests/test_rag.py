@@ -324,6 +324,91 @@ def test_answer_below_threshold_skips_llm_and_escalates_to_handoff(client: TestC
     fake_gemini.generate.assert_not_called()
 
 
+def test_answer_embed_timeout_returns_l4_handoff_200(client: TestClient):
+    store = _build_in_memory_store(dim=8)
+    fake_gemini = MagicMock()
+
+    def _slow_embed(*args, **kwargs):
+        time.sleep(0.4)
+        return _make_unit_vector(8, 0)
+
+    fake_gemini.embed.side_effect = _slow_embed
+    cfg = RAGConfig(gemini_api_key="test-key", min_score=0.66, timeout_s=0.12)
+    service = RAGService(config=cfg, store=store, gemini=fake_gemini)
+    app.dependency_overrides[get_rag_service] = lambda: service
+
+    res = client.post(
+        "/answer",
+        headers={"X-API-Key": EXPECTED_API_KEY},
+        json={"question": "Jelaskan informasi pada dokumen yang tersedia."},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["grounded"] is False
+    assert body["handoff"] is True
+    assert body["sources"] == []
+    fake_gemini.generate.assert_not_called()
+
+
+@pytest.mark.parametrize("status_code", [400, 429, 500])
+def test_answer_embed_api_error_returns_l4_handoff_200(
+    client: TestClient, status_code: int
+):
+    store = _build_in_memory_store(dim=8)
+    fake_gemini = MagicMock()
+    fake_gemini.embed.side_effect = genai_errors.APIError(
+        status_code,
+        {"error": {"code": status_code, "message": "embed failed"}},
+    )
+    cfg = RAGConfig(gemini_api_key="test-key", min_score=0.66, timeout_s=2.2)
+    service = RAGService(config=cfg, store=store, gemini=fake_gemini)
+    app.dependency_overrides[get_rag_service] = lambda: service
+
+    res = client.post(
+        "/answer",
+        headers={"X-API-Key": EXPECTED_API_KEY},
+        json={"question": "Jelaskan informasi pada dokumen yang tersedia."},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["grounded"] is False
+    assert body["handoff"] is True
+    assert body["sources"] == []
+    fake_gemini.generate.assert_not_called()
+
+
+def test_answer_outer_timeout_does_not_cancel_l3_extractive_fallback(
+    client: TestClient,
+):
+    store = _build_in_memory_store(dim=8)
+    original_search = store.search
+
+    def _slightly_slow_search(*args, **kwargs):
+        time.sleep(0.08)
+        return original_search(*args, **kwargs)
+
+    store.search = _slightly_slow_search  # type: ignore[method-assign]
+    fake_gemini = MagicMock()
+
+    def _near_budget_embed(*args, **kwargs):
+        time.sleep(0.14)
+        return _make_unit_vector(8, 0)
+
+    fake_gemini.embed.side_effect = _near_budget_embed
+    cfg = RAGConfig(gemini_api_key="test-key", min_score=0.66, timeout_s=0.18)
+    service = RAGService(config=cfg, store=store, gemini=fake_gemini)
+    app.dependency_overrides[get_rag_service] = lambda: service
+
+    res = client.post(
+        "/answer",
+        headers={"X-API-Key": EXPECTED_API_KEY},
+        json={"question": "Jelaskan informasi pada dokumen yang tersedia."},
+    )
+    assert res.status_code == 200
+    assert res.json()["grounded"] is True
+    fake_gemini.generate.assert_not_called()
+
+
 def test_answer_gemini_timeout_uses_extractive_fallback(client: TestClient):
     store = _build_in_memory_store(dim=8)
     fake_gemini = MagicMock()
