@@ -9,8 +9,8 @@ Dokumentasi ini menjelaskan struktur dataset yang digunakan dalam pengembangan C
 |---|---:|---:|
 | Products | 51 | 21 |
 | Products Details | 400 | 5 |
-| Class Intent | 5.036 | 3 |
-| **Total** | **5.487** | **29** |
+| Class Intent | 1.500 | 3 |
+| **Total** | **1.951** | **29** |
 
 ## 2. Data Source
 
@@ -69,9 +69,9 @@ Penggunaan data katalog dalam proyek ini perlu memperhatikan persetujuan dari pe
 |---|---|
 | Pemilik Sumber Data | Afitria Socks |
 | Pihak Pemberi Izin | Adi Ezra Anthoni |
-| Bentuk Persetujuan | Izin secara langsung (lisan) pada saat wawancara |
-| Tanggal Persetujuan | 24 Oktober 2026 |
-| Referensi Dokumen Izin | https://youtu.be/kA8EozUXq_o?si=6p1gpaBTRmKWD6sP |
+| Bentuk Persetujuan | Izin secara langsung (lisan) pada saat wawancara + draft persetujuan tertulis siap tanda tangan |
+| Tanggal Persetujuan | 24 Oktober 2026 (draft tertulis: `docs/DRAFT-IZIN-KATALOG.md`) |
+| Referensi Dokumen Izin | https://youtu.be/kA8EozUXq_o?si=6p1gpaBTRmKWD6sP · `docs/DRAFT-IZIN-KATALOG.md` |
 
 
 ## 3. Data Dictionary

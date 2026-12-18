@@ -1,82 +1,65 @@
-/* Hallmark · macrostructure: Split Studio · tone: utilitarian · anchor hue: warm brick (40)
- * theme: Newsprint · genre: editorial · nav: N9 edge-aligned minimal · footer: Ft4 dense colophon
- * enrichment: none (typography only) · dials: ENERGY 1 / RHYTHM 2 / MOTION 1
- * pre-emit critique: P5 H4 E5 S4 R5 V5
- * Every colour in the app comes from this file. No component may inline a raw colour.
+/* Single source of truth for design tokens — Afitria Socks (A26-CS195).
+ * Every color in the application lives in this file; components and index.css use CSS variables only.
+ * WCAG 2.1 AA verified contrast pairs:
+ * - Light surfaces (#ffffff / #fafafa / #f2f2f2):
+ *   --p-ink (#0a0a0a): 19.80:1 | --p-muted (#4a4a4a): 8.86:1
+ *   --p-accent-text / --p-action (#7D5C3E): 6.05:1 on white, 5.40:1 on #f2f2f2
+ *   --p-danger (#B42318): 6.57:1 on white, 6.30:1 on #fafafa
+ *   --p-shopee (#c93b1f) + white: 5.09:1
+ * - Dark surfaces (#0a0a0a):
+ *   --p-inv-ink (#ffffff): 19.80:1 | --p-accent (#BB9471): 7.15:1 | --p-inv-desc (#c4c4c4): 11.35:1
  */
 :root {
-  /* ---- colour: warm printed paper, ink, one accent (the wholesale path) ---- */
-  --color-paper: oklch(97.2% 0.006 75);
-  --color-paper-2: oklch(94.5% 0.008 75);
-  --color-paper-3: oklch(90.5% 0.01 72);
-  --color-ink: oklch(21% 0.012 65);
-  --color-muted: oklch(42% 0.01 65);
-  --color-line: oklch(84% 0.008 70);
-  --color-line-strong: oklch(56% 0.012 65);
-  --color-accent: oklch(50% 0.14 40);
-  --color-accent-ink: oklch(98.5% 0.004 75);
-  --color-focus: oklch(45% 0.16 40);
-  --color-danger: oklch(45% 0.17 25);
+  /* Typography */
+  --font-display: 'Red Hat Display', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-text: 'Red Hat Text', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --display-tracking: -0.025em;
+  --display-tracking-xl: -0.035em;
 
-  /* ---- type: one display serif, one body sans ---- */
-  --font-display: 'Newsreader', 'Iowan Old Style', Georgia, serif;
-  --font-body: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
-
-  --text-sm: 0.875rem;
-  --text-base: 1rem;
-  --text-md: 1.25rem;
-  --text-lg: 1.5625rem;
-  --text-xl: 1.9531rem;
-  --text-display-s: clamp(2.1rem, 1.6rem + 2.6vw, 3.4rem);
-  --text-display: clamp(2.75rem, 2rem + 4vw, 4.6rem);
-
-  /* ---- space: 4 pt scale, named by role ---- */
-  --space-3xs: 0.125rem;
-  --space-2xs: 0.25rem;
-  --space-xs: 0.5rem;
-  --space-sm: 0.75rem;
-  --space-md: 1rem;
-  --space-lg: 1.5rem;
-  --space-xl: 2.5rem;
-  --space-2xl: 4rem;
-  --space-3xl: 6rem;
-  --space-4xl: 9rem;
-
-  /* ---- radius: print-sheet corners, not pills ---- */
-  --radius-sm: 2px;
-  --radius-md: 4px;
-
-  /* ---- motion: hover and focus only (MOTION 1) ---- */
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
-  --dur-micro: 120ms;
-  --dur-short: 220ms;
-
-  /* ---- z scale ---- */
-  --z-sticky: 200;
-  --z-toast: 500;
-
-  /* ---- single-page brand palette (WCAG AA compliant) ---- */
+  /* Light surface palette */
   --p-bg: #ffffff;
   --p-surface: #f2f2f2;
   --p-surface-subtle: #fafafa;
   --p-ink: #0a0a0a;
   --p-muted: #4a4a4a;
-  --p-accent: #BB9471;
-  --p-accent-ink: #ffffff;
+
+  /* Brand & semantic accents (light surfaces: >= 4.5:1) */
   --p-action: #7D5C3E;
+  --p-action-hover: #674B32;
   --p-action-ink: #ffffff;
+  --p-accent-text: #7D5C3E;
+  --p-danger: #B42318;
   --p-shopee: #c93b1f;
-  --p-inv-bg: #000000;
-  --p-inv-surface: #010101;
+
+  /* Brand accent reserved for DARK surfaces & decorative borders */
+  --p-accent: #BB9471;
+
+  /* Dark surface palette (footer & chat header) */
+  --p-inv-bg: #0a0a0a;
   --p-inv-ink: #ffffff;
-  --p-inv-muted: #b4b4b4;
-  --p-inv-desc: #b8b8b8;
-  --p-inv-soft: #c8c8c8;
+  --p-inv-muted: #c2c2c2;
+  --p-inv-desc: #c4c4c4;
+  --p-inv-soft: #d4d4d4;
   --p-inv-light: #e6e6e6;
-  --p-inv-subtle: #9e9e9e;
-  --p-inv-accent: #BB9471;
-  --p-inv-accent-ink: #ffffff;
-  --p-inv-action: #7D5C3E;
-  --p-inv-action-ink: #ffffff;
+  --p-inv-subtle: #b0b0b0;
+
+  /* Borders, subtle tints & shadows */
+  --p-border-subtle: rgba(10, 10, 10, 0.08);
+  --p-border: rgba(10, 10, 10, 0.12);
+  --p-border-strong: rgba(10, 10, 10, 0.24);
+  --p-accent-tint: rgba(125, 92, 62, 0.08);
+  --p-accent-tint-soft: rgba(125, 92, 62, 0.04);
+  --p-accent-border: rgba(125, 92, 62, 0.32);
+  --p-inv-border: rgba(255, 255, 255, 0.14);
+  --p-inv-glass: rgba(255, 255, 255, 0.14);
+  --p-inv-glass-hover: rgba(255, 255, 255, 0.26);
+  --p-shadow-sm: 0 8px 20px rgba(10, 10, 10, 0.12);
+  --p-shadow-md: 0 12px 28px rgba(10, 10, 10, 0.14);
+  --p-shadow-lg: 0 22px 54px rgba(10, 10, 10, 0.22);
+
+  /* Radii & scale */
+  --r-sm: 8px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --t-small: 0.875rem;
 }

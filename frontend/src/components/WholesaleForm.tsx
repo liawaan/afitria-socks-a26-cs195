@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { site } from '../data/site'
 import { api } from '../lib/api'
-import type { LeadScore, Variant } from '../lib/api'
+import type { ApiError, LeadScore, Variant } from '../lib/api'
 import { toLeadRequest, validateLead } from '../lib/lead'
 import type { LeadErrors, LeadFields } from '../lib/lead'
 
@@ -21,27 +21,32 @@ export default function WholesaleForm() {
   const [result, setResult] = useState<LeadResult | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
+  const mountedRef = useRef(true)
 
   const loadVariants = useCallback(() => {
     setVariantState({ status: 'loading' })
     api
       .catalog()
-      .then((data) => setVariantState({ status: 'ready', variants: data.variants }))
-      .catch(() => setVariantState({ status: 'error' }))
+      .then((data) => {
+        if (mountedRef.current) setVariantState({ status: 'ready', variants: data.variants })
+      })
+      .catch(() => {
+        if (mountedRef.current) setVariantState({ status: 'error' })
+      })
   }, [])
 
   useEffect(() => {
-    let active = true
+    mountedRef.current = true
     api
       .catalog()
       .then((data) => {
-        if (active) setVariantState({ status: 'ready', variants: data.variants })
+        if (mountedRef.current) setVariantState({ status: 'ready', variants: data.variants })
       })
       .catch(() => {
-        if (active) setVariantState({ status: 'error' })
+        if (mountedRef.current) setVariantState({ status: 'error' })
       })
     return () => {
-      active = false
+      mountedRef.current = false
     }
   }, [])
 
@@ -55,6 +60,21 @@ export default function WholesaleForm() {
       })
     }
     if (result) setResult(null)
+    if (notice) setNotice(null)
+    if (formError) setFormError(null)
+  }
+
+  function focusFirstInvalid(found: LeadErrors, missingConsent: boolean) {
+    const firstId = found.name
+      ? 'lead-name'
+      : found.variantId
+        ? 'lead-variant'
+        : found.dozens
+          ? 'lead-dozens'
+          : missingConsent
+            ? 'lead-consent'
+            : null
+    if (firstId) document.getElementById(firstId)?.focus()
   }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -69,27 +89,38 @@ export default function WholesaleForm() {
     setConsentError(missingConsent ? site.form.consentError : null)
     setFormError(null)
     setNotice(null)
-    if (Object.keys(found).length > 0 || missingConsent) return
+    if (Object.keys(found).length > 0 || missingConsent) {
+      focusFirstInvalid(found, missingConsent)
+      return
+    }
 
     setSubmitting(true)
     try {
       const response = await api.lead(toLeadRequest(fields))
       setResult(response)
       setNotice(site.form.statusReady)
-      const opened = window.open(response.waUrl, '_blank', 'noopener')
+      const opened = window.open(response.waUrl, '_blank', 'noopener,noreferrer')
       if (!opened) setNotice(site.form.openBlocked)
     } catch (error) {
-      const status = (error as { status?: number }).status
+      const apiErr = error as ApiError
+      const status = apiErr.status
       if (status === 400) {
-        const details = (error as { details?: Array<{ field: string }> }).details ?? []
+        const details = apiErr.details ?? []
         const mapped: LeadErrors = {}
+        let hasConsentErr = false
         for (const detail of details) {
           if (detail.field === 'name' || detail.field === 'variantId' || detail.field === 'dozens') {
-            mapped[detail.field] = site.form.fieldErrors[detail.field]
+            mapped[detail.field] = detail.message || site.form.fieldErrors[detail.field]
+          } else if (detail.field === 'consent') {
+            hasConsentErr = true
+            setConsentError(detail.message || site.form.consentError)
           }
         }
         setErrors(mapped)
-        setFormError(site.form.serverInvalid)
+        setFormError(apiErr.message || site.form.serverInvalid)
+        focusFirstInvalid(mapped, hasConsentErr)
+      } else if (status === 429) {
+        setFormError(site.form.serverRateLimit)
       } else if (status === 502) {
         setFormError(site.form.serverWaUnconfigured)
       } else {
@@ -129,7 +160,7 @@ export default function WholesaleForm() {
           <form
             className="lusinan-card"
             data-reveal
-            style={{ ['--reveal-delay' as string]: '100ms' }}
+            style={{ ['--reveal-delay' as string]: '80ms' }}
             onSubmit={onSubmit}
             noValidate
           >
@@ -187,7 +218,9 @@ export default function WholesaleForm() {
                     </p>
                   )}
                   {variantState.status === 'error' && (
-                    <p className="widget-error">{site.form.variantsError}</p>
+                    <p className="widget-error" role="alert">
+                      {site.form.variantsError}
+                    </p>
                   )}
                   {errors.variantId && (
                     <p className="widget-error" id="lead-variant-error">
@@ -243,9 +276,13 @@ export default function WholesaleForm() {
                     onChange={(event) => {
                       setConsent(event.target.checked)
                       if (event.target.checked) setConsentError(null)
+                      if (formError) setFormError(null)
+                      if (result) setResult(null)
                     }}
                     aria-invalid={consentError ? true : undefined}
-                    aria-describedby={consentError ? 'lead-consent-error' : 'lead-consent-note'}
+                    aria-describedby={
+                      consentError ? 'lead-consent-note lead-consent-error' : 'lead-consent-note'
+                    }
                   />
                   <span>{site.form.consentLabel}</span>
                 </label>
@@ -285,7 +322,7 @@ export default function WholesaleForm() {
           <div
             className="lusinan-preview"
             data-reveal="scale"
-            style={{ ['--reveal-delay' as string]: '180ms' }}
+            style={{ ['--reveal-delay' as string]: '140ms' }}
           >
             <div className="widget-panel lusinan-preview__panel">
               <h3 className="lusinan-preview__title">{site.form.previewLabel}</h3>
@@ -298,6 +335,7 @@ export default function WholesaleForm() {
                       >
                         Prioritas Lead: {result.leadScore.tier} (Skor {result.leadScore.score})
                       </span>
+                      <p className="lusinan-score-reason">{result.leadScore.reason}</p>
                     </div>
                   )}
                   <pre className="widget-preview">{result.previewText}</pre>
