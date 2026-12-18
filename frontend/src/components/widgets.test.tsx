@@ -35,8 +35,8 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('App (single-page branding + DS recommendations + cara pemesanan + wholesale form + privacy footer)', () => {
-  it('renders synced hero metrics, DS gallery & insights, UU PDP privacy footer, and AI trigger', async () => {
+describe('App (single-page branding + DS recommendations + cara pemesanan + wholesale form)', () => {
+  it('renders synced hero metrics, DS gallery with source note, and AI trigger without footer privacy block', async () => {
     vi.spyOn(api, 'catalog').mockResolvedValue(catalogBody)
     vi.spyOn(api, 'stats').mockResolvedValue(statsBody)
     vi.spyOn(api, 'recommendations').mockResolvedValue(FALLBACK_RECOMMENDATIONS)
@@ -49,8 +49,8 @@ describe('App (single-page branding + DS recommendations + cara pemesanan + whol
     expect(screen.getByText('3,6 rb')).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: /gallery produk/i })).toBeInTheDocument()
     expect(screen.getByText('Produk lebih lengkapnya, klik di sini')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 3, name: /ringkasan analisis katalog/i })).toBeInTheDocument()
-    expect(screen.getByText(/pemberitahuan privasi & sumber data/i)).toBeInTheDocument()
+    expect(screen.getByText(/sumber: katalog publik shopee afitria socks/i)).toBeInTheDocument()
+    expect(screen.queryByText(/pemberitahuan privasi & sumber data/i)).not.toBeInTheDocument()
     expect(screen.getByText(/capstone team a26-cs195/i)).toBeInTheDocument()
     expect(await screen.findByRole('option', { name: 'Sekolah (katun PE)' })).toBeInTheDocument()
 
@@ -60,16 +60,15 @@ describe('App (single-page branding + DS recommendations + cara pemesanan + whol
 })
 
 describe('ProductGallery (DS recommendations & category filters)', () => {
-  it('renders all 12 curated recommendations with prices, filters by category Anak, and displays 3 DS insights', async () => {
+  it('renders all 12 curated recommendations with prices, filters by category Anak, and shows source & update date', async () => {
     const recSpy = vi.spyOn(api, 'recommendations').mockResolvedValue(FALLBACK_RECOMMENDATIONS)
 
     render(<ProductGallery />)
     await waitFor(() => expect(recSpy).toHaveBeenCalledTimes(1))
 
     expect(screen.getByText('Rp30.360 – Rp85.100')).toBeInTheDocument()
-    expect(screen.getByText('Informasi jumlah pasang')).toBeInTheDocument()
-    expect(screen.getByText('Informasi ukuran')).toBeInTheDocument()
-    expect(screen.getByText('Keragaman kategori rekomendasi')).toBeInTheDocument()
+    expect(screen.getByText(/sumber: katalog publik shopee afitria socks/i)).toBeInTheDocument()
+    expect(screen.queryByText('Informasi jumlah pasang')).not.toBeInTheDocument()
 
     // Filter to Anak (3 products)
     const anakBtn = screen.getByRole('button', { name: 'Anak' })

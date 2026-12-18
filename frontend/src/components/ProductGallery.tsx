@@ -72,10 +72,6 @@ export default function ProductGallery() {
           <h2 id="gallery-h" className="gallery-title">
             Gallery Produk &amp; Rekomendasi
           </h2>
-          <p className="gallery-subtitle">
-            Pilihan produk kaos kaki unggulan hasil analisis katalog publik Shopee{' '}
-            <em>afitria89</em> — lengkap dengan kategori, bahan, ukuran, dan kisaran harga.
-          </p>
           <ul className="gallery-taglines" aria-label="Keunggulan produk">
             {galleryTaglines.map((tag) => (
               <li key={tag} className="gallery-tagline">
@@ -135,24 +131,9 @@ export default function ProductGallery() {
           ))}
         </div>
 
-        <div className="ds-insights" id="spesifikasi" aria-labelledby="insights-h">
-          <div className="ds-insights__head">
-            <h3 id="insights-h" className="ds-insights__title">
-              Ringkasan Analisis Katalog &amp; Spesifikasi (Tim Data Science)
-            </h3>
-            <p className="ds-insights__source">
-              Sumber: {data.source} (diperbarui {data.generatedAt})
-            </p>
-          </div>
-          <div className="ds-insights__grid">
-            {data.insights.map((insight) => (
-              <article key={insight.title} className="ds-insight-card">
-                <h4>{insight.title}</h4>
-                <p>{insight.description}</p>
-              </article>
-            ))}
-          </div>
-        </div>
+        <p className="ds-insights__source gallery-source-note" id="spesifikasi">
+          Sumber: {data.source} (diperbarui {data.generatedAt})
+        </p>
 
         <div className="gallery-footer">
           <p className="gallery-footer__text">Produk lebih lengkapnya, klik di sini</p>

@@ -5,12 +5,21 @@ main > :is(section, .section) {
   padding-block: clamp(3rem, 6.5vh, 5rem);
 }
 
+@media (min-width: 960px) {
+  main > :is(section, .section) {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+
 /* Hero */
 .hero.hero--centered {
   display: flex;
   align-items: center;
-  min-height: min(88svh, 760px);
-  padding-block: clamp(2.5rem, 6vh, 4.5rem);
+  min-height: 100svh;
+  padding-block: clamp(3rem, 7vh, 5rem);
 }
 
 .hero__in--centered {
@@ -418,6 +427,11 @@ main > :is(section, .section) {
   margin: 0;
   font-size: 0.8rem;
   color: var(--p-muted);
+}
+
+.gallery-source-note {
+  margin-top: clamp(1.25rem, 2.5vw, 1.75rem);
+  text-align: center;
 }
 
 .ds-insights__grid {

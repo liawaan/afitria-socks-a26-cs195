@@ -260,12 +260,6 @@ export default function App() {
             </div>
           </div>
 
-          <section className="site-footer__privacy" aria-label="Pemberitahuan Privasi">
-            <p>
-              <strong>{site.footer.privacyTitle}</strong> {site.footer.privacyNotice}
-            </p>
-          </section>
-
           <div className="site-footer__bottom">
             <p>&copy; 2026 Afitria Socks. Dibangun oleh Capstone Team A26-CS195.</p>
           </div>
