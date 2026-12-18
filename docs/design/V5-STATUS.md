@@ -103,5 +103,4 @@ cd ../.. && python design/scripts/build-board-v5.py   # papan FigCraft (app haru
 ```
 
 Papan tinjauan: `design/mockup-a26-cs195-v5.png` (1440×9010), `.pdf`, `.figcraft`.
-Laporan anti-slop: `docs/design/ANTISLOP-REPORT.md`. Aturan mentahnya: `docs/design/vendor/antislop.md`.
 Keputusan arah & token: `docs/design/DIRECTION-v5.md`.

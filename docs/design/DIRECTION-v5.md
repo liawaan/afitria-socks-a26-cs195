@@ -60,7 +60,7 @@ per section, masing-masing menopang satu angka di section yang sama.
 4. **Semua section `--h: 1`.** `--h: 2` untuk isi 5–9 baris menghasilkan `section-air` dan
    `empty-area` FAIL (bagian hanya terisi 31–36%).
 
-## Tiga dial (wajib, Part 3 rulebook anti-slop)
+## Tiga dial arah visual
 
 Diturunkan dari Design Read: **pabrik lokal yang buktinya angka, bukan foto** — tenang, editorial,
 dipimpin angka. Nilainya dipegang dari section pertama sampai terakhir.

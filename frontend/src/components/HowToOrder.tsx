@@ -25,12 +25,12 @@ export default function HowToOrder({ onOpenAi }: HowToOrderProps) {
             Cara Pemesanan
           </h2>
           <p className="order-subtitle">
-            Pilih jalur pemesanan yang sesuai dengan kebutuhan Anda, eceran maupun lusinan.
+            Pilih jalur pemesanan yang sesuai dengan kebutuhan Anda, eceran maupun partai besar.
           </p>
         </div>
 
         <div className="order-grid">
-          <article className="order-card order-card--accent" data-reveal style={delay(80)}>
+          <article className="order-card order-card--accent" data-reveal style={delay(60)}>
             <div className="order-card__head">
               <span className="order-card__pill order-card__pill--accent">Cara 1</span>
               <h3 className="order-card__title">Beli Eceran</h3>
@@ -85,12 +85,12 @@ export default function HowToOrder({ onOpenAi }: HowToOrderProps) {
               </li>
               <li>
                 <span className="order-step__num">5</span>
-                <span>Lakukan pembayaran.</span>
+                <span>Lakukan pembayaran di checkout Shopee.</span>
               </li>
             </ol>
           </article>
 
-          <article className="order-card order-card--accent" data-reveal style={delay(160)}>
+          <article className="order-card order-card--accent" data-reveal style={delay(120)}>
             <div className="order-card__head">
               <span className="order-card__pill order-card__pill--accent">Cara 2</span>
               <h3 className="order-card__title">Beli Partai Besar</h3>
@@ -99,7 +99,7 @@ export default function HowToOrder({ onOpenAi }: HowToOrderProps) {
               <li>
                 <span className="order-step__num">1</span>
                 <div className="order-step__body">
-                  <span>Menuju bilah formulir Beli Partai Besar</span>
+                  <span>Menuju formulir Pesan Partai Besar</span>
                   <button
                     type="button"
                     className="order-inline-btn order-inline-btn--down"
@@ -132,16 +132,16 @@ export default function HowToOrder({ onOpenAi }: HowToOrderProps) {
               </li>
               <li>
                 <span className="order-step__num">5</span>
-                <span>Tekan tombol &ldquo;Kirim&rdquo;.</span>
+                <span>Centang persetujuan privasi, lalu tekan tombol &ldquo;Kirim&rdquo;.</span>
               </li>
             </ol>
           </article>
         </div>
 
-        <div className="order-ai-bar" data-reveal style={delay(220)}>
+        <div className="order-ai-bar" data-reveal style={delay(160)}>
           <p className="order-ai-bar__text">
-            Punya pertanyaan seputar produk / pemesanan? <strong>Afitria AI siap bantu!</strong>{' '}
-            klik disini
+            Punya pertanyaan seputar produk atau pemesanan? <strong>Afitria AI siap bantu!</strong>{' '}
+            Klik di sini.
           </p>
           <button
             type="button"

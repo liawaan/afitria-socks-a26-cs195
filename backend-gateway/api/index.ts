@@ -1,26 +1,19 @@
 import type { Request, Response } from 'express';
 import { createApp } from '../src/app';
-import { migrate } from '../src/db/client';
 
-// On Vercel's read-only filesystem, fall back to /tmp if DATABASE_URL is not configured.
+// On Vercel's read-only filesystem, fall back to /tmp if DATABASE_URL is not configured,
+// and log an explicit warning once so ephemeral storage is never silent.
 if (process.env.VERCEL && !process.env.DATABASE_URL) {
   process.env.DATABASE_URL = 'file:/tmp/app.db';
+  console.warn(
+    '[gateway] DATABASE_URL tidak diset di Vercel — menggunakan /tmp/app.db sementara (ephemeral). Set DATABASE_URL Turso untuk persistensi produksi.',
+  );
 }
 
+// DB migration runs lazily only inside DB operations (leads & assistant_logs),
+// so read-only routes (/health, /catalog, /stats, /recommendations) are never blocked by DB latency.
 const app = createApp();
-let migrated: Promise<void> | null = null;
 
-function ensureMigrated(): Promise<void> {
-  if (!migrated) {
-    migrated = migrate().catch((err: Error) => {
-      console.warn('[gateway] migration warning:', err.message);
-      migrated = null;
-    });
-  }
-  return migrated;
-}
-
-export default async function handler(req: Request, res: Response) {
-  await ensureMigrated();
+export default function handler(req: Request, res: Response) {
   return app(req, res);
 }

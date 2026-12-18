@@ -1,121 +1,92 @@
 /**
- * Semua teks yang tampil di UI ada di file ini.
- * Sumber setiap klaim: docs/DATA-SOURCES.md. Jangan menambah klaim baru di komponen.
+ * Seluruh salinan teks antarmuka, pemberitahuan privasi UU PDP No. 27/2022,
+ * dan disclaimer batasan asisten AI dipusatkan di sini.
+ * Sumber klaim toko: docs/DATA-SOURCES.md & data/products.csv.
  */
 export const site = {
   brand: 'Afitria Socks',
-  tagline: 'Produsen kaos kaki jempol (nilon), Babelan, Bekasi',
+  tagline: 'Produsen kaos kaki jempol nilon di Babelan, Bekasi',
   links: {
     shopee: 'https://shopee.co.id/afitria89',
+    maps: 'https://maps.app.goo.gl/o4pVLV9Bo6DtWJv76',
+    facebook: 'https://www.facebook.com/afitriasock/',
   },
-  nav: {
-    skip: 'Lewati ke isi halaman',
-    cta: 'Pesan partai besar',
-    story: 'Cerita toko',
-  },
-  hero: {
-    headline: 'Kaos kaki jempol nilon, produksi sendiri di Bekasi',
-    sub: 'Varian muslimah dewasa dan motif anak. Eceran lewat Shopee, partai besar langsung ke pengelola.',
-    primaryCta: 'Isi formulir partai besar',
-    secondaryCta: 'Beli eceran di Shopee',
-    proof: 'Rating 4,9 dari 26,9RB penilaian di etalase Shopee afitria89.',
-    proofSource: 'Data etalase publik Shopee afitria89.',
-    contentsLabel: 'Isi halaman',
-    contents: [
-      { href: '#katalog', label: 'Katalog produk' },
-      { href: '#spesifikasi', label: 'Spesifikasi dan ukuran' },
-      { href: '#asisten', label: 'Tanya asisten' },
-      { href: '#form-partai-besar', label: 'Formulir partai besar' },
-    ],
-  },
-  profil: {
-    title: 'Profil produsen',
-    paragraphs: [
-      'Afitria Socks memproduksi kaos kaki jempol dan kaos kaki motif anak di Babelan, Kabupaten Bekasi. Produk dijual eceran lewat etalase Shopee dan partai besar lewat pengelola.',
-      'Untuk pembelian eceran, silakan buka etalase Shopee afitria89. Untuk kebutuhan reseller atau toko, isi formulir partai besar agar pengelola menerima rincian varian dan jumlah lusin lewat WhatsApp.',
-    ],
-    facts: [
-      {
-        label: 'Lokasi workshop',
-        value:
-          'Jl. Raya Pd. Ungu Permai Sektor 5 No.11 Blok N6, Bahagia, Kec. Babelan, Kab. Bekasi',
-      },
-      {
-        label: 'Kanal eceran',
-        value: 'Shopee afitria89 (Star+, rating 4,9 dari 26,9RB penilaian)',
-      },
-      { label: 'Kanal grosir', value: 'WhatsApp pengelola dan halaman Facebook afitriasock' },
-      {
-        label: 'Jam operasional',
-        value: 'Senin sampai Sabtu 08.00 sampai 16.00 WIB; Minggu dan hari besar libur',
-      },
-    ],
-    sourceNote:
-      'Sumber: wawancara PIC dan data publik etalase Shopee afitria89 (lihat docs/DATA-SOURCES.md).',
+  heroDefaults: {
+    soldTotal: '71.158+',
+    rating: '4,9 / 5',
+    variants: '49',
+    followers: '3,6 rb',
   },
   asisten: {
-    title: 'Asisten informasi produk',
-    hint: 'Tanya spesifikasi (bahan, ukuran, pengiriman) atau minta diarahkan ke pembelian.',
+    title: 'Afitria AI',
+    subtitle: 'Asisten informasi produk',
+    disclaimer:
+      'Info merujuk katalog publik Shopee afitria89; stok & harga dapat berubah. Bukan kanal transaksi/pembayaran—jangan masukkan data sensitif (no. HP/NIK).',
+    adminShortcut: 'Hubungi Admin',
     placeholder: 'Contoh: bahannya nilon?',
     send: 'Kirim',
     loading: 'Sedang memproses…',
     errorPrefix: 'Asisten sedang tidak bisa dihubungi.',
+    errorRateLimit: 'Permintaan terlalu cepat. Mohon tunggu sebentar lalu coba lagi.',
+    errorInvalid: 'Pertanyaan belum valid (maksimal 300 karakter). Silakan periksa kembali.',
+    degradedBadge: 'Mode cadangan katalog lokal',
     retry: 'Coba lagi',
     inputLabel: 'Pertanyaan Anda',
-    transcriptLabel: 'Percakapan dengan asisten',
+    transcriptLabel: 'Percakapan dengan Afitria AI',
     youLabel: 'Anda',
-    assistantLabel: 'Asisten',
-    empty: 'Belum ada pertanyaan. Pilih contoh di atas atau tulis pertanyaan sendiri.',
-    sampleLabel: 'Contoh pertanyaan',
+    assistantLabel: 'Afitria AI',
+    sampleLabel: 'Contoh pertanyaan (klik untuk langsung kirim)',
     sampleQuestions: ['Bahannya apa?', 'Bisa kirim hari ini?', 'Saya mau pesan 20 lusin'],
     actionShopee: 'Buka etalase Shopee',
     actionForm: 'Isi formulir partai besar',
     actionSpecs: 'Tanya spesifikasi produk',
-    declineLead: 'Asisten belum punya jawaban itu. Pilih salah satu langkah ini:',
+    actionClarifyProduct: 'Tanya Produk',
+    actionClarifyShopee: 'Beli Eceran (Shopee)',
+    actionClarifyWholesale: 'Pesan Partai Besar',
+    actionHandoffWa: 'Hubungi Admin via WhatsApp',
+    actionHandoffFallback: 'Isi Form Hubungi Pengelola',
+    handoffHours: 'Jam layanan: Senin–Sabtu, 08.00–16.00 WIB',
   },
   form: {
-    title: 'Pesan partai besar',
-    intro:
-      'Isi data di bawah, lalu kirim lewat WhatsApp pengelola. Data hanya dipakai untuk pesanan ini.',
+    title: 'Pesan Partai Besar',
     nameLabel: 'Nama',
     variantLabel: 'Varian',
     variantPlaceholder: 'Pilih varian',
     dozensLabel: 'Jumlah (lusin)',
-    submit: 'Buka WhatsApp pengelola',
     submitting: 'Menyiapkan pesan…',
     previewLabel: 'Pratinjau pesan',
     previewEmpty: 'Pratinjau pesan akan muncul di sini setelah formulir dikirim.',
     copyFallback: 'Salin pesan',
     copied: 'Pesan disalin.',
     copyManualHint: 'Pesan belum bisa disalin otomatis. Pilih teks pratinjau lalu salin manual.',
-    statusReady: 'Pesan disiapkan. Jika WhatsApp tidak terbuka, salin pesannya.',
+    statusReady: 'Pesan disiapkan. Jika WhatsApp tidak terbuka, salin pesannya atau klik Buka WhatsApp.',
     openBlocked:
-      'Jendela WhatsApp tidak terbuka. Salin pesan di bawah, lalu kirim ke pengelola dari WhatsApp Anda.',
+      'Jendela WhatsApp tidak terbuka otomatis. Salin pesan di bawah atau klik tombol Buka WhatsApp.',
     orderRefLabel: 'Nomor pesanan',
     variantsLoading: 'Memuat daftar varian…',
     variantsError: 'Daftar varian belum bisa dimuat.',
     retry: 'Coba lagi',
     serverInvalid: 'Ada isian yang perlu diperbaiki. Periksa kembali kolom yang ditandai.',
+    serverRateLimit: 'Terlalu banyak pengiriman dalam waktu singkat. Mohon tunggu sebentar lalu coba lagi.',
     serverWaUnconfigured:
       'Nomor WhatsApp pengelola belum diatur di server. Coba lagi nanti atau hubungi kami lewat Shopee.',
     serverGeneric: 'Pesanan belum bisa dikirim. Periksa koneksi, lalu coba lagi.',
-    // Teks persetujuan privasi & disclaimer (UU PDP No. 27/2022) — redaksi final dapat disesuaikan oleh Arizal
+    // Pemberitahuan privasi & persetujuan eksplisit sesuai UU PDP No. 27/2022
     consentLabel:
-      'Saya menyetujui data yang diisi (nama, varian, dan jumlah lusin) digunakan untuk menyusun pesan pemesanan partai besar ke WhatsApp pengelola Afitria Socks.',
+      'Saya menyetujui data yang diisi (nama, varian, dan jumlah lusin) dicatat pada log pesanan Afitria Socks untuk menyusun pesan partai besar ke WhatsApp pengelola.',
     consentDisclaimer:
-      'Website ini hanya membantu penyusunan pesan dan tidak menyimpan nomor telepon atau memproses pembayaran. Konfirmasi ketersediaan, harga grosir, dan transaksi dilakukan langsung dengan pengelola.',
+      'Sesuai UU PDP No. 27/2022, server hanya mencatat nama, varian, jumlah lusin, skor prioritas lead, dan waktu persetujuan untuk tindak lanjut pesanan—tanpa menyimpan nomor telepon Anda atau memproses pembayaran. Untuk koreksi/penghapusan data, hubungi pengelola melalui WhatsApp resmi atau chat Shopee afitria89.',
     consentError: 'Harap centang kotak persetujuan privasi terlebih dahulu.',
     fieldErrors: {
       name: 'Nama minimal 2 karakter.',
+      nameMax: 'Nama maksimal 60 karakter dan tidak boleh memuat baris baru.',
       variantId: 'Pilih salah satu varian.',
       dozens: 'Jumlah lusin harus angka 1 sampai 500.',
     },
   },
   footer: {
-    addressTitle: 'Alamat workshop',
-    contactTitle: 'Kanal',
-    shopeeLabel: 'Buka etalase Shopee afitria89',
-    sourceNote: 'Data katalog berasal dari etalase publik Shopee afitria89.',
-    rights: 'Afitria Socks, Babelan, Kabupaten Bekasi.',
+    privacyTitle: 'Pemberitahuan Privasi & Sumber Data (UU PDP No. 27/2022):',
+    privacyNotice:
+      'Formulir partai besar mencatat nama, varian, jumlah lusin, skor prioritas, dan waktu persetujuan ke log pesanan server untuk meneruskan permintaan ke pengelola. Pertanyaan pada Afitria AI disamarkan (masking nomor telepon, NIK, dan email) sebelum diproses dan dicatat demi evaluasi kualitas layanan. Data katalog bersumber dari etalase publik Shopee afitria89. Permintaan koreksi atau penghapusan data dapat diajukan langsung kepada pengelola Afitria Socks.',
   },
 } as const

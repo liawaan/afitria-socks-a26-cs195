@@ -11,16 +11,19 @@ type Fact = {
 };
 
 /**
- * Store numbers for the dashboard surface. The numbers are not invented here: they come from
- * design/data/store-facts.json (computed from the Shopee harvest) and every metric carries the
- * note and source line so the UI can show how each one was obtained.
+ * Store numbers for the website & dashboard surface. Derived from data/products.csv
+ * (sock-only items) via design/data/store-facts.json. Unverified placeholders are omitted
+ * unless explicitly requested via ?includeUnverified=true.
  */
 export function statsRouter(): Router {
   const router = Router();
 
-  router.get('/stats', (_req, res) => {
+  router.get('/stats', (req, res) => {
     const verified = (facts.verified as Fact[]).map((f) => ({ ...f, verified: true }));
-    const unverified = ((facts.unverified ?? []) as Fact[]).map((f) => ({ ...f, verified: false }));
+    const includeUnverified = req.query.includeUnverified === 'true' || facts.showUnverified === true;
+    const unverified = includeUnverified
+      ? ((facts.unverified ?? []) as Fact[]).map((f) => ({ ...f, verified: false }))
+      : [];
 
     res.json({
       store: facts.store,

@@ -8,23 +8,87 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 from sklearn.pipeline import Pipeline, FeatureUnion
 from sklearn.base import TransformerMixin
-from sklearn.pipeline import Pipeline, FeatureUnion
-from sklearn.base import TransformerMixin
-from sklearn.model_selection import train_test_split, GridSearchCV
+from sklearn.model_selection import GroupKFold, train_test_split
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
+from sklearn.multiclass import OneVsRestClassifier
+from sklearn.preprocessing import MultiLabelBinarizer
 from sklearn.svm import LinearSVC
-from sklearn.calibration import CalibratedClassifierCV
 from sklearn.metrics import classification_report, confusion_matrix, f1_score, accuracy_score
+from app.intent_model import MultiLabelIntentModel
 from app.preprocess import clean_text
 from pathlib import Path
-from typing import cast
+from typing import TypedDict, cast
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_PATH = BASE_DIR / "data" / "class_intent.csv"
 LABELS_PATH = BASE_DIR / "ai-service" / "intent_labels.json"
 MODEL_DIR = BASE_DIR / "ai-service" / "models"
 MODEL_PATH = os.path.join(MODEL_DIR, "intent_model.joblib")
+
+
+class MultiLabelRecord(TypedDict):
+    text: str
+    labels: list[str]
+
+
+def build_multilabel_training_data(
+    texts: pd.Series,
+    labels: pd.Series,
+    combination_count: int = 2000,
+    random_state: int = 42,
+) -> tuple[list[str], list[list[str]]]:
+    records: list[MultiLabelRecord] = [
+        {"text": str(text), "labels": [str(label)]}
+        for text, label in zip(texts, labels)
+    ]
+    augmented_records = list(records)
+    rng = random.Random(random_state)
+
+    for _ in range(combination_count):
+        item1 = rng.choice(records)
+        item2 = rng.choice(records)
+        if item1["labels"][0] != item2["labels"][0]:
+            combined_labels = sorted(set(item1["labels"] + item2["labels"]))
+            augmented_records.append(
+                {
+                    "text": f"{item1['text']} dan {item2['text']}",
+                    "labels": combined_labels,
+                }
+            )
+
+    return (
+        [record["text"] for record in augmented_records],
+        [record["labels"] for record in augmented_records],
+    )
+
+
+def expected_calibration_error(
+    y_true: np.ndarray,
+    y_probability: np.ndarray,
+    n_bins: int = 10,
+) -> float:
+    if y_true.shape != y_probability.shape:
+        raise ValueError("y_true and y_probability must have the same shape")
+    if n_bins < 1:
+        raise ValueError("n_bins must be at least 1")
+
+    targets = np.asarray(y_true, dtype=float).ravel()
+    probabilities = np.asarray(y_probability, dtype=float).ravel()
+    edges = np.linspace(0.0, 1.0, n_bins + 1)
+    ece = 0.0
+    for bin_index in range(n_bins):
+        lower, upper = edges[bin_index], edges[bin_index + 1]
+        if bin_index == 0:
+            in_bin = (probabilities >= lower) & (probabilities <= upper)
+        else:
+            in_bin = (probabilities > lower) & (probabilities <= upper)
+        if in_bin.any():
+            ece += in_bin.mean() * abs(
+                targets[in_bin].mean() - probabilities[in_bin].mean()
+            )
+    return float(ece)
+
 
 def main():
     # Read data
@@ -158,42 +222,121 @@ def main():
 
         return pd.Series(aug_texts), pd.Series(aug_labels)
 
-    X_train_aug, y_train_aug = build_augmented_train_set(X_train, y_train)
-    train_df = pd.DataFrame({"text": X_train_aug, "intent": y_train_aug}).drop_duplicates()
-    X_train_augmented = train_df["text"].apply(clean_text)
-    y_train_augmented = train_df["intent"]
+    mlb = MultiLabelBinarizer(classes=sorted(y_train.unique()))
+    mlb.fit([[str(label)] for label in y_train.unique()])
+
+    def prepare_training_data(
+        source_texts: pd.Series,
+        source_labels: pd.Series,
+    ) -> tuple[np.ndarray, np.ndarray]:
+        augmented_texts, augmented_labels = build_augmented_train_set(
+            source_texts, source_labels
+        )
+        single_label_df = pd.DataFrame(
+            {"text": augmented_texts, "intent": augmented_labels}
+        ).drop_duplicates()
+        pair_texts, pair_labels = build_multilabel_training_data(
+            source_texts, source_labels
+        )
+        texts = single_label_df["text"].apply(clean_text).tolist()
+        label_sets = [[str(label)] for label in single_label_df["intent"]]
+        texts.extend(clean_text(text) for text in pair_texts[len(source_texts):])
+        label_sets.extend(pair_labels[len(source_texts):])
+        return np.asarray(texts, dtype=str), mlb.transform(label_sets)
+
+    X_train_augmented, y_train_augmented = prepare_training_data(X_train, y_train)
 
     # Membersihkan data uji
     X_test = X_test.apply(clean_text)
+    with open(LABELS_PATH, "r", encoding="utf-8") as f:
+        label_config = json.load(f)
+    threshold = float(label_config["confidence_threshold"])
 
     print(f"Jumlah data training asli       : {len(X_train)}")
-    print(f"Jumlah data training teraugmentasi: {len(X_train_aug)}")
-    print(f"Jumlah data training teraugmentasi: {len(X_train_aug)}")
+    print(f"Jumlah data training teraugmentasi: {len(X_train_augmented)}")
 
-    # Membangun vectorizer untuk fitur TF-IDF dengan n-gram kata dan karakter
-    vectorizer = FeatureUnion([
-        ("word", cast(TransformerMixin, TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True, max_features=3000))),
-        ("char", cast(TransformerMixin, TfidfVectorizer(ngram_range=(3, 5), min_df=3, sublinear_tf=True, analyzer='char_wb', max_features=3000)))
-    ])
+    def make_classifier() -> OneVsRestClassifier:
+        vectorizer = FeatureUnion([
+            ("word", cast(TransformerMixin, TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True, max_features=3000))),
+            ("char", cast(TransformerMixin, TfidfVectorizer(ngram_range=(3, 5), min_df=3, sublinear_tf=True, analyzer='char_wb', max_features=3000)))
+        ])
+        pipeline = Pipeline([
+            ("tfidf", vectorizer),
+            ("classifier", LinearSVC(C=0.5, random_state=42))
+        ])
+        return OneVsRestClassifier(pipeline)
 
-    # Membangun pipeline klasifikasi SVM dengan kalibrasi probabilitas untuk prediksi probabilitas confidence
-    pipeline = Pipeline([
-        ("tfidf", vectorizer),
-        ("classifier", LinearSVC(C=0.5, random_state=42))
-    ])
-    
-    calibrated_svm = CalibratedClassifierCV(estimator=pipeline, method='sigmoid', cv=3)
-    calibrated_svm = CalibratedClassifierCV(estimator=pipeline, method='sigmoid', cv=3)
-    calibrated_svm.fit(X_train_augmented.to_numpy(dtype=str), y_train_augmented)
+    # Calibrate on out-of-fold predictions from original examples; generated
+    # variants are built only from each fold's training partition.
+    groups = X_train.apply(lambda text: clean_text(str(text)))
+    n_splits = min(5, int(groups.nunique()))
+    if n_splits < 2:
+        raise ValueError("GroupKFold calibration requires at least two unique text groups")
+
+    group_kfold = GroupKFold(n_splits=n_splits)
+    oof_scores = np.full((len(X_train), len(mlb.classes_)), np.nan)
+    clean_train_texts = X_train.apply(clean_text).to_numpy(dtype=str)
+    for fold_index, (fit_indices, validation_indices) in enumerate(
+        group_kfold.split(X_train, y_train, groups=groups),
+        start=1,
+    ):
+        fold_texts, fold_labels = prepare_training_data(
+            X_train.iloc[fit_indices], y_train.iloc[fit_indices]
+        )
+        fold_classifier = make_classifier()
+        fold_classifier.fit(fold_texts, fold_labels)
+        fold_scores = np.asarray(
+            fold_classifier.decision_function(clean_train_texts[validation_indices])
+        )
+        if fold_scores.ndim == 1:
+            fold_scores = fold_scores.reshape(-1, 1)
+        oof_scores[validation_indices] = fold_scores
+        print(
+            f"GroupKFold calibration fold {fold_index}/{n_splits}: "
+            f"train={len(fit_indices)}, validation={len(validation_indices)}"
+        )
+
+    if np.isnan(oof_scores).any():
+        raise RuntimeError("GroupKFold did not produce out-of-fold scores for every row")
+
+    calibrators = [
+        LogisticRegression(max_iter=1000).fit(
+            oof_scores[:, class_index].reshape(-1, 1),
+            (y_train.to_numpy() == label).astype(int),
+        )
+        for class_index, label in enumerate(mlb.classes_)
+    ]
+
+    final_classifier = make_classifier()
+    final_classifier.fit(X_train_augmented, y_train_augmented)
+    multilabel_model = MultiLabelIntentModel(
+        final_classifier, mlb.classes_, calibrators
+    )
+
+    def predict_primary(texts: pd.Series | np.ndarray) -> np.ndarray:
+        probabilities = multilabel_model.predict_proba(np.asarray(texts, dtype=str))
+        return mlb.classes_[probabilities.argmax(axis=1)]
+
+    def predict_multilabel(texts: pd.Series | np.ndarray) -> np.ndarray:
+        probabilities = multilabel_model.predict_proba(np.asarray(texts, dtype=str))
+        predictions = probabilities >= threshold
+        empty_rows = ~predictions.any(axis=1)
+        predictions[empty_rows, probabilities[empty_rows].argmax(axis=1)] = True
+        return predictions
 
     # Mengevaluasi model pada data uji
-    y_test_pred_svm = calibrated_svm.predict(X_test)
-    y_proba_svm = calibrated_svm.predict_proba(X_test)
+    y_proba_svm = multilabel_model.predict_proba(X_test.to_numpy(dtype=str))
+    y_test_multilabel = mlb.transform([[str(label)] for label in y_test])
+    y_test_pred_svm = mlb.classes_[y_proba_svm.argmax(axis=1)]
 
     # Menampilkan metrik evaluasi
     print("\n=== EVALUASI MODEL PADA DATA UJI ===")
     print(f"Accuracy      : {accuracy_score(y_test, y_test_pred_svm):.4f}")
     print(f"Macro F1-Score: {f1_score(y_test, y_test_pred_svm, average='macro'):.4f}\n")
+    print(
+        f"Expected Calibration Error (10-bin, multilabel): "
+        f"{expected_calibration_error(y_test_multilabel, y_proba_svm):.4f}"
+    )
     print(classification_report(y_test, y_test_pred_svm))
 
     # Menampilkan confusion matrix
@@ -212,9 +355,6 @@ def main():
     plt.close()
 
     # Menampilkan hasil prediksi dengan confidence
-    with open(LABELS_PATH, "r", encoding="utf-8") as f:
-        label_config = json.load(f)
-    threshold = float(label_config["confidence_threshold"])
     max_probas = np.max(y_proba_svm, axis=1)
     hasil_df = pd.DataFrame({
         "text": X_test.values,
@@ -226,16 +366,16 @@ def main():
     print(hasil_df.head(15))
 
     # Analisis train-test gap untuk mendeteksi overfitting
-    train_aug_preds = calibrated_svm.predict(X_train_augmented.to_numpy(dtype=str))
+    train_aug_preds = predict_multilabel(X_train_augmented)
     train_aug_acc = accuracy_score(y_train_augmented, train_aug_preds)
-    train_aug_f1 = f1_score(y_train_augmented, train_aug_preds, average="macro")
+    train_aug_f1 = f1_score(y_train_augmented, train_aug_preds, average="micro")
 
     X_train_orig_clean = X_train.apply(clean_text)
-    train_orig_preds = calibrated_svm.predict(X_train_orig_clean.to_numpy(dtype=str))
+    train_orig_preds = predict_primary(X_train_orig_clean)
     train_orig_acc = accuracy_score(y_train, train_orig_preds)
     train_orig_f1 = f1_score(y_train, train_orig_preds, average="macro")
 
-    test_preds = calibrated_svm.predict(X_test.to_numpy(dtype=str))
+    test_preds = predict_primary(X_test)
     test_acc = accuracy_score(y_test, test_preds)
     test_f1 = f1_score(y_test, test_preds, average="macro")
 
@@ -244,37 +384,47 @@ def main():
 
     print("=== ANALISIS TRAIN-TEST GAP ===")
     print(f"Train (Asli) Accuracy : {train_orig_acc:.4f} | Macro F1: {train_orig_f1:.4f}")
-    print(f"Train (Aug)  Accuracy : {train_aug_acc:.4f} | Macro F1: {train_aug_f1:.4f}")
+    print(f"Train (Aug) Exact Match: {train_aug_acc:.4f} | Micro F1: {train_aug_f1:.4f}")
     print(f"Test (Murni) Accuracy : {test_acc:.4f} | Macro F1: {test_f1:.4f}")
     print(f"Accuracy Gap          : {acc_gap:.4f} ({acc_gap * 100:.2f}%)")
     print(f"Macro F1 Gap          : {f1_gap:.4f} ({f1_gap * 100:.2f}%)")
 
-    train_aug_preds = calibrated_svm.predict(X_train_augmented.to_numpy(dtype=str))
-    train_aug_acc = accuracy_score(y_train_augmented, train_aug_preds)
-    train_aug_f1 = f1_score(y_train_augmented, train_aug_preds, average="macro")
+    query_uji_akhir = [
+    # === 5 SINGLE INTENT ===
+    "apakah ada stok untuk kaos kaki warna putih polos?", # stock_check
+    "tolong batalkan saja pesanan saya yang nomor 54321", # cancel_order
+    "bagaimana cara saya melakukan pembayaran via transfer bank?", # payment_info
+    "berapa lama waktu pengiriman paket ke area Surabaya?", # shipping_info
+    "saya mau beli eceran kaos kaki jempol dua pasang", # beli_eceran
 
-    X_train_orig_clean = X_train.apply(clean_text)
-    train_orig_preds = calibrated_svm.predict(X_train_orig_clean.to_numpy(dtype=str))
-    train_orig_acc = accuracy_score(y_train, train_orig_preds)
-    train_orig_f1 = f1_score(y_train, train_orig_preds, average="macro")
+    # === 10 MULTI-LABEL INTENT (TANPA TYPO) ===
+    "halo selamat pagi, apakah produk kaos kaki olahraga ini masih ready?", # greeting_chitchat & stock_check
+    "apakah bisa kirim pakai gosend hari ini dan sekalian saya mau tanya ongkir ke Jakarta Barat", # shipping_info (double confirmation)
+    "bisa beli grosir untuk reseller? dapat potongan harga berapa ya admin?", # order_grosir & tanya_product
+    "saya mau komplain barang yang dikirim rusak, mohon info cara retur dan pengembalian dana", # complain_return
+    "halo admin, tolong batalkan pesanan saya karena salah memilih metode pembayaran", # greeting_chitchat, cancel_order & payment_info
+    "apakah ada kaos kaki ukuran anak-anak dan bisa bayar di tempat atau COD?", # tanya_product & payment_info
+    "saya ingin memesan grosir dalam jumlah banyak sekaligus menanyakan status pengiriman resi saya", # order_grosir & shipping_info
+    "halo kak, terima kasih banyak atas bantuannya, sangat ramah sekali responnya!", # greeting_chitchat
+    "apakah bumi itu memiliki atmosfer pelindung yang tebal?", # out_of_scope
+    "saya mau membatalkan pesanan ini dan mengajukan komplain karena barang tidak kunjung sampai", # cancel_order, complain_return & shipping_info
 
-    test_preds = calibrated_svm.predict(X_test.to_numpy(dtype=str))
-    test_acc = accuracy_score(y_test, test_preds)
-    test_f1 = f1_score(y_test, test_preds, average="macro")
+    # === 5 MULTI-LABEL INTENT (DENGAN TYPO) ===
+    "halo min, brgny ready gk? sy bwt pesenny kirimnya pake gosend besok ya", # greeting_chitchat, stock_check & shipping_info
+    "batalin pesanan sy min, sekalian gmn cara refund balikin uang sy tdg tf lewat gopay", # cancel_order, complain_return & payment_info
+    "permisi kak mau tny hargany dapet diskon klu ambil grosiran bwt reseller banyak", # greeting_chitchat, order_grosir & tanya_product
+    "nyampe jkt kirimnya pake jne brp hari ya? bs bayar cod tdk ya admin", # shipping_info & payment_info
+    "balikin uang sy, brgny robek parah ini sy mau retur komplain fast respon ya" # complain_return
+    ]
 
-    acc_gap = train_orig_acc - test_acc
-    f1_gap = train_orig_f1 - test_f1
-
-    print("=== ANALISIS TRAIN-TEST GAP ===")
-    print(f"Train (Asli) Accuracy : {train_orig_acc:.4f} | Macro F1: {train_orig_f1:.4f}")
-    print(f"Train (Aug)  Accuracy : {train_aug_acc:.4f} | Macro F1: {train_aug_f1:.4f}")
-    print(f"Test (Murni) Accuracy : {test_acc:.4f} | Macro F1: {test_f1:.4f}")
-    print(f"Accuracy Gap          : {acc_gap:.4f} ({acc_gap * 100:.2f}%)")
-    print(f"Macro F1 Gap          : {f1_gap:.4f} ({f1_gap * 100:.2f}%)")
+    print("=== PENGUJIAN AKHIR MODEL MULTI-LABEL SVM TERBAIK ===\n")
+    for q in query_uji_akhir:
+        predicted = predict_multilabel(pd.Series([clean_text(q)]))[0]
+        print(f"{q} -> {mlb.classes_[predicted].tolist()}")
 
     # Menyimpan model terlatih ke file
     os.makedirs(MODEL_DIR, exist_ok=True)
-    joblib.dump(calibrated_svm, MODEL_PATH)
+    joblib.dump(multilabel_model, MODEL_PATH)
     
 if __name__ == "__main__":
     main()

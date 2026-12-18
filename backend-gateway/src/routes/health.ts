@@ -4,7 +4,7 @@ import { config } from '../config';
 async function aiServiceState(): Promise<'up' | 'down' | 'unknown'> {
   if (config.ai.mode === 'mock') return 'unknown';
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 1000);
+  const timer = setTimeout(() => controller.abort(), config.ai.healthTimeoutMs);
   try {
     const res = await fetch(`${config.ai.url}/health`, { signal: controller.signal });
     return res.ok ? 'up' : 'down';

@@ -9,23 +9,33 @@ export type RateLimitOptions = {
   windowMs: number;
   max: number;
   now?: () => Date;
+  maxTrackedIps?: number;
 };
 
 /**
- * In-memory per-IP fixed-window rate limiter for public assistant endpoints.
+ * In-memory per-IP fixed-window rate limiter for public gateway endpoints.
  * Scoped per middleware instance so each createApp() in tests starts clean.
+ * Bounds memory with expired sweep + oldest-entry eviction cap.
  */
-export function createRateLimiter({ windowMs, max, now = () => new Date() }: RateLimitOptions) {
+export function createRateLimiter({
+  windowMs,
+  max,
+  now = () => new Date(),
+  maxTrackedIps = 1_000,
+}: RateLimitOptions) {
   const buckets = new Map<string, Bucket>();
 
   return (req: Request, res: Response, next: NextFunction) => {
     const currentMs = now().getTime();
     const key = req.ip || req.socket.remoteAddress || 'unknown';
 
-    // Opportunistic cleanup to keep memory bounded under high unique-IP traffic.
-    if (buckets.size > 1_000) {
+    if (buckets.size >= maxTrackedIps && !buckets.has(key)) {
       for (const [ip, entry] of buckets) {
         if (entry.resetAt <= currentMs) buckets.delete(ip);
+      }
+      if (buckets.size >= maxTrackedIps) {
+        const oldestKey = buckets.keys().next().value;
+        if (oldestKey !== undefined) buckets.delete(oldestKey);
       }
     }
 

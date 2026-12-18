@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { site } from '../data/site'
 import { api } from '../lib/api'
+import type { ApiError } from '../lib/api'
 import { appendAnswer, appendError, nextMessages } from '../lib/chat'
 import type { ChatMessage } from '../lib/chat'
 
@@ -25,6 +26,9 @@ interface AssistantWidgetProps {
 export default function AssistantWidget({ open: controlledOpen, onOpenChange }: AssistantWidgetProps = {}) {
   const [internalOpen, setInternalOpen] = useState(false)
   const open = controlledOpen ?? internalOpen
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const wasOpenRef = useRef(false)
+
   const setOpen = useCallback(
     (next: boolean | ((current: boolean) => boolean)) => {
       const resolved = typeof next === 'function' ? next(open) : next
@@ -36,6 +40,7 @@ export default function AssistantWidget({ open: controlledOpen, onOpenChange }: 
     },
     [open, onOpenChange],
   )
+
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [input, setInput] = useState('')
   const [pending, setPending] = useState(false)
@@ -45,13 +50,20 @@ export default function AssistantWidget({ open: controlledOpen, onOpenChange }: 
   const lastQuery = useRef('')
 
   useEffect(() => {
-    if (!open) return
-    inputRef.current?.focus()
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') setOpen(false)
+    if (open) {
+      wasOpenRef.current = true
+      inputRef.current?.focus()
+      function onKeyDown(event: KeyboardEvent) {
+        if (event.key === 'Escape') setOpen(false)
+      }
+      window.addEventListener('keydown', onKeyDown)
+      return () => window.removeEventListener('keydown', onKeyDown)
     }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
+    if (wasOpenRef.current) {
+      wasOpenRef.current = false
+      triggerRef.current?.focus()
+    }
+    return undefined
   }, [open, setOpen])
 
   useEffect(() => {
@@ -71,8 +83,15 @@ export default function AssistantWidget({ open: controlledOpen, onOpenChange }: 
     try {
       const answer = await api.ask(question)
       setMessages((history) => appendAnswer(history, answer))
-    } catch {
-      setMessages((history) => appendError(history, site.asisten.errorPrefix))
+    } catch (err) {
+      const status = (err as ApiError).status
+      const prefix =
+        status === 429
+          ? site.asisten.errorRateLimit
+          : status === 400
+            ? site.asisten.errorInvalid
+            : site.asisten.errorPrefix
+      setMessages((history) => appendError(history, prefix))
       setFailed(true)
     } finally {
       setPending(false)
@@ -84,14 +103,38 @@ export default function AssistantWidget({ open: controlledOpen, onOpenChange }: 
     void ask(input, true)
   }
 
-  function fillSample(question: string) {
-    setInput(question)
-    inputRef.current?.focus()
+  function sendQuickQuestion(question: string) {
+    void ask(question, true)
   }
 
   function actionsFor(message: ChatMessage) {
     if (message.role !== 'assistant' || !message.action) return null
     const shopeeUrl = message.links?.shopee ?? site.links.shopee
+    const secondaryIntents = message.intents ?? []
+    const wantsShopee = secondaryIntents.includes('beli_eceran')
+    const wantsForm = secondaryIntents.includes('order_grosir')
+
+    if (message.action === 'answer') {
+      if (!wantsShopee && !wantsForm) return null
+      return (
+        <div className="chat-bubble__actions">
+          {wantsShopee && (
+            <a className="btn btn--secondary chat-mini-btn" href={shopeeUrl} target="_blank" rel="noopener noreferrer">
+              {site.asisten.actionShopee}
+            </a>
+          )}
+          {wantsForm && (
+            <button
+              type="button"
+              className="btn btn--primary chat-mini-btn"
+              onClick={() => goToWholesaleForm(() => setOpen(false))}
+            >
+              {site.asisten.actionForm}
+            </button>
+          )}
+        </div>
+      )
+    }
 
     if (message.action === 'shopee') {
       return (
@@ -99,6 +142,15 @@ export default function AssistantWidget({ open: controlledOpen, onOpenChange }: 
           <a className="btn btn--secondary chat-mini-btn" href={shopeeUrl} target="_blank" rel="noopener noreferrer">
             {site.asisten.actionShopee}
           </a>
+          {wantsForm && (
+            <button
+              type="button"
+              className="btn btn--primary chat-mini-btn"
+              onClick={() => goToWholesaleForm(() => setOpen(false))}
+            >
+              {site.asisten.actionForm}
+            </button>
+          )}
         </div>
       )
     }
@@ -113,6 +165,11 @@ export default function AssistantWidget({ open: controlledOpen, onOpenChange }: 
           >
             {site.asisten.actionForm}
           </button>
+          {wantsShopee && (
+            <a className="btn btn--secondary chat-mini-btn" href={shopeeUrl} target="_blank" rel="noopener noreferrer">
+              {site.asisten.actionShopee}
+            </a>
+          )}
         </div>
       )
     }
@@ -123,19 +180,19 @@ export default function AssistantWidget({ open: controlledOpen, onOpenChange }: 
           <button
             type="button"
             className="btn btn--secondary chat-mini-btn"
-            onClick={() => fillSample(site.asisten.sampleQuestions[0])}
+            onClick={() => sendQuickQuestion(site.asisten.sampleQuestions[0])}
           >
-            Tanya Produk
+            {site.asisten.actionClarifyProduct}
           </button>
           <a className="btn btn--secondary chat-mini-btn" href={shopeeUrl} target="_blank" rel="noopener noreferrer">
-            Beli Eceran (Shopee)
+            {site.asisten.actionClarifyShopee}
           </a>
           <button
             type="button"
             className="btn btn--primary chat-mini-btn"
             onClick={() => goToWholesaleForm(() => setOpen(false))}
           >
-            Pesan Partai Besar
+            {site.asisten.actionClarifyWholesale}
           </button>
         </div>
       )
@@ -147,7 +204,7 @@ export default function AssistantWidget({ open: controlledOpen, onOpenChange }: 
         <div className="chat-bubble__actions">
           {waUrl ? (
             <a className="btn btn--primary chat-mini-btn" href={waUrl} target="_blank" rel="noopener noreferrer">
-              Hubungi Admin via WhatsApp
+              {site.asisten.actionHandoffWa}
             </a>
           ) : (
             <button
@@ -155,10 +212,10 @@ export default function AssistantWidget({ open: controlledOpen, onOpenChange }: 
               className="btn btn--primary chat-mini-btn"
               onClick={() => goToWholesaleForm(() => setOpen(false))}
             >
-              Isi Form Hubungi Pengelola
+              {site.asisten.actionHandoffFallback}
             </button>
           )}
-          <span className="chat-handoff-hours">Jam layanan: Senin–Sabtu, 08.00–16.00 WIB</span>
+          <span className="chat-handoff-hours">{site.asisten.handoffHours}</span>
         </div>
       )
     }
@@ -169,7 +226,7 @@ export default function AssistantWidget({ open: controlledOpen, onOpenChange }: 
           <button
             type="button"
             className="btn btn--secondary chat-mini-btn"
-            onClick={() => fillSample(site.asisten.sampleQuestions[0])}
+            onClick={() => sendQuickQuestion(site.asisten.sampleQuestions[0])}
           >
             {site.asisten.actionSpecs}
           </button>
@@ -191,9 +248,10 @@ export default function AssistantWidget({ open: controlledOpen, onOpenChange }: 
   }
 
   return (
-    <div className="fab-root" aria-label="Akses cepat Afitria AI">
+    <div className="fab-root" role="region" aria-label="Akses cepat Afitria AI">
       {open && (
         <section
+          id="afitria-ai-dialog"
           className="chat-popup"
           role="dialog"
           aria-modal="false"
@@ -216,20 +274,31 @@ export default function AssistantWidget({ open: controlledOpen, onOpenChange }: 
               </span>
               <div>
                 <h2 id="afitria-ai-title" className="chat-popup__title">
-                  Afitria AI
+                  {site.asisten.title}
                 </h2>
-                <p className="chat-popup__sub">Asisten informasi produk</p>
+                <p className="chat-popup__sub">{site.asisten.subtitle}</p>
               </div>
             </div>
-            <button
-              type="button"
-              className="chat-popup__close"
-              aria-label="Tutup chat Afitria AI"
-              onClick={() => setOpen(false)}
-            >
-              ×
-            </button>
+            <div className="chat-popup__header-actions">
+              <button
+                type="button"
+                className="chat-popup__admin-btn"
+                onClick={() => sendQuickQuestion('Hubungi admin Afitria Socks')}
+              >
+                {site.asisten.adminShortcut}
+              </button>
+              <button
+                type="button"
+                className="chat-popup__close"
+                aria-label="Tutup chat Afitria AI"
+                onClick={() => setOpen(false)}
+              >
+                ×
+              </button>
+            </div>
           </div>
+
+          <p className="chat-popup__disclaimer">{site.asisten.disclaimer}</p>
 
           <div
             ref={bodyRef}
@@ -241,8 +310,8 @@ export default function AssistantWidget({ open: controlledOpen, onOpenChange }: 
             {messages.length === 0 && !pending ? (
               <div className="chat-popup__welcome">
                 <p className="chat-bubble chat-bubble--bot">
-                  Halo! Saya Afitria AI. Tanya seputar bahan nilon, ukuran, harga eceran, atau
-                  pesanan partai besar kaos kaki Afitria Socks.
+                  Halo! Saya Afitria AI. Tanya seputar bahan, ukuran, harga eceran, atau pesanan
+                  partai besar kaos kaki Afitria Socks.
                 </p>
                 <p className="chat-popup__sample-label">{site.asisten.sampleLabel}</p>
                 <div className="chat-popup__chips">
@@ -251,7 +320,7 @@ export default function AssistantWidget({ open: controlledOpen, onOpenChange }: 
                       key={question}
                       type="button"
                       className="widget-chip chat-popup__chip"
-                      onClick={() => fillSample(question)}
+                      onClick={() => sendQuickQuestion(question)}
                     >
                       {question}
                     </button>
@@ -260,9 +329,9 @@ export default function AssistantWidget({ open: controlledOpen, onOpenChange }: 
               </div>
             ) : (
               <ol className="chat-popup__list">
-                {messages.map((message, index) => (
+                {messages.map((message) => (
                   <li
-                    key={`${message.role}-${index}`}
+                    key={message.id}
                     className={
                       message.role === 'user'
                         ? 'chat-popup__item chat-popup__item--user'
@@ -276,7 +345,15 @@ export default function AssistantWidget({ open: controlledOpen, onOpenChange }: 
                           : 'chat-bubble chat-bubble--bot'
                       }
                     >
+                      <span className="sr-only">
+                        {message.role === 'user'
+                          ? `${site.asisten.youLabel}: `
+                          : `${site.asisten.assistantLabel}: `}
+                      </span>
                       <p className="whitespace-pre-line">{message.text}</p>
+                      {message.degraded && (
+                        <span className="chat-bubble__degraded">{site.asisten.degradedBadge}</span>
+                      )}
                       {actionsFor(message)}
                     </div>
                   </li>
@@ -329,11 +406,13 @@ export default function AssistantWidget({ open: controlledOpen, onOpenChange }: 
 
       <div className="fab-dock">
         <button
+          ref={triggerRef}
           type="button"
           className={open ? 'fab-circle fab-circle--ai fab-trigger--open' : 'fab-ai-unified'}
           aria-expanded={open}
-          aria-label={open ? 'Sembunyikan chat Afitria AI' : 'Tanya Produk dengan Afitria AI'}
-          title={open ? 'Sembunyikan chat Afitria AI' : 'Tanya Produk dengan Afitria AI'}
+          aria-controls={open ? 'afitria-ai-dialog' : undefined}
+          aria-label={open ? 'Sembunyikan chat Afitria AI' : 'Punya pertanyaan? Klik di sini untuk Afitria AI'}
+          title={open ? 'Sembunyikan chat Afitria AI' : 'Punya pertanyaan? Klik di sini untuk Afitria AI'}
           onClick={() => setOpen((current) => !current)}
         >
           {open ? (
@@ -342,15 +421,9 @@ export default function AssistantWidget({ open: controlledOpen, onOpenChange }: 
             </span>
           ) : (
             <>
-              <span className="fab-ai-unified__label">Punya pertanyaan? klik disini</span>
+              <span className="fab-ai-unified__label">Punya pertanyaan? Klik di sini</span>
               <span className="fab-ai-unified__icon" aria-hidden="true">
-                <svg
-                  className="fab-ai-sparkle"
-                  width="22"
-                  height="22"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                >
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
                   <path
                     d="M12 2l2.1 6.1L20 10l-5.9 1.9L12 18l-2.1-6.1L4 10l5.9-1.9L12 2z"
                     fill="currentColor"

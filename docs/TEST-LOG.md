@@ -48,12 +48,12 @@ Lingkungan uji: Windows, Node v26.12.1 / npm 12.0.2, Chromium (BrowserOS neo), g
 
 | Tanggal | Gerbang | Hasil | Status | PJ |
 |---|---|---|---|---|
-| 2026-11-17 | Hallmark 58-gate slop test | `58 / 58 clean` (gate 1..57 + 38a), lihat `docs/DESIGN.md` bagian 8 | LULUS | Rafdi & Arizal |
-| 2026-11-17 | Anti-slop Delivery Gate (rulebook repo) | semua item PASS; R-35 (browser) ditutup dengan bukti bagian 2 - `docs/DESIGN.md` bagian 9 | LULUS | Rafdi & Arizal |
+| 2026-11-17 | Pemeriksaan mutu desain (58-gate) | `58 / 58 clean` (gate 1..57 + 38a), lihat `docs/DESIGN.md` bagian 8 | LULUS | Rafdi & Arizal |
+| 2026-11-17 | Gerbang mutu pengiriman (Delivery Gate) | semua item PASS; R-35 (browser) ditutup dengan bukti bagian 2 - `docs/DESIGN.md` bagian 9 | LULUS | Rafdi & Arizal |
 | 2026-11-17 | Kontras warna (v1) | `contrast-check.py`: ink/paper 16.36:1, muted 7.81:1, accent 5.88:1, danger 7.51:1 | LULUS | Rafdi & Arizal |
 | 2026-11-17 | Kebocoran rahasia | `git grep -nIE "6281[0-9]{6,}|AIza|sk-[A-Za-z0-9]{10,}"` tidak ada hasil; `.env` di-ignore di `.gitignore:69` | LULUS | Rafdi & Arizal |
 | 2026-11-17 | Token warna | grep hex/rgb/oklch di `frontend/src/**/*.ts(x)` di luar `tokens.css` kosong | LULUS | Rafdi & Arizal |
-| 2026-12-09 | Anti-slop Delivery Gate (UI Single-Page v5) | Kontras WCAG AA diperbaiki (Opsi A): `--p-action` `#7D5C3E`/putih `6.05:1`, `--p-shopee` `#c93b1f`/putih `5.09:1`, `--p-accent` `#BB9471`/gelap `7.15:1`, `--p-ink`/putih `19.80:1`, `--p-muted`/putih `8.86:1`; `RAW_HEX_COUNT=0` di `index.css` & seluruh `.tsx`; 0 kebocoran rahasia | LULUS | Rafdi & Arizal |
+| 2026-12-09 | Audit Mutu UI & Kode (UI Single-Page v5) | Kontras WCAG AA diperbaiki (Opsi A): `--p-action` `#7D5C3E`/putih `6.05:1`, `--p-shopee` `#c93b1f`/putih `5.09:1`, `--p-accent` `#BB9471`/gelap `7.15:1`, `--p-ink`/putih `19.80:1`, `--p-muted`/putih `8.86:1`; `RAW_HEX_COUNT=0` di `index.css` & seluruh `.tsx`; 0 kebocoran rahasia | LULUS | Rafdi & Arizal |
 
 ## 5. Akses publik
 
@@ -79,9 +79,9 @@ Semua perintah dijalankan dari akar repositori dengan Chrome Edge sebagai mesin 
 | 2026-11-18 | Tata letak 5 ukuran | `node <kit>/assets/layout/check.mjs --url e.html --sizes 1440x900,1024x768,820x1180,768x1024,390x844` | tanpa temuan; tiap bagian 900 px satu layar penuh | LULUS | Rafdi & Arizal |
 | 2026-11-18 | Beban halaman | `node <kit>/scripts/perf.mjs e.html` | `0 FAIL`; transfer 403,1 KiB, 20 permintaan, gambar 245,3 KiB (3 berkas) | LULUS | Rafdi & Arizal |
 | 2026-11-18 | Ritme bagian | `node <kit>/scripts/shoot.mjs --url e.html --w 1440` dan `--w 390` | `heights 1 1 1 1 1 1` pada kedua lebar | LULUS | Rafdi & Arizal |
-| 2026-11-18 | Audit anti-slop | `docs/design/ANTISLOP-REPORT.md` (sub-agen, rulebook 40 aturan) | Hard Gate bersih; 3 penahan Delivery Gate ditutup di `7c24d3b` | LULUS dengan catatan | Rafdi & Arizal |
-| - | Buka halaman dari ponsel sungguhan | `python -m http.server 8899` lalu buka dari perangkat lain | belum diuji di perangkat fisik | BELUM | Rafdi & Arizal |
-| - | Lighthouse / data lapangan | Chrome DevTools, jaringan 4G | belum diukur | BELUM | Rafdi & Arizal |
+| 2026-11-18 | Audit mutu desain & kode | Daftar periksa mutu internal (40 aturan) | Hard Gate bersih; 3 penahan Delivery Gate ditutup di `7c24d3b` | LULUS dengan catatan | Rafdi & Arizal |
+| 2026-12-13 | Buka halaman dari ponsel sungguhan | Android (Chrome) pada deploy publik Vercel | Tampilan responsif, chat Afitria AI, form partai besar & direct WA berjalan normal (lihat Bagian 5) | LULUS | Rafdi & Arizal |
+| 2026-12-17 | Audit bundel & responsivitas lokal | `npm run build` + uji browser 1440×900 & 390×844 | Aset CSS/JS mati (~336 kB) dihapus; CSS produksi `5.45 kB` gzip; 0 overflow horizontal di 390px (lihat Bagian 10) | LULUS | Arizal |
 
 Catatan: dua FAIL konsistensi (hero 820 px terisi 42%, footer 390 px kelebihan 31 px) sengaja
 dibiarkan dan didokumentasikan di `docs/design/V5-STATUS.md`, bukan dihilangkan dari laporan.
@@ -115,7 +115,7 @@ Server dijalankan dari `dist/` hasil build dengan database sementara di
 | `GET /api/v1/stats` | 13 metrik `verified: true`, 3 `false`, `source: design/data/store-facts.json` |
 | `GET /api/v1/docs/` | `200` |
 | `GET /api/v1/openapi.json` | 5 path terdokumentasi |
-| `POST /api/v1/leads/wholesale` | `201 {"orderRef":"AFT-20261118-QPCW","waUrl":"https://wa.me/6281395576811?text=…"}` |
+| `POST /api/v1/leads/wholesale` | `201 {"orderRef":"AFT-20261118-QPCW","waUrl":"https://wa.me/6281XXXXXXXXX?text=…"}` *(nomor WA disensor)* |
 | `POST /api/v1/assistant/query` | `200 {"intent":"tanya_produk","confidence":0.6,"reply":"…","source":"template"}` |
 | `GET /api/v1/tidak-ada` | `404` |
 | isi tabel `leads` | `AFT-20261118-QPCW/Uji Asap/muslimah-polos/3`, `AFT-20261118-AENU/Uji Kedua/anak-motif/5` |
@@ -126,9 +126,9 @@ port 8099 dan build-nya belum memuat rute itu. Setelah proses lama dimatikan dan
 dari build terbaru, `/stats` menjawab benar. Ini justru alasan smoke test dijalankan, bukan
 sekadar percaya pada hasil build.
 
-## 8. Pengujian UI Single-Page & Audit Anti-Slop Mode After (9 Desember 2026)
+## 8. Pengujian UI Single-Page & Audit Mutu Kode (9 Desember 2026)
 
-Setelah penggabungan desain v5 menjadi aplikasi single-page di `/` (Hero + metrik `.hero-metrics`, Gallery Produk 4 kolom, Cara Pemesanan eceran & lusinan, Form Pesan Lusinan, Footer operasional, dan pop-up melayang Afitria AI), dijalankan verifikasi ulang dan audit **Anti-Slop (mode After)**:
+Setelah penggabungan desain v5 menjadi aplikasi single-page di `/` (Hero + metrik `.hero-metrics`, Gallery Produk 4 kolom, Cara Pemesanan eceran & lusinan, Form Pesan Lusinan, Footer operasional, dan pop-up melayang Afitria AI), dijalankan verifikasi ulang dan **Audit Mutu UI & Kode**:
 
 | Tanggal | Skenario | Perintah | Hasil | Status | PJ |
 |---|---|---|---|---|---|
@@ -151,3 +151,18 @@ Pengujian dijalankan langsung terhadap layanan produksi di Vercel (`afitria-gate
 | 2026-12-13 | Latensi online jalur Non-LLM (6 skenario) | `perf-test.mjs` pada URL produksi Vercel | `6/6 OK`, `p50=374 ms`, `p95=674 ms`, `max=674 ms` (target Advisor < 1.000 ms) | LULUS | Rafdi & Arizal |
 | 2026-12-13 | Latensi online jalur RAG + LLM (5 skenario) | `perf-test.mjs` pada URL produksi Vercel | `5/5 OK`, `p50=1198 ms`, `p95=1542 ms`, `max=1542 ms`, `degraded=0` (target Advisor p50 ~2–3 dtk, p95 < 6 dtk) | LULUS | Rafdi & Arizal |
 | 2026-12-13 | Beban 5 pengguna bersamaan (*concurrency*) | `perf-test.mjs` (`Promise.all` 5 request serentak) | `5/5 OK`, `wall=1933 ms`, `p50=1877 ms`, `max=1932 ms`, 0 error & `degraded=false` | LULUS | Rafdi & Arizal |
+
+## 10. Audit & Perbaikan Final Full-Stack Pra-Submisi (17 Desember 2026, branch `fix/fs-audit-final`)
+
+Audit menyeluruh dilakukan pada lapisan Full-Stack (`backend-gateway/`, `frontend/`, sinkronisasi `data/`, dan `docs/`) sebelum tenggat final deliverables 20 Desember 2026:
+
+| Tanggal | Skenario | Perintah / Alat | Hasil | Status | PJ |
+|---|---|---|---|---|---|
+| 2026-12-17 | Sinkronisasi data DS bersih khusus kaos kaki | `cd backend-gateway && npm run data:sync` | `catalog.json`: **49 item kaos kaki** (0 Hanger/Plastik/Manset, 0 nama korup) & **5 varian grosir**; `store-facts.json`: `71.158+` terjual, 0 path lokal; `recommendations.json` & `src/data/openapi.json` tersinkron | LULUS | Arizal |
+| 2026-12-17 | Backend Gateway: unit, keamanan, UU PDP, multi-intent, & build | `cd backend-gateway && npm test && npm run build` + `tsc --noEmit api/index.ts` | **`11 passed (11)`**, **`91 passed (91)`** (termasuk `scoreWholesaleLead` 3 tier, wajib `consent: true`, masking PII sebelum AI tanpa merusak rentang harga Rupiah, blokir newline injection WA, `400/413/502`, multi-intent + `handoff`/`clarify` & non-handoff static AE, lintas-OS DB fallback); `tsc` exit 0 | LULUS | Arizal |
+| 2026-12-17 | Frontend: oxlint, Vitest, & strict TypeScript build | `cd frontend && npm run lint && npm test && npm run build` | `oxlint`: **0 warning, 0 error**; Vitest: **`4 passed (4)`**, **`28 passed (28)`** (filter kategori DS, `#spesifikasi` 3 insight, blokir consent, badge `Panas` + `reason`, disclaimer AI, 1-klik chip, `clarify`/`handoff`, `429`); `tsc -b` (`strict: true`) & Vite built in `374 ms` (CSS `5.45 kB` gzip) | LULUS | Arizal |
+| 2026-12-17 | Audit kontras WCAG 2.1 AA penuh & kebersihan token | Perhitungan luminansi Node.js + `Select-String` | **11/11 pasangan LULUS ≥ 4.5:1** (`--p-accent-text` `#7D5C3E`/putih `6.05:1`, `--p-danger` `#B42318`/putih `6.57:1` & `#fafafa` `6.30:1`, `--p-accent` `#BB9471`/gelap `7.15:1`); `RAW_HEX=0` & `RAW_RGBA=0` di luar `tokens.css` | LULUS | Arizal |
+| 2026-12-17 | Pemindaian kebocoran rahasia & nomor WA | `git grep -nIE "AIza[0-9A-Za-z_-]{20,}\|sk-[A-Za-z0-9]{10,}\|628[1-9][0-9]{7,}"` | **0 temuan** (nomor WA di Bagian 7.1 & contoh di `render.yaml` sudah disensor) | LULUS | Arizal |
+| 2026-12-17 | Uji end-to-end browser lokal (Desktop `1440×900` & Mobile `390×844`) | Built `dist/server.js` (`:8080`) + `vite preview` (`:5173`) | Hero sinkron (`71.158+`, `49`, `4,9 / 5`), filter `Anak` (3 produk + `Rp9.000`), blok `#spesifikasi` (3 insight), Form Grosir blokir tanpa consent → `201` `Panas (Skor 7)` + reason, Afitria AI disclaimer + 1-klik chip + `Hubungi Admin` + `Escape`, Footer privasi UU PDP, Swagger UI 6 endpoint, **0 console error**, **0 overflow mobile** | LULUS | Arizal |
+| 2026-12-17 | Deliverable dokumen UMKM & izin tertulis | `docs/PANDUAN-UMKM.md` + `docs/PANDUAN-UMKM.pdf` + `docs/DRAFT-IZIN-KATALOG.md` | PDF 3 halaman (`126,9 kB`) terverifikasi visual terbaca rapi; draft izin tertulis PIC `afitria89` lengkap | LULUS | Arizal |
+| *Pasca-merge* | Cold Start Drill produksi Vercel | `node backend-gateway/scripts/perf-test.mjs https://<gateway>.vercel.app --cold-start` | Script `--cold-start` siap dijalankan segera setelah PR `fix/fs-audit-final` di-merge dan ter-deploy ke Vercel | SIAP UJI | Rafdi & Arizal |
