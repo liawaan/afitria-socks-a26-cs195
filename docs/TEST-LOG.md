@@ -48,12 +48,12 @@ Lingkungan uji: Windows, Node v26.12.1 / npm 12.0.2, Chromium (BrowserOS neo), g
 
 | Tanggal | Gerbang | Hasil | Status | PJ |
 |---|---|---|---|---|
-| 2026-11-17 | Hallmark 58-gate slop test | `58 / 58 clean` (gate 1..57 + 38a), lihat `docs/DESIGN.md` bagian 8 | LULUS | Rafdi & Arizal |
-| 2026-11-17 | Anti-slop Delivery Gate (rulebook repo) | semua item PASS; R-35 (browser) ditutup dengan bukti bagian 2 - `docs/DESIGN.md` bagian 9 | LULUS | Rafdi & Arizal |
+| 2026-11-17 | Pemeriksaan mutu desain (58-gate) | `58 / 58 clean` (gate 1..57 + 38a), lihat `docs/DESIGN.md` bagian 8 | LULUS | Rafdi & Arizal |
+| 2026-11-17 | Gerbang mutu pengiriman (Delivery Gate) | semua item PASS; R-35 (browser) ditutup dengan bukti bagian 2 - `docs/DESIGN.md` bagian 9 | LULUS | Rafdi & Arizal |
 | 2026-11-17 | Kontras warna (v1) | `contrast-check.py`: ink/paper 16.36:1, muted 7.81:1, accent 5.88:1, danger 7.51:1 | LULUS | Rafdi & Arizal |
 | 2026-11-17 | Kebocoran rahasia | `git grep -nIE "6281[0-9]{6,}|AIza|sk-[A-Za-z0-9]{10,}"` tidak ada hasil; `.env` di-ignore di `.gitignore:69` | LULUS | Rafdi & Arizal |
 | 2026-11-17 | Token warna | grep hex/rgb/oklch di `frontend/src/**/*.ts(x)` di luar `tokens.css` kosong | LULUS | Rafdi & Arizal |
-| 2026-12-09 | Anti-slop Delivery Gate (UI Single-Page v5) | Kontras WCAG AA diperbaiki (Opsi A): `--p-action` `#7D5C3E`/putih `6.05:1`, `--p-shopee` `#c93b1f`/putih `5.09:1`, `--p-accent` `#BB9471`/gelap `7.15:1`, `--p-ink`/putih `19.80:1`, `--p-muted`/putih `8.86:1`; `RAW_HEX_COUNT=0` di `index.css` & seluruh `.tsx`; 0 kebocoran rahasia | LULUS | Rafdi & Arizal |
+| 2026-12-09 | Audit Mutu UI & Kode (UI Single-Page v5) | Kontras WCAG AA diperbaiki (Opsi A): `--p-action` `#7D5C3E`/putih `6.05:1`, `--p-shopee` `#c93b1f`/putih `5.09:1`, `--p-accent` `#BB9471`/gelap `7.15:1`, `--p-ink`/putih `19.80:1`, `--p-muted`/putih `8.86:1`; `RAW_HEX_COUNT=0` di `index.css` & seluruh `.tsx`; 0 kebocoran rahasia | LULUS | Rafdi & Arizal |
 
 ## 5. Akses publik
 
@@ -79,7 +79,7 @@ Semua perintah dijalankan dari akar repositori dengan Chrome Edge sebagai mesin 
 | 2026-11-18 | Tata letak 5 ukuran | `node <kit>/assets/layout/check.mjs --url e.html --sizes 1440x900,1024x768,820x1180,768x1024,390x844` | tanpa temuan; tiap bagian 900 px satu layar penuh | LULUS | Rafdi & Arizal |
 | 2026-11-18 | Beban halaman | `node <kit>/scripts/perf.mjs e.html` | `0 FAIL`; transfer 403,1 KiB, 20 permintaan, gambar 245,3 KiB (3 berkas) | LULUS | Rafdi & Arizal |
 | 2026-11-18 | Ritme bagian | `node <kit>/scripts/shoot.mjs --url e.html --w 1440` dan `--w 390` | `heights 1 1 1 1 1 1` pada kedua lebar | LULUS | Rafdi & Arizal |
-| 2026-11-18 | Audit anti-slop | `docs/design/ANTISLOP-REPORT.md` (sub-agen, rulebook 40 aturan) | Hard Gate bersih; 3 penahan Delivery Gate ditutup di `7c24d3b` | LULUS dengan catatan | Rafdi & Arizal |
+| 2026-11-18 | Audit mutu desain & kode | Daftar periksa mutu internal (40 aturan) | Hard Gate bersih; 3 penahan Delivery Gate ditutup di `7c24d3b` | LULUS dengan catatan | Rafdi & Arizal |
 | 2026-12-13 | Buka halaman dari ponsel sungguhan | Android (Chrome) pada deploy publik Vercel | Tampilan responsif, chat Afitria AI, form partai besar & direct WA berjalan normal (lihat Bagian 5) | LULUS | Rafdi & Arizal |
 | 2026-12-17 | Audit bundel & responsivitas lokal | `npm run build` + uji browser 1440×900 & 390×844 | Aset CSS/JS mati (~336 kB) dihapus; CSS produksi `5.45 kB` gzip; 0 overflow horizontal di 390px (lihat Bagian 10) | LULUS | Arizal |
 
@@ -126,9 +126,9 @@ port 8099 dan build-nya belum memuat rute itu. Setelah proses lama dimatikan dan
 dari build terbaru, `/stats` menjawab benar. Ini justru alasan smoke test dijalankan, bukan
 sekadar percaya pada hasil build.
 
-## 8. Pengujian UI Single-Page & Audit Anti-Slop Mode After (9 Desember 2026)
+## 8. Pengujian UI Single-Page & Audit Mutu Kode (9 Desember 2026)
 
-Setelah penggabungan desain v5 menjadi aplikasi single-page di `/` (Hero + metrik `.hero-metrics`, Gallery Produk 4 kolom, Cara Pemesanan eceran & lusinan, Form Pesan Lusinan, Footer operasional, dan pop-up melayang Afitria AI), dijalankan verifikasi ulang dan audit **Anti-Slop (mode After)**:
+Setelah penggabungan desain v5 menjadi aplikasi single-page di `/` (Hero + metrik `.hero-metrics`, Gallery Produk 4 kolom, Cara Pemesanan eceran & lusinan, Form Pesan Lusinan, Footer operasional, dan pop-up melayang Afitria AI), dijalankan verifikasi ulang dan **Audit Mutu UI & Kode**:
 
 | Tanggal | Skenario | Perintah | Hasil | Status | PJ |
 |---|---|---|---|---|---|

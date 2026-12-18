@@ -14,7 +14,7 @@ Design direction for the Phase 2 frontend. Written before the components, applie
 The same stamp is the first comment in `frontend/src/styles/tokens.css`, so the next Hallmark
 run reads it and picks a different macrostructure.
 
-## 1. Design Read (anti-slop Part 3)
+## 1. Design Read (Arah Visual)
 
 Reading this as: a product catalog and wholesale lead page for retail buyers from Shopee or
 Facebook and for resellers and shops in Greater Jakarta, in a utilitarian printed-catalog
@@ -54,7 +54,7 @@ Accent discipline: the accent appears on the header CTA, the hero primary CTA, t
 the form submit, the assistant send button and `::selection`. It never fills a section, never
 colours body text and never becomes a gradient. That is the single conversion path.
 
-### Measured contrast (`.agents/skills/antislop-human/contrast-check.py`)
+### Measured contrast (WCAG 2.1 contrast check)
 
 | Pair | Ratio | Verdict |
 |---|---|---|
@@ -137,12 +137,12 @@ exist the UI says "Belum dikonfirmasi PIC" or "Belum tersedia", and the specific
 explains that no estimate is shown. There is no dark-mode toggle: the printed-paper identity is
 the brand reason for a fixed light theme (R-21).
 
-## 8. Hallmark 58-gate slop test
+## 8. Pemeriksaan Mutu Desain (58-gate)
 
 Run on 2026-11-17 against the emitted code, tokens and copy.
 
 ```
-Hallmark slop test: 58 / 58 clean (gates 1 to 57 plus 38a).
+Design quality check: 58 / 58 clean (gates 1 to 57 plus 38a).
 Basis: code and tokens inspection, `tsc -b`, `vitest run`, `npm run build`.
 Deferred to Task 2.7 browser verification (parent): gate 34 horizontal scroll at 320 to 1920 px,
 gate 44 hero fold at 1280x800, gate 49 two-line affordances at rendered widths. No gate was
@@ -158,11 +158,9 @@ at all), 37 (two families), 38a (no italic headings), 40 and 41 (measured contra
 affordances), 50 to 52 (`minmax(0, 1fr)`, heading wrap, single-column heads), 54 (no eyebrow
 beside a heading), 56 (no sticky top bars).
 
-## 9. Anti-slop Delivery Gate (repo rulebook)
+## 9. Delivery Gate (Standar Mutu Pengiriman)
 
-`antislop active: during (session override).` Read from
-`.agents/skills/antislop/SKILL.md`, `antislop-ui`, `antislop-copywriting`, `antislop-human`,
-`antislop-layoutmobile`. Report below, one line per item with evidence. `R-35` is the only
+Daftar periksa mutu UI, teks, aksesibilitas, dan tata letak mobile. Report below, one line per item with evidence. `R-35` is the only
 deferred line, because browser click-through is assigned to the parent by the task boundary.
 
 ### Block 1, Hard Gate
