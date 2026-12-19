@@ -19,7 +19,7 @@ Aplikasi ini menyelesaikan masalah tersebut melalui satu alur terpadu:
 - `/backend-gateway` — API Gateway, validasi skema (*Joi*), security headers, rate-limit, masking nomor telepon, generator routing WhatsApp + skor lead grosir, & pencatatan log inferensi (*Node.js, Express.js, libSQL/SQLite / Turso*)
 - `/ai-service` — Layanan klasifikasi *intent* & asisten RAG (*Python, FastAPI, Scikit-Learn, FAISS, Google Gemini API*)
 - `/data` & `/notebooks` — *Data wrangling* etalase publik Shopee `afitria89`, EDA, dan dataset teks sintetis klasifikasi *intent* (*Python, Pandas, Scikit-Learn*)
-- `/docs` & `/shared-contracts` — Spesifikasi kontrak REST API (`docs/API-CONTRACT.md`), dokumentasi desain, panduan UMKM (`docs/PANDUAN-UMKM.pdf`), draft izin tertulis katalog (`docs/DRAFT-IZIN-KATALOG.md`), dan laporan evaluasi RAG (`docs/RAG-EVAL.md`)
+- `/docs` & `/shared-contracts` — Spesifikasi kontrak REST API (`docs/API-CONTRACT.md`), dokumentasi desain, panduan penggunaan (`docs/deliverables/Panduan Penggunaan Website Afitria Socks.pdf`), draft izin tertulis katalog (`docs/DRAFT-IZIN-KATALOG.md`), dan laporan evaluasi RAG (`docs/RAG-EVAL.md`)
 
 ## Sumber Data, API, & Library yang Digunakan
 - **Data Publik Katalog:** Etalase publik Shopee `afitria89` (`data/products.csv`, `data/products_details.csv`, `data/rekomendasi.json`) dan profil publik Google Maps *"PRODUSEN KAOSKAKI AFITRIA BEKASI"* — digunakan seizin PIC UMKM (`docs/DRAFT-IZIN-KATALOG.md`) khusus untuk keperluan akademik Capstone Asah 2026. Katalog gateway menyaring item non-kaos-kaki sehingga menyajikan 49 produk khusus kaos kaki.
