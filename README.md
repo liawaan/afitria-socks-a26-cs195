@@ -208,7 +208,7 @@ Ketiga layanan (`afitria-ai`, `afitria-gateway`, dan `afitria-socks`) telah di-d
 ### Keterbatasan Sistem & Tautan Model AI
 - **Cakupan di luar MVP:** Pembayaran online terintegrasi, API internal Shopee/WhatsApp Business Cloud API berbayar, panel admin/database pelanggan, model IndoBERT (berat di *free tier*), dan dukungan bahasa daerah tidak dikerjakan pada versi MVP ini.
 - **Sumber Data & Keterbatasan Informasi:** Basis pengetahuan berasal dari data etalase publik Shopee `afitria89` (tanpa data chat internal pelanggan). Informasi grosir internal yang belum tercantum (MOQ pasti, diskon bertingkat, custom/sablon) tidak ditebak oleh AI, melainkan diarahkan langsung ke Form Partai Besar atau WhatsApp pengelola.
-- **Tautan Google Drive Model AI:** *(Akan diisi tautan folder Google Drive model `intent_model.joblib` & indeks FAISS dengan akses dibuka ke `capstone@student.devacademy.id` sebelum pengumpulan 20 Desember 2026).*
+- **Tautan Google Drive Model AI:** [Folder Model AI A26-CS195 (`intent_model.joblib`, `index.faiss`, `chunks.json`)](https://drive.google.com/drive/folders/1jaFJDdYZ2kXHjZ9QblZOwfM4RfwSSWs6?usp=sharing) - akses Viewer dibuka untuk `capstone@student.devacademy.id`.
 
 ### Hasil Pengujian 10 Pertanyaan di Luar Konteks (`out_of_scope`)
 Seluruh 10 pertanyaan di luar topik Afitria Socks ditolak secara sopan oleh penjaga skor kemiripan (`RAG_MIN_SCORE=0.66`, `grounded: false`) tanpa memanggil LLM:
