@@ -5,11 +5,46 @@ import HowToOrder from './components/HowToOrder'
 import ProductGallery from './components/ProductGallery'
 import WholesaleForm from './components/WholesaleForm'
 import { site } from './data/site'
+import { api } from './lib/api'
 
 const delay = (ms: number): CSSProperties => ({ '--reveal-delay': `${ms}ms` }) as CSSProperties
 
+interface HeroMetrics {
+  soldTotal: string
+  rating: string
+  variants: string
+  followers: string
+}
+
 export default function App() {
   const [chatOpen, setChatOpen] = useState(false)
+  const [metrics, setMetrics] = useState<HeroMetrics>(site.heroDefaults)
+
+  useEffect(() => {
+    let active = true
+    api
+      .stats()
+      .then((data) => {
+        if (!active || !Array.isArray(data.metrics)) return
+        const byKey = new Map(data.metrics.map((m) => [m.key, m]))
+        const sold = byKey.get('sold_total')?.display
+        const rating = byKey.get('rating')?.display
+        const variants = byKey.get('variants')?.display
+        const followers = byKey.get('followers')?.display
+        setMetrics({
+          soldTotal: sold ?? site.heroDefaults.soldTotal,
+          rating: rating ? `${rating} / 5` : site.heroDefaults.rating,
+          variants: variants ?? site.heroDefaults.variants,
+          followers: followers ?? site.heroDefaults.followers,
+        })
+      })
+      .catch(() => {
+        // Keep static verified fallback defaults on offline/cold-start failure.
+      })
+    return () => {
+      active = false
+    }
+  }, [])
 
   useEffect(() => {
     const targets = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'))
@@ -33,13 +68,12 @@ export default function App() {
           }
         }
       },
-      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
+      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' },
     )
 
-    // Brief initial blank beat before starting observation so the hero animates in cleanly.
     const timer = window.setTimeout(() => {
       targets.forEach((el) => observer.observe(el))
-    }, 120)
+    }, 80)
 
     return () => {
       window.clearTimeout(timer)
@@ -57,87 +91,95 @@ export default function App() {
         <section className="hero hero--word hero--centered" aria-labelledby="hero-h">
           <div className="wrap">
             <div className="hero-text hero__in hero__in--centered">
-              <div className="hero__brand" data-reveal style={delay(60)}>
+              <div className="hero__brand" data-reveal style={delay(40)}>
                 <a className="hero__brand-mark" href="#top">
                   <img
                     className="hero__logo-img"
                     src="/assets/img/store/logo-afitria.png"
                     alt=""
                     aria-hidden="true"
+                    width={48}
+                    height={48}
                   />
                   <span className="hero__brand-name">Afitria Socks</span>
                 </a>
               </div>
 
               <h1 id="hero-h">
-                <span className="hero__num" data-reveal style={delay(180)}>
-                  61.514
+                <span className="hero__num" data-reveal style={delay(120)}>
+                  {metrics.soldTotal}
                 </span>
-                <span className="hero__headline block" data-reveal style={delay(300)}>
+                <span className="hero__headline block" data-reveal style={delay(200)}>
                   Kaos Kaki terjual langsung dari produsen tangan pertama kaos kaki di Babelan.
                 </span>
               </h1>
 
-              <p className="hero__lead" data-reveal style={delay(420)}>
+              <p className="hero__lead" data-reveal style={delay(280)}>
                 <strong>Afitria Socks</strong> adalah produsen tangan pertama kaos kaki jempol nilon
-                (varian muslimah dewasa, sekolah, dan motif anak)
-                yang dirajut langsung di pabrik sendiri di Babelan, Bekasi - melayani eceran lewat
-                Shopee <em>afitria89</em> dan partai besar langsung dari pengelola.
+                (varian muslimah dewasa, sekolah, pria kantoran, dan motif anak) yang dirajut langsung
+                di pabrik sendiri di Babelan, Bekasi — melayani eceran lewat Shopee <em>afitria89</em>{' '}
+                dan partai besar langsung dari pengelola.
               </p>
 
               <dl className="hero-metrics">
-                <div className="hero__metric" data-reveal style={delay(540)}>
-                  <span className="hero__metric-icon" aria-hidden="true">
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.5z" />
-                    </svg>
-                  </span>
-                  <dd className="hero__metric-val">4,9 / 5</dd>
+                <div className="hero__metric" data-reveal style={delay(340)}>
                   <dt className="hero__metric-label">Penilaian toko</dt>
+                  <dd className="hero__metric-val">
+                    <span className="hero__metric-icon" aria-hidden="true">
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.5z" />
+                      </svg>
+                    </span>
+                    {metrics.rating}
+                  </dd>
                 </div>
 
-                <div className="hero__metric" data-reveal style={delay(640)}>
-                  <span className="hero__metric-icon" aria-hidden="true">
-                    <svg
-                      width="26"
-                      height="26"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.9"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <rect x="3" y="3" width="7" height="7" rx="1.5" />
-                      <rect x="14" y="3" width="7" height="7" rx="1.5" />
-                      <rect x="3" y="14" width="7" height="7" rx="1.5" />
-                      <rect x="14" y="14" width="7" height="7" rx="1.5" />
-                    </svg>
-                  </span>
-                  <dd className="hero__metric-val">40+</dd>
-                  <dt className="hero__metric-label">Varian produk</dt>
+                <div className="hero__metric" data-reveal style={delay(400)}>
+                  <dt className="hero__metric-label">Varian kaos kaki</dt>
+                  <dd className="hero__metric-val">
+                    <span className="hero__metric-icon" aria-hidden="true">
+                      <svg
+                        width="26"
+                        height="26"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.9"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                        <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                        <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                        <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                      </svg>
+                    </span>
+                    {metrics.variants}
+                  </dd>
                 </div>
 
-                <div className="hero__metric" data-reveal style={delay(740)}>
-                  <span className="hero__metric-icon" aria-hidden="true">
-                    <svg
-                      width="26"
-                      height="26"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.9"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                      <circle cx="9" cy="7" r="4" />
-                      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-                      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                    </svg>
-                  </span>
-                  <dd className="hero__metric-val">3.000+</dd>
+                <div className="hero__metric" data-reveal style={delay(460)}>
                   <dt className="hero__metric-label">Pengikut toko</dt>
+                  <dd className="hero__metric-val">
+                    <span className="hero__metric-icon" aria-hidden="true">
+                      <svg
+                        width="26"
+                        height="26"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.9"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                      </svg>
+                    </span>
+                    {metrics.followers}
+                  </dd>
                 </div>
               </dl>
             </div>
@@ -161,17 +203,20 @@ export default function App() {
                   src="/assets/img/store/logo-afitria.png"
                   alt=""
                   aria-hidden="true"
+                  width={34}
+                  height={34}
                 />
                 <span>Afitria Socks</span>
               </a>
               <p className="site-footer__desc">
-                Afitria Socks adalah produsen tangan pertama kaos kaki jempol nilon 
-                (varian muslimah dewasa, sekolah, dan motif anak) yang dirajut langsung di pabrik sendiri di Babelan, 
-                Bekasi - melayani eceran lewat Shopee afitria89 dan partai besar langsung dari pengelola
+                Afitria Socks adalah produsen tangan pertama kaos kaki jempol nilon (varian muslimah
+                dewasa, sekolah, pria kantoran, dan motif anak) yang dirajut langsung di pabrik
+                sendiri di Babelan, Bekasi — melayani eceran lewat Shopee afitria89 dan partai besar
+                langsung dari pengelola.
               </p>
             </div>
 
-            <div className="site-footer__col" data-reveal style={delay(100)}>
+            <div className="site-footer__col" data-reveal style={delay(80)}>
               <h3 className="site-footer__heading">Jam Operasional</h3>
               <dl className="site-footer__hours">
                 <div className="site-footer__hour-row">
@@ -189,33 +234,26 @@ export default function App() {
                   <strong>14.00 WIB</strong> (bila tidak ada halangan).
                 </p>
                 <p>
-                  <strong>Tips ekspedisi:</strong> disarankan tidak menggunakan layanan{' '}
-                  <strong>hemat / cargo</strong> karena pengiriman lebih lama.
+                  <strong>Tips ekspedisi:</strong> disarankan memilih layanan{' '}
+                  <strong>Reguler / Same Day</strong> bila ingin tiba lebih cepat dibandingkan{' '}
+                  <strong>Hemat / Cargo</strong>.
                 </p>
               </div>
             </div>
 
-            <div className="site-footer__col" data-reveal style={delay(200)}>
+            <div className="site-footer__col" data-reveal style={delay(160)}>
               <h3 className="site-footer__heading">Lokasi</h3>
               <p className="site-footer__desc">
                 Workshop Afitria Socks, Babelan, Kabupaten Bekasi, Jawa Barat.
               </p>
               <div className="site-footer__links">
-                <a
-                  href="https://maps.app.goo.gl/o4pVLV9Bo6DtWJv76"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
+                <a href={site.links.maps} target="_blank" rel="noopener noreferrer">
                   Lihat di Google Maps &rarr;
                 </a>
                 <a href={site.links.shopee} target="_blank" rel="noopener noreferrer">
                   Etalase Shopee afitria89 &rarr;
                 </a>
-                <a
-                  href="https://www.facebook.com/afitriasock/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
+                <a href={site.links.facebook} target="_blank" rel="noopener noreferrer">
                   Facebook afitriasock &rarr;
                 </a>
               </div>

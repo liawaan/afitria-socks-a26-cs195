@@ -19,15 +19,15 @@ Aplikasi ini menyelesaikan masalah tersebut melalui satu alur terpadu:
 - `/backend-gateway` — API Gateway, validasi skema (*Joi*), security headers, rate-limit, masking nomor telepon, generator routing WhatsApp + skor lead grosir, & pencatatan log inferensi (*Node.js, Express.js, libSQL/SQLite / Turso*)
 - `/ai-service` — Layanan klasifikasi *intent* & asisten RAG (*Python, FastAPI, Scikit-Learn, FAISS, Google Gemini API*)
 - `/data` & `/notebooks` — *Data wrangling* etalase publik Shopee `afitria89`, EDA, dan dataset teks sintetis klasifikasi *intent* (*Python, Pandas, Scikit-Learn*)
-- `/docs` & `/shared-contracts` — Spesifikasi kontrak REST API (`docs/API-CONTRACT.md`), dokumentasi desain, dan laporan evaluasi RAG (`docs/RAG-EVAL.md`)
+- `/docs` & `/shared-contracts` — Spesifikasi kontrak REST API (`docs/API-CONTRACT.md`), dokumentasi desain, panduan UMKM (`docs/PANDUAN-UMKM.pdf`), draft izin tertulis katalog (`docs/DRAFT-IZIN-KATALOG.md`), dan laporan evaluasi RAG (`docs/RAG-EVAL.md`)
 
 ## Sumber Data, API, & Library yang Digunakan
-- **Data Publik Katalog:** Etalase publik Shopee `afitria89` (`data/products.csv`, `data/products_details.csv`) dan profil publik Google Maps *"PRODUSEN KAOSKAKI AFITRIA BEKASI"* — digunakan seizin PIC UMKM khusus untuk keperluan akademik Capstone Asah 2026.
-- **Dataset Klasifikasi Intent:** Dataset teks sintetis buatan tim (`data/class_intent.csv`, 1.500 baris, 10 kelas *intent*) tanpa memuat data pribadi pelanggan.
+- **Data Publik Katalog:** Etalase publik Shopee `afitria89` (`data/products.csv`, `data/products_details.csv`, `data/rekomendasi.json`) dan profil publik Google Maps *"PRODUSEN KAOSKAKI AFITRIA BEKASI"* — digunakan seizin PIC UMKM (`docs/DRAFT-IZIN-KATALOG.md`) khusus untuk keperluan akademik Capstone Asah 2026. Katalog gateway menyaring item non-kaos-kaki sehingga menyajikan 49 produk khusus kaos kaki.
+- **Dataset Klasifikasi Intent:** Dataset teks sintetis buatan tim (`data/class_intent.csv`, 1.500 baris, 11 kelas internal yang dipetakan ke 4 label kontrak gateway) tanpa memuat data pribadi pelanggan.
 - **API Eksternal:** Google Gemini API (`google-genai` SDK — `gemini-embedding-001` & `gemini-3.5-flash-lite`, *Free Tier*).
 - **Library Utama:**
   - *AI Service:* `fastapi`, `uvicorn`, `scikit-learn`, `joblib`, `pandas`, `numpy`, `faiss-cpu`, `google-genai`, `python-dotenv`, `pytest`.
-  - *Backend Gateway:* `express`, `joi`, `@libsql/client`, `cors`, `dotenv`, `swagger-ui-express`, `vitest`.
+  - *Backend Gateway:* `express`, `joi`, `@libsql/client`, `cors`, `dotenv`, `vitest`.
   - *Frontend:* `react`, `typescript`, `vite`, `tailwindcss`, `axios`, `vitest`.
 
 ## Cara Menjalankan
@@ -55,9 +55,9 @@ npm run dev                 # http://localhost:5173
 Kontrak API dan tanda tangan kesepakatan antar tim: `docs/API-CONTRACT.md` ·
 spesifikasi mesin: `backend-gateway/openapi.json`.
 
-Penyimpanan: libSQL/SQLite. Lokal memakai `file:./data/app.db` (dibuat otomatis saat boot);
-produksi memakai Turso (`DATABASE_URL` + `DATABASE_AUTH_TOKEN`). Tabel yang dibuat: `leads`
-(pesanan grosir) dan `assistant_logs` (riwayat pertanyaan asisten).
+Penyimpanan: libSQL/SQLite. Lokal memakai `file:./data/app.db` (dibuat otomatis saat operasi DB pertama);
+produksi Vercel mendukung Turso (`DATABASE_URL` + `DATABASE_AUTH_TOKEN`, dengan fallback sementara ke `/tmp/app.db` beserta peringatan log jika env belum diisi). Tabel yang dibuat: `leads`
+(pesanan grosir + `lead_score`, `lead_tier`, `consent_at`) dan `assistant_logs` (riwayat pertanyaan asisten ter-masking PII).
 
 ## Tim Pengembang (A26-CS195)
 - **Full-Stack:** Rafdi Muliawan (Leader), Arizal Shaktiantoro
@@ -66,7 +66,7 @@ produksi memakai Turso (`DATABASE_URL` + `DATABASE_AUTH_TOKEN`). Tabel yang dibu
 
 ## Model Experiments & Baseline Progression
 
-Seluruh eksperimen dievaluasi pada dataset klasifikasi 10 intent Afitria Socks (1.500 baris, *stratified split* 80:20) menggunakan metrik utama **Macro F1-Score** dan **Accuracy** untuk menjaga keseimbangan performa di seluruh kelas.
+Seluruh eksperimen dievaluasi pada dataset klasifikasi 11 kelas internal Afitria Socks (1.500 baris, dipetakan ke 4 label kontrak gateway) menggunakan metrik utama **Macro F1-Score** dan **Accuracy** untuk menjaga keseimbangan performa di seluruh kelas.
 
 ### Phase 1: ML Baseline (TF-IDF + Linear Models)
 
@@ -77,7 +77,7 @@ Seluruh eksperimen dievaluasi pada dataset klasifikasi 10 intent Afitria Socks (
 
 **Key Takeaways:**
 * **Pemilihan Model Aktif:** `LinearSVC` (dengan kalibrasi sigmoid via `CalibratedClassifierCV`) dipilih sebagai model aktif untuk endpoint `POST /predict-intent` karena memberikan pemisahan hyperplane yang lebih tegas pada fitur TF-IDF berdimensi tinggi dibanding `LogisticRegression` standar (+6,73% Macro F1-Score).
-* **Pemetaan ke 4 Intent Kontrak Gateway:** 10 *intent* internal tersebut dipetakan di `ai-service/app/main.py` ke 4 *intent* kontrak (`tanya_produk`, `beli_eceran`, `order_grosir`, `lainnya`) dengan ambang batas `confidence_threshold = 0.65`.
+* **Pemetaan ke 4 Intent Kontrak Gateway:** 11 *intent* internal tersebut dipetakan di `ai-service/app/main.py` ke 4 *intent* kontrak (`tanya_produk`, `beli_eceran`, `order_grosir`, `lainnya`) dengan ambang batas `confidence_threshold = 0.65`.
 
 ### Pemeriksaan Keseimbangan Kelas & Teknik Peningkatan Kinerja (`ai-service/intent_train.py`)
 1. **Analisis Distribusi Kelas (`data/class_intent.csv`, total 1.500 baris):**
@@ -95,7 +95,7 @@ Seluruh eksperimen dievaluasi pada dataset klasifikasi 10 intent Afitria Socks (
 Endpoint `POST /answer` di `ai-service/` menjawab pertanyaan spesifikasi produk Afitria Socks secara terarah (*grounded*) berbasis data katalog Shopee dan fakta toko.
 
 ### Arsitektur Singkat & Pilihan Teknologi
-1. **Ingest (`ai-service/ingest.py`):** Membangun 117 chunk dari `data/products.csv` (memakai `clean_deskripsi`, mengecualikan produk hadiah `22100396680`), `data/products_details.csv` (chunk harga ringkas per varian dan dipecah per kelompok ukuran/isi paket bila >1.200 karakter), dan `backend-gateway/src/data/knowledge.json` (fakta toko + gap ketebalan, elastisitas, dan MOQ).
+1. **Ingest (`ai-service/ingest.py`):** Membangun 116 chunk dari `data/products.csv` (memakai `clean_deskripsi`, mengecualikan produk hadiah `22100396680`), `data/products_details.csv` (chunk harga ringkas per varian dan dipecah per kelompok ukuran/isi paket bila >1.200 karakter), dan `backend-gateway/src/data/knowledge.json` (fakta toko + gap ketebalan, elastisitas, dan MOQ).
 2. **Vector Store (`ai-service/vector_store/`):** Menggunakan **FAISS** (`faiss-cpu`, `IndexFlatIP` dengan vektor L2-normalized / cosine similarity, dimensi 768) bersama `chunks.json`. FAISS dipilih dibanding ChromaDB karena jauh lebih ringan untuk hosting gratis (RAM ±512 MB), dan indeksnya (~490 KB) di-commit ke repo agar server cepat start tanpa memanggil ulang API embedding saat deploy.
 3. **Embedding & LLM (Gemini API via `google-genai`):** Embedding memakai `gemini-embedding-001` (`output_dimensionality=768`, `RETRIEVAL_DOCUMENT` saat ingest dan `RETRIEVAL_QUERY` saat query setelah normalisasi slang pembeli via `app/rag/normalize.py`, dilengkapi LRU cache maks 256 pertanyaan), sedangkan generasi jawaban memakai `gemini-3.5-flash-lite` (`temperature=0.2`, `thinking_level="minimal"`).
 4. **Penjaga Skor, Warm-up & Timeout:** Permintaan dengan skor kemiripan di bawah `RAG_MIN_SCORE` (`0.66`) langsung dialihkan ke handoff (`grounded: false`) tanpa memanggil LLM; koneksi Gemini di-warm-up saat startup (`lifespan`); retry internal SDK dimatikan untuk request live (`attempts=1`) agar gagal cepat; dan seluruh pipeline dibatasi `RAG_TIMEOUT_S` (default `2.2` detik, di bawah timeout 2,5 detik milik gateway).
@@ -175,12 +175,12 @@ Contoh respons `200 OK` dari `POST /answer`:
 # Unit test offline (Gemini di-mock, tanpa panggilan jaringan)
 pytest tests/test_rag.py
 
-# Evaluasi live 37 pertanyaan (jeda aman untuk 15 RPM free tier) → menulis docs/RAG-EVAL.md
+# Evaluasi live 46 pertanyaan (jeda aman untuk 15 RPM free tier) → menulis docs/RAG-EVAL.md
 python eval/run_eval.py --delay 4.5
 ```
 
 #### 5. Simulasi End-to-End Gateway (`eval/simulate_gateway.py`)
-Menguji alur lengkap `POST /predict-intent` → pemetaan 10 label ke 4 label kontrak gateway (`tanya_produk`, `beli_eceran`, `order_grosir`, `lainnya`) → `POST /answer` (hanya bila `tanya_produk`) menggunakan 10 contoh pesan campuran tanpa mengubah model intent:
+Menguji alur lengkap `POST /predict-intent` → pemetaan 11 label internal ke 4 label kontrak gateway (`tanya_produk`, `beli_eceran`, `order_grosir`, `lainnya`) → `POST /answer` (bila `intents` memuat `tanya_produk`) menggunakan 10 contoh pesan campuran tanpa mengubah model intent:
 ```bash
 python eval/simulate_gateway.py
 # Atau uji satu pesan kustom:

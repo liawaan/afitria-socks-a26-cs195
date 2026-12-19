@@ -1,8 +1,9 @@
-# Render blueprint for Afitria Socks (A26-CS195) — free tier.
-# Deploy: Render dashboard → New → Blueprint → pilih repo liawaan/afitria-socks-a26-cs195 (branch dev / main).
-# Nilai `sync: false` adalah secret/URL yang diisi di dashboard Render, JANGAN pernah di-commit:
+# [LEGACY / ALTERNATIF] Render blueprint for Afitria Socks (A26-CS195) — free tier.
+# Catatan: Produksi utama proyek ini kini berjalan di Vercel (lihat backend-gateway/vercel.json & ai-service/vercel.json).
+# File ini dipertahankan sebagai konfigurasi cadangan bila suatu saat memindahkan deploy ke Render.
+# Nilai `sync: false` adalah secret/URL yang diisi di dashboard hosting, JANGAN pernah di-commit:
 #   - afitria-gateway:
-#       WA_NUMBER            nomor WA pengelola (angka saja, tanpa +, misal 6281234567890)
+#       WA_NUMBER            nomor WA pengelola (10-15 digit angka saja, tanpa +, misal 6281XXXXXXXXX)
 #       ALLOWED_ORIGINS      URL frontend produksi (misal https://afitria-socks.vercel.app)
 #       AI_SERVICE_URL       URL layanan afitria-ai (misal https://afitria-ai.onrender.com)
 #       AI_SERVICE_KEY       kunci rahasia bersama (harus sama persis dengan afitria-ai)
@@ -28,7 +29,7 @@ services:
       - key: AI_MODE
         value: real
       - key: AI_TIMEOUT_MS
-        value: "3000"
+        value: "2500"
       - key: RATE_LIMIT_WINDOW_MS
         value: "60000"
       - key: RATE_LIMIT_MAX

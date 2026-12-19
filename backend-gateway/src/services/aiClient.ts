@@ -1,21 +1,28 @@
 import { config } from '../config';
 import { answerFromKnowledge, requiresHumanHandoff } from './knowledge';
+import { maskPhoneNumbers } from './privacy';
 import type { AssistantAnswer, Intent, SubIntent } from '../types';
 
 // Kata kunci di luar konteks usaha. Diperiksa LEBIH DULU supaya pertanyaan seperti
-// "harga tiket kereta" tidak ikut terjawab sebagai pertanyaan produk (temuan 17 Nov 2026:
-// 1 dari 10 pertanyaan luar konteks salah kelas sebelum penjaga ini ada).
-const OUT_OF_DOMAIN = /(cuaca|prakiraan|resep|masak|nasi goreng|tiket|kereta|bus|pesawat|bioskop|film|konser|dolar|kurs|saham|crypto|motor|mobil|servis|bengkel|npwp|pajak|ielts|toefl|lowongan|lamaran kerja|hasil pertandingan|liga|jadwal sholat)/i;
+// "harga tiket kereta" tidak ikut terjawab sebagai pertanyaan produk.
+const OUT_OF_DOMAIN =
+  /(cuaca|prakiraan|resep|masak|nasi goreng|tiket|kereta|bus|pesawat|bioskop|film|konser|dolar|kurs|saham|crypto|motor|mobil|servis|bengkel|npwp|pajak|ielts|toefl|lowongan|lamaran kerja|hasil pertandingan|liga|jadwal sholat|presiden)/i;
 
 const INTENT_RULES: Array<{ intent: Intent; match: RegExp }> = [
   { intent: 'order_grosir', match: /(grosir|partai besar|lusin|lusinan|dozen|reseller|distributor)/i },
   { intent: 'beli_eceran', match: /(eceran|ecer|pasang|satuan|beli\s*\d|pesan\s*\d)/i },
-  { intent: 'tanya_produk', match: /(bahan|nilon|ukuran|size|harga|tebal|elastis|motif|warna|kirim|stok|ready|cm)/i },
+  {
+    intent: 'tanya_produk',
+    match:
+      /(bahan|material|nilon|spandex|katun|\bpe\b|ukuran|size|panjang|harga|kisaran|tebal|ketebalan|gramasi|elastis|melar|karet|motif|warna|kirim|pengiriman|ekspedisi|kurir|spx|gosend|grab|ongkir|ongkos kirim|biaya kirim|jam buka|operasional|buka jam|hari apa|libur|pembayaran|bayar|cod|qris|spaylater|transfer|payment|minimal|moq|stok|ready|cm)/i,
+  },
 ];
 
 export function classifyMock(message: string): { intent: Intent; confidence: number } {
   if (OUT_OF_DOMAIN.test(message)) return { intent: 'lainnya', confidence: 0.4 };
-  for (const rule of INTENT_RULES) if (rule.match.test(message)) return { intent: rule.intent, confidence: 0.6 };
+  for (const rule of INTENT_RULES) {
+    if (rule.match.test(message)) return { intent: rule.intent, confidence: 0.6 };
+  }
   return { intent: 'lainnya', confidence: 0.35 };
 }
 
@@ -43,9 +50,7 @@ export async function templateAnswer(message: string): Promise<AssistantAnswer> 
     reply,
     source: 'template',
     degraded: false,
-    ...(intent === 'tanya_produk' && requiresHumanHandoff(message)
-      ? { handoff: true }
-      : {}),
+    ...(intent === 'tanya_produk' && requiresHumanHandoff(message) ? { handoff: true } : {}),
   };
 }
 
@@ -98,7 +103,7 @@ class AiInvalidResponseError extends Error {
 function isRetryable(err: unknown): boolean {
   if (err instanceof AiTimeoutError || err instanceof AiInvalidResponseError) return false;
   if (err instanceof AiHttpError) return err.status >= 500 || err.status === 429;
-  return true; // ECONNREFUSED, socket reset, dan sejenisnya biasanya sesaat
+  return true;
 }
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -111,7 +116,11 @@ async function postOnce(path: string, body: unknown): Promise<Record<string, unk
     try {
       res = await fetch(`${config.ai.url}${path}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-API-Key': config.ai.key },
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          'X-API-Key': config.ai.key,
+        },
         body: JSON.stringify(body),
         signal: controller.signal,
       });
@@ -128,7 +137,9 @@ async function postOnce(path: string, body: unknown): Promise<Record<string, unk
       throw new AiInvalidResponseError(`${path} did not return JSON`);
     }
     if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) {
-      throw new AiInvalidResponseError(`${path} returned ${Array.isArray(payload) ? 'an array' : typeof payload}`);
+      throw new AiInvalidResponseError(
+        `${path} returned ${Array.isArray(payload) ? 'an array' : typeof payload}`,
+      );
     }
     return payload as Record<string, unknown>;
   } finally {
@@ -143,10 +154,33 @@ async function post(path: string, body: unknown): Promise<Record<string, unknown
       return await postOnce(path, body);
     } catch (err) {
       if (attempt >= attempts || !isRetryable(err)) throw err;
-      console.warn(`[ai] ${path} attempt ${attempt}/${attempts} failed, retrying: ${(err as Error).message}`);
+      console.warn(
+        `[ai] ${path} attempt ${attempt}/${attempts} failed, retrying:`,
+        maskPhoneNumbers((err as Error).message),
+      );
       await sleep(config.ai.retryDelayMs * attempt);
     }
   }
+}
+
+const SUBSTANTIVE_ANSWER_SUB_INTENTS: readonly SubIntent[] = [
+  'tanya_product',
+  'stock_check',
+  'shipping_info',
+  'payment_info',
+];
+
+const NON_HANDOFF_STATIC_SUB_INTENTS = new Set<SubIntent>([
+  'payment_info',
+  'greeting_chitchat',
+  'closure_chitchat',
+]);
+
+function selectAnswerSubIntent(subIntents: SubIntent[]): SubIntent | undefined {
+  for (const preferred of SUBSTANTIVE_ANSWER_SUB_INTENTS) {
+    if (subIntents.includes(preferred)) return preferred;
+  }
+  return subIntents[0];
 }
 
 function normalizeConfidence(raw: unknown): number {
@@ -163,32 +197,53 @@ async function realAnswer(message: string): Promise<AssistantAnswer> {
   if (rawIntents.length === 0 || !rawIntents.every(isIntent)) {
     throw new AiInvalidResponseError(`unknown intent list ${JSON.stringify(rawIntents)}`);
   }
-  const intents = rawIntents.filter(isIntent);
+  const intents = [...new Set(rawIntents.filter(isIntent))];
   const rawSubIntents: unknown[] = Array.isArray(predicted.sub_intents)
     ? predicted.sub_intents
     : [];
-  if (!rawSubIntents.every(isSubIntent)) {
-    throw new AiInvalidResponseError(`unknown sub-intent list ${JSON.stringify(rawSubIntents)}`);
-  }
+  // Ignore unrecognized future sub_intents gracefully so a valid gateway intent is never discarded.
   const subIntents = [...new Set(rawSubIntents.filter(isSubIntent))];
   const rawIntent = intents[0];
   const confidence = normalizeConfidence(predicted.confidence);
-  if (!intents.includes('tanya_produk')) {
+
+  // If tanya_produk is present anywhere in intents (single or multi-intent), query /answer so
+  // the user's product question is answered alongside any secondary purchase action.
+  const needsProductAnswer = intents.includes('tanya_produk');
+  if (!needsProductAnswer) {
     return {
       intent: rawIntent,
       intents,
       subIntents,
       confidence,
       reply: replyFor(rawIntent, message),
-      source: 'rag',
+      source: 'template',
       degraded: false,
     };
   }
-  const answered = await post('/answer', { question: message });
+
+  let answered: Record<string, unknown>;
+  const answerSubIntent = selectAnswerSubIntent(subIntents);
+  try {
+    const answerBody: Record<string, unknown> = { question: message };
+    if (answerSubIntent) answerBody.sub_intent = answerSubIntent;
+    answered = await post('/answer', answerBody);
+  } catch (err) {
+    // Preserve valid intent/confidence from /predict-intent and fall back to verified local knowledge.
+    console.warn('[ai] /answer failed after valid intent, using verified knowledge:', maskPhoneNumbers((err as Error).message));
+    return {
+      intent: rawIntent,
+      intents,
+      subIntents,
+      confidence,
+      reply: answerFromKnowledge(message),
+      source: 'template',
+      degraded: true,
+      ...(requiresHumanHandoff(message) ? { handoff: true } : {}),
+    };
+  }
+
   const reply = answered.answer;
   if (typeof reply !== 'string' || reply.trim() === '') {
-    // Intent tetap dari AI, tetapi teks jawabannya tidak bisa dipakai: jawab dari
-    // basis pengetahuan terverifikasi dan tandai degradasi supaya terlihat di audit log.
     console.warn('[ai] /answer returned no usable reply, using verified knowledge');
     return {
       intent: rawIntent,
@@ -198,17 +253,23 @@ async function realAnswer(message: string): Promise<AssistantAnswer> {
       reply: answerFromKnowledge(message),
       source: 'template',
       degraded: true,
+      ...(requiresHumanHandoff(message) ? { handoff: true } : {}),
     };
   }
+
   const clarify = answered.clarify === true;
-  const handoff = answered.handoff === true;
+  const isNonHandoffStatic =
+    answerSubIntent !== undefined && NON_HANDOFF_STATIC_SUB_INTENTS.has(answerSubIntent);
+  const handoff =
+    answered.handoff === true ||
+    (answered.grounded === false && !clarify && !isNonHandoffStatic);
   return {
     intent: rawIntent,
     intents,
     subIntents,
     confidence,
     reply,
-    source: handoff || clarify ? 'template' : 'rag',
+    source: handoff || clarify || answered.grounded === false ? 'template' : 'rag',
     degraded: false,
     ...(handoff ? { handoff: true } : {}),
     ...(clarify ? { clarify: true } : {}),
@@ -220,7 +281,7 @@ export async function answer(message: string): Promise<AssistantAnswer> {
   try {
     return await realAnswer(message);
   } catch (err) {
-    console.warn('[ai] fallback to template:', (err as Error).message);
+    console.warn('[ai] fallback to template:', maskPhoneNumbers((err as Error).message));
     const fallback = await templateAnswer(message);
     return { ...fallback, degraded: true };
   }

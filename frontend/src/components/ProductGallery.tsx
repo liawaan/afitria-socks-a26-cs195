@@ -1,16 +1,76 @@
-import type { CSSProperties } from 'react'
-import { galleryProducts, galleryTaglines } from '../data/gallery'
+import { useEffect, useMemo, useState } from 'react'
+import { FALLBACK_RECOMMENDATIONS, galleryTaglines, resolveProductImage } from '../data/gallery'
 import { site } from '../data/site'
+import { api } from '../lib/api'
+import type { Recommendation, RecommendationsResponse } from '../lib/api'
 
-const delay = (ms: number): CSSProperties => ({ '--reveal-delay': `${ms}ms` }) as CSSProperties
+const ALL_CATEGORY = 'Semua'
+
+function ProductImage({ product }: { product: Recommendation }) {
+  const [failed, setFailed] = useState(false)
+  const src = resolveProductImage(product)
+
+  if (failed || !src) {
+    return (
+      <div className="product-card__fallback" role="img" aria-label={product.name}>
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" strokeWidth="1.6" />
+          <path d="M7 15l3-3 3 3 4-5 2 3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        <span>{product.category}</span>
+      </div>
+    )
+  }
+
+  return (
+    <img
+      src={src}
+      alt={product.name}
+      loading="lazy"
+      decoding="async"
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
+    />
+  )
+}
 
 export default function ProductGallery() {
+  const [data, setData] = useState<RecommendationsResponse>(FALLBACK_RECOMMENDATIONS)
+  const [selectedCategory, setSelectedCategory] = useState<string>(ALL_CATEGORY)
+
+  useEffect(() => {
+    let active = true
+    api
+      .recommendations()
+      .then((res) => {
+        if (active && Array.isArray(res.recommendations) && res.recommendations.length > 0) {
+          setData(res)
+        }
+      })
+      .catch(() => {
+        // Keep synced static recommendations fallback if gateway is cold-starting/offline.
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const categories = useMemo(() => {
+    const unique = Array.from(new Set(data.recommendations.map((item) => item.category)))
+    return [ALL_CATEGORY, ...unique]
+  }, [data.recommendations])
+
+  const filteredProducts = useMemo(() => {
+    if (selectedCategory === ALL_CATEGORY) return data.recommendations
+    return data.recommendations.filter((item) => item.category === selectedCategory)
+  }, [data.recommendations, selectedCategory])
+
   return (
     <section className="section gallery-section" id="gallery" aria-labelledby="gallery-h">
       <div className="wrap">
-        <div className="gallery-header" data-reveal style={delay(0)}>
+        <div className="gallery-header">
           <h2 id="gallery-h" className="gallery-title">
-            Gallery Produk
+            Gallery Produk &amp; Rekomendasi
           </h2>
           <ul className="gallery-taglines" aria-label="Keunggulan produk">
             {galleryTaglines.map((tag) => (
@@ -22,43 +82,61 @@ export default function ProductGallery() {
           </ul>
         </div>
 
+        <div className="gallery-filters" role="group" aria-label="Filter kategori produk">
+          {categories.map((category) => (
+            <button
+              key={category}
+              type="button"
+              className="gallery-filter-btn"
+              aria-pressed={selectedCategory === category}
+              onClick={() => setSelectedCategory(category)}
+            >
+              {category}
+            </button>
+          ))}
+        </div>
+
         <div className="gallery-grid">
-          {galleryProducts.map((product, index) => (
+          {filteredProducts.map((product) => (
             <a
               key={product.id}
               className="product-card"
-              href={product.shopeeUrl}
+              href={product.shopee_url}
               target="_blank"
               rel="noopener noreferrer"
-              data-reveal="scale"
-              style={delay((index % 4) * 70)}
             >
               <div className="product-card__media">
-                <img
-                  src={product.image}
-                  alt={product.name}
-                  loading="lazy"
-                  decoding="async"
-                />
+                <ProductImage key={resolveProductImage(product)} product={product} />
+                {product.badge && <span className="product-card__badge">{product.badge}</span>}
               </div>
               <div className="product-card__body">
+                <p className="product-card__category">{product.category}</p>
                 <h3 className="product-card__name">{product.name}</h3>
+                <p className="product-card__price">{product.price}</p>
+                <p className="product-card__specs">
+                  Bahan: {product.material} &middot; Ukuran: {product.size_info}
+                </p>
+                <p className="product-card__reason">{product.reason}</p>
                 <div className="product-card__meta">
                   <span className="product-card__rating">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                       <path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.5z" />
                     </svg>
-                    {product.rating}
+                    {product.rating.toFixed(1)}
                   </span>
-                  <span className="product-card__sold">{product.sold}</span>
+                  <span className="product-card__sold">{product.sold} terjual</span>
                 </div>
               </div>
             </a>
           ))}
         </div>
 
-        <div className="gallery-footer" data-reveal style={delay(120)}>
-          <p className="gallery-footer__text">Produk lebih lengkapnya, klik disini</p>
+        <p className="ds-insights__source gallery-source-note" id="spesifikasi">
+          Sumber: {data.source} (diperbarui {data.generatedAt})
+        </p>
+
+        <div className="gallery-footer">
+          <p className="gallery-footer__text">Produk lebih lengkapnya, klik di sini</p>
           <a
             className="btn btn--primary gallery-shopee-btn"
             href={site.links.shopee}
