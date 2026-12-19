@@ -103,7 +103,7 @@ def test_answer_endpoint_passes_retrieved_context_to_llm_and_returns_sources(
     response = client.post(
         "/answer",
         headers={"X-API-Key": main_module.EXPECTED_API_KEY},
-        json={"question": "  Bahannya apa?  "},
+        json={"question": "Jelaskan isi dokumen tentang produk."},
     )
 
     assert response.status_code == 200
@@ -118,9 +118,11 @@ def test_answer_endpoint_passes_retrieved_context_to_llm_and_returns_sources(
         }
     ]
     fake_gemini.embed.assert_called_once_with(
-        "Bahannya apa?", task_type="RETRIEVAL_QUERY"
+        "Jelaskan isi dokumen tentang produk.", task_type="RETRIEVAL_QUERY"
     )
     system_prompt, user_prompt = fake_gemini.generate.call_args.args
     assert system_prompt.strip()
     assert "[1] Bahan produk\nKaos kaki Afitria Socks berbahan nilon." in user_prompt
-    assert user_prompt.endswith("PERTANYAAN:\nBahannya apa?")
+    assert user_prompt.endswith(
+        "PERTANYAAN:\nJelaskan isi dokumen tentang produk."
+    )

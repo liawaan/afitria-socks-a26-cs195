@@ -86,6 +86,12 @@ Respons yang diharapkan (200):
 }
 ```
 
+Respons `/answer` juga dapat menyertakan `handoff: true` bila bantuan manusia diperlukan
+atau `clarify: true` bila model meminta identifikasi produk/varian yang lebih jelas. Gateway
+mengubah flag tersebut menjadi action `handoff`/`clarify`; tautan dukungan berasal dari
+konfigurasi gateway, bukan dari AI Service. `grounded: false` tanpa `clarify: true` juga
+diperlakukan sebagai handoff untuk kompatibilitas dengan layanan AI versi lama.
+
 Nilai `intent` yang dikembalikan ke gateway **wajib** salah satu dari 4 label kontrak:
 `tanya_produk` | `beli_eceran` | `order_grosir` | `lainnya`.
 `intents` berisi label routing yang sama; `sub_intents` mempertahankan label rinci multi-intent

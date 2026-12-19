@@ -18,9 +18,8 @@ Aturan:
 7. Jawaban maksimal 3 kalimat, tanpa markdown, tanpa salam pembuka panjang."""
 
 FALLBACK_UNGROUNDED_ANSWER = (
-    "Maaf, saya belum punya informasi mengenai hal tersebut. Saya bisa membantu soal spesifikasi "
-    "produk Afitria Socks, pembelian eceran di toko Shopee afitria89, atau pesanan "
-    "partai besar melalui form pemesanan."
+    "Maaf, saya belum dapat memastikan informasi tersebut dari dokumentasi yang tersedia. "
+    "Silakan konfirmasi melalui Shopee Chat toko Afitria Socks atau WhatsApp admin bila tersedia."
 )
 
 
