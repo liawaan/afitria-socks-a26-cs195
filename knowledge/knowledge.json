@@ -140,10 +140,110 @@
     {
       "question": "Apakah tersedia pengiriman setiap hari?",
       "answer": "Pengiriman tidak dilakukan pada hari Minggu dan hari besar. Pengiriman dilakukan di luar hari tersebut."
-   },
+    },
     {
-      "question": "Bagaimana cara mengetahui stok produk?",
-      "answer": "Silakan periksa ketersediaan stok pada variasi produk di toko Shopee Afitria Socks."
+      "question": "Apa nama toko resmi Afitria Socks?",
+      "answer": "Nama toko kami adalah Afitria Socks yang tersedia di Shopee dengan username afitria89."
+    },
+    {
+      "question": "Di mana lokasi toko Afitria Socks?",
+      "answer": "Afitria Socks berlokasi Jl. Raya Pd. Ungu Permai Sektor 5 No.11 Blok N6, Bahagia, Kec. Babelan, Kabupaten Bekasi, Jawa Barat 17610."
+    },
+    {
+      "question": "Apa saja produk yang dijual Afitria Socks?",
+      "answer": "Afitria Socks menyediakan berbagai jenis kaos kaki, termasuk kaos kaki jempol Muslimah dan kaos kaki bermotif untuk anak-anak."
+    },
+    {
+      "question": "Apakah Afitria Socks berjualan melalui Shopee?",
+      "answer": "Ya, Afitria Socks tersedia di platform Shopee melalui toko dengan username afitria89."
+    },
+    {
+      "question": "Bagaimana cara mengetahui bahan kaos kaki?",
+      "answer": "Kamu dapat menanyakan nama produk yang ingin diketahui. Informasi bahan produk dapat dibantu melalui chatbot berdasarkan data produk yang tersedia."
+    },
+    {
+      "question": "Apakah setiap produk memiliki informasi ukuran?",
+      "answer": "Informasi ukuran tersedia pada data produk tertentu. Silakan tanyakan nama produk untuk mengetahui informasi ukuran yang tersedia."
+    },
+    {
+      "question": "Bagaimana cara mengetahui pilihan warna produk?",
+      "answer": "Kamu dapat menanyakan nama produk untuk mengetahui pilihan warna atau variasi yang tersedia."
+    },
+    {
+      "question": "Apakah satu produk memiliki beberapa pilihan variasi?",
+      "answer": "Beberapa produk memiliki pilihan variasi. Kamu dapat menanyakan nama produk untuk mengetahui variasi yang tersedia."
+    },
+    {
+      "question": "Bagaimana cara mengetahui jumlah pasang dalam satu paket?",
+      "answer": "Jumlah pasang dapat berbeda pada setiap produk atau variasi. Silakan tanyakan nama produk atau variasinya untuk memperoleh informasi tersebut."
+    },
+    {
+      "question": "Informasi spesifikasi apa saja yang bisa ditanyakan?",
+      "answer": "Kamu dapat menanyakan informasi seperti bahan, ukuran, warna, jumlah pasang, harga, dan variasi produk berdasarkan data yang tersedia."
+    },
+    {
+      "question": "Apakah harga semua variasi produk sama?",
+      "answer": "Harga dapat berbeda tergantung pada variasi produk yang dipilih. Silakan tanyakan produk dan variasi yang diinginkan untuk mengetahui informasinya."
+    },
+    {
+      "question": "Apakah Afitria Socks menerima pembayaran menggunakan QRIS?",
+      "answer": "Ya, pembayaran melalui QRIS tersedia di Shopee. Ketersediaannya dapat diperiksa saat checkout."
+    },
+    {
+      "question": "Apakah tersedia pembayaran COD - Cek Dulu?",
+      "answer": "Ya, COD - Cek Dulu termasuk metode pembayaran yang tersedia. Namun, ketersediaannya bergantung pada akun dan transaksi saat checkout."
+    },
+    {
+      "question": "Apakah saya bisa membayar menggunakan SPayLater?",
+      "answer": "Ya, SPayLater termasuk metode pembayaran yang tersedia di Shopee. Silakan periksa ketersediaannya saat checkout."
+    },
+    {
+      "question": "Bank apa saja yang dapat digunakan untuk pembayaran transfer?",
+      "answer": "Pembayaran transfer bank mendukung SeaBank, BCA, Mandiri, BNI, BRI, BSI, Permata, CIMB Niaga, dan bank lainnya yang tersedia di Shopee."
+    },
+    {
+      "question": "Bagaimana cara melakukan pembayaran melalui transfer bank?",
+      "answer": "Jika memilih bank tertentu, Shopee akan menyediakan nomor Virtual Account (VA). Jika memilih Bank Lainnya, pembeli akan memperoleh nomor rekening SeaBank untuk melakukan transfer secara manual."
+    },
+    {
+      "question": "Apakah pembayaran menggunakan kartu kredit atau debit tersedia?",
+      "answer": "Ya, pembayaran menggunakan kartu kredit atau debit tersedia di Shopee, sesuai dengan pilihan yang muncul saat checkout."
+    },
+    {
+      "question": "Apakah pembayaran bisa dilakukan melalui Indomaret atau Alfamart?",
+      "answer": "Ya, pembayaran tunai dapat dilakukan melalui Indomaret, Alfamart, Alfamidi, Dan+Dan, Mitra Shopee, Agen BRILink, BNI Agen46, dan i.Saku, sesuai ketersediaan saat checkout."
+    },
+    {
+      "question": "Apa saja pilihan pengiriman yang tersedia?",
+      "answer": "Pilihan pengiriman meliputi Hemat, Reguler, Same Day, dan Instant. Pilihan yang tersedia bergantung pada lokasi tujuan dan informasi saat checkout."
+    },
+    {
+      "question": "Kurir apa yang digunakan untuk pengiriman Hemat?",
+      "answer": "Pengiriman Hemat menggunakan SPX Hemat, apabila tersedia untuk lokasi tujuan."
+    },
+    {
+      "question": "Kurir apa yang digunakan untuk pengiriman Reguler?",
+      "answer": "Pengiriman Reguler menggunakan SPX Standard, apabila tersedia untuk lokasi tujuan."
+    },
+    {
+      "question": "Apa saja kurir yang tersedia untuk pengiriman Same Day?",
+      "answer": "Pengiriman Same Day dapat menggunakan GoSend Same Day, GrabExpress Sameday, atau SPX Sameday, sesuai cakupan layanan dan pilihan saat checkout."
+    },
+    {
+      "question": "Apa saja kurir yang tersedia untuk pengiriman Instant?",
+      "answer": "Pengiriman Instant dapat menggunakan GoSend Instant, GrabExpress Instant, atau SPX Instant, sesuai cakupan layanan dan pilihan saat checkout."
+    },
+    {
+      "question": "Apakah pengiriman Same Day dan Instant dapat dilakukan ke luar pulau?",
+      "answer": "Tidak. Pengiriman Same Day dan Instant hanya tersedia dalam cakupan wilayah layanan masing-masing dan tidak melayani pengiriman antarpulau."
+    },
+    {
+      "question": "Apakah Afitria Socks melakukan pengiriman pada hari Minggu dan hari libur nasional?",
+      "answer": "Tidak, Afitria Socks tidak melakukan pengiriman pada hari Minggu dan hari libur besar."
+    },
+    {
+      "question": "Apakah harga produk sudah termasuk ongkos kirim?",
+      "answer": "Ongkos kirim dihitung berdasarkan alamat tujuan dan pilihan pengiriman yang tersedia saat checkout di Shopee."
     }
   ]
 }
