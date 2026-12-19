@@ -24,7 +24,7 @@ Sumber kewajiban: `Asah_2026_Capstone_Playbook.md` baris 279–291 (Main Quest F
    - Gateway sudah mendukung multi-intent (`tanya_produk` sebagai intent kedua tetap memanggil `/answer`), flag `handoff`/`clarify` dari `/answer` (kompatibel penuh dengan branch AE `feat/ae-structured-first-ai-routing`), dan preservasi intent saat `/answer` gagal.
 4. **Deliverables Wajib Advisor & Main Quest FS:**
    - Pemberitahuan privasi UU PDP (Footer + Form), validasi wajib `consent: true` di FE + BE + DB (`consent_at`, `lead_score`, `lead_tier`), disclaimer permanen di pop-up Afitria AI, dan draft izin tertulis katalog (`docs/DRAFT-IZIN-KATALOG.md`) sudah tuntas.
-   - Panduan Penggunaan UMKM tersedia dalam format Markdown (`docs/PANDUAN-UMKM.md`) dan PDF siap cetak (`docs/PANDUAN-UMKM.pdf`).
+   - Panduan Penggunaan UMKM tersedia dalam format PDF siap cetak (`docs/deliverables/Panduan Penggunaan Website Afitria Socks.pdf`).
 5. **Video presentasi 10 menit:** Dikerjakan bersama seluruh tim sebagai bagian dari Final Deliverables Capstone Asah 2026 (tenggat 20 Desember 2026).
 
 ## Butir rubric yang sudah selesai
@@ -33,7 +33,7 @@ Decoupled Vite, Tailwind CSS, Axios, Joi, REST `/api/v1/*` (health, catalog, rec
 assistant/query, leads/wholesale), app mockup (FigCraft), UI responsif WCAG AA (audit kontras penuh
 latar terang & gelap), Git/GitHub, deploy free tier (Vercel), penyimpanan persistent + migrasi idempoten,
 riwayat inferensi ter-masking, integrasi Gen AI lewat backend, permukaan data Data Science (`rekomendasi.json`
-+ `/stats`), kontrak & dokumentasi API OpenAPI v1.1.0, panduan penggunaan UMKM (`docs/PANDUAN-UMKM.pdf`),
++ `/stats`), kontrak & dokumentasi API OpenAPI v1.1.0, panduan penggunaan UMKM (`docs/deliverables/Panduan Penggunaan Website Afitria Socks.pdf`),
 dan draft izin tertulis katalog (`docs/DRAFT-IZIN-KATALOG.md`).
 
 ## Tradeoff yang disadari

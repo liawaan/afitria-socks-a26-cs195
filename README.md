@@ -19,7 +19,7 @@ Aplikasi ini menyelesaikan masalah tersebut melalui satu alur terpadu:
 - `/backend-gateway` — API Gateway, validasi skema (*Joi*), security headers, rate-limit, masking nomor telepon, generator routing WhatsApp + skor lead grosir, & pencatatan log inferensi (*Node.js, Express.js, libSQL/SQLite / Turso*)
 - `/ai-service` — Layanan klasifikasi *intent* & asisten RAG (*Python, FastAPI, Scikit-Learn, FAISS, Google Gemini API*)
 - `/data` & `/notebooks` — *Data wrangling* etalase publik Shopee `afitria89`, EDA, dan dataset teks sintetis klasifikasi *intent* (*Python, Pandas, Scikit-Learn*)
-- `/docs` & `/shared-contracts` — Spesifikasi kontrak REST API (`docs/API-CONTRACT.md`), dokumentasi desain, panduan UMKM (`docs/PANDUAN-UMKM.pdf`), draft izin tertulis katalog (`docs/DRAFT-IZIN-KATALOG.md`), dan laporan evaluasi RAG (`docs/RAG-EVAL.md`)
+- `/docs` & `/shared-contracts` — Spesifikasi kontrak REST API (`docs/API-CONTRACT.md`), dokumentasi desain, panduan penggunaan (`docs/deliverables/Panduan Penggunaan Website Afitria Socks.pdf`), draft izin tertulis katalog (`docs/DRAFT-IZIN-KATALOG.md`), dan laporan evaluasi RAG (`docs/RAG-EVAL.md`)
 
 ## Sumber Data, API, & Library yang Digunakan
 - **Data Publik Katalog:** Etalase publik Shopee `afitria89` (`data/products.csv`, `data/products_details.csv`, `data/rekomendasi.json`) dan profil publik Google Maps *"PRODUSEN KAOSKAKI AFITRIA BEKASI"* — digunakan seizin PIC UMKM (`docs/DRAFT-IZIN-KATALOG.md`) khusus untuk keperluan akademik Capstone Asah 2026. Katalog gateway menyaring item non-kaos-kaki sehingga menyajikan 49 produk khusus kaos kaki.
@@ -98,7 +98,26 @@ Endpoint `POST /answer` di `ai-service/` menjawab pertanyaan spesifikasi produk 
 1. **Ingest (`ai-service/ingest.py`):** Membangun 116 chunk dari `data/products.csv` (memakai `clean_deskripsi`, mengecualikan produk hadiah `22100396680`), `data/products_details.csv` (chunk harga ringkas per varian dan dipecah per kelompok ukuran/isi paket bila >1.200 karakter), dan `backend-gateway/src/data/knowledge.json` (fakta toko + gap ketebalan, elastisitas, dan MOQ).
 2. **Vector Store (`ai-service/vector_store/`):** Menggunakan **FAISS** (`faiss-cpu`, `IndexFlatIP` dengan vektor L2-normalized / cosine similarity, dimensi 768) bersama `chunks.json`. FAISS dipilih dibanding ChromaDB karena jauh lebih ringan untuk hosting gratis (RAM ±512 MB), dan indeksnya (~490 KB) di-commit ke repo agar server cepat start tanpa memanggil ulang API embedding saat deploy.
 3. **Embedding & LLM (Gemini API via `google-genai`):** Embedding memakai `gemini-embedding-001` (`output_dimensionality=768`, `RETRIEVAL_DOCUMENT` saat ingest dan `RETRIEVAL_QUERY` saat query setelah normalisasi slang pembeli via `app/rag/normalize.py`, dilengkapi LRU cache maks 256 pertanyaan), sedangkan generasi jawaban memakai `gemini-3.5-flash-lite` (`temperature=0.2`, `thinking_level="minimal"`).
-4. **Penjaga Skor, Warm-up & Timeout:** Permintaan dengan skor kemiripan di bawah `RAG_MIN_SCORE` (`0.66`) langsung mengembalikan jawaban sopan (`grounded: false`) tanpa memanggil LLM; koneksi Gemini di-warm-up saat startup (`lifespan`); retry internal SDK dimatikan untuk request live (`attempts=1`) agar gagal cepat; dan seluruh pipeline dibatasi `RAG_TIMEOUT_S` (default `2.2` detik, di bawah timeout 2,5 detik milik gateway).
+4. **Penjaga Skor, Warm-up & Timeout:** Permintaan dengan skor kemiripan di bawah `RAG_MIN_SCORE` (`0.66`) langsung dialihkan ke handoff (`grounded: false`) tanpa memanggil LLM; koneksi Gemini di-warm-up saat startup (`lifespan`); retry internal SDK dimatikan untuk request live (`attempts=1`) agar gagal cepat; dan seluruh pipeline dibatasi `RAG_TIMEOUT_S` (default `2.2` detik, di bawah timeout 2,5 detik milik gateway).
+
+### Structured-First dan Alur L0–L4
+
+```text
+Pertanyaan
+  -> L0 FAQ exact-match + cache TTL (maks. 30 entri)
+  -> L1 fakta produk deterministik dari chunk terindeks (bahan/ukuran)
+  -> L2 FAISS + Gemini untuk pertanyaan penjelasan; klaim angka diverifikasi
+  -> L3 kutipan konteks yang sama jika generasi gagal atau angka tidak didukung
+  -> L4 handoff ke dukungan yang dikonfigurasi gateway jika konteks tidak cukup
+```
+
+- FAQ diambil dari `knowledge/knowledge.json`, dinormalisasi tanpa membuang kata, lalu dicocokkan secara exact setelah normalisasi. Cache hanya menyimpan jawaban FAQ statis selama `RAG_FAQ_CACHE_TTL_S` (default 300 detik); harga/stok tidak dimasukkan ke cache.
+- Bahan dan ukuran varian yang cocok dijawab langsung dari data produk dalam `vector_store/chunks.json`, tanpa embedding maupun Gemini. Pertanyaan ambigu meminta nama/varian yang lebih spesifik.
+- Harga dan stok terbaru tidak dijawab dari snapshot yang tersedia. Jawaban mengarahkan pengguna memeriksa etalase Shopee dan mengirim status handoff ke gateway.
+- Pertanyaan penjelasan melewati retrieval FAISS dan Gemini. Context yang dikirim ke Gemini dan L3 membuang chunk harga serta baris harga/penjualan/stok yang dinamis. Angka keluaran Gemini harus cocok dengan angka dan satuan yang ditemukan dalam konteks; jika tidak, L3 mengembalikan kutipan dokumentasi tanpa memanggil LLM lagi.
+- Timeout, jaringan, HTTP 429, dan 5xx saat **generasi** memakai L3 jika konteks tersedia. Error permanen generasi, skor retrieval rendah, atau konteks kosong tidak dianggap sebagai jawaban AI yang berhasil; jalur handoff memakai tautan Shopee dan WhatsApp yang disediakan gateway bila terkonfigurasi.
+- Berkas FAQ saat ini berisi 5 entri, bukan 30 FAQ berfrekuensi tertinggi. Arsitektur membatasi lookup ke 30 entri pertama yang tersedia.
+- Verifikasi angka adalah pemeriksaan konservatif berdasarkan angka yang dinormalisasi beserta satuan/jenis harganya, bukan pemahaman semantik penuh. Pemeriksaan tidak dapat membuktikan bahwa setiap angka yang cocok merujuk pada fakta yang sama; untuk angka yang gagal diverifikasi, jawaban generatif dibuang.
 
 ### Cara Menguji
 
@@ -189,7 +208,7 @@ Ketiga layanan (`afitria-ai`, `afitria-gateway`, dan `afitria-socks`) telah di-d
 ### Keterbatasan Sistem & Tautan Model AI
 - **Cakupan di luar MVP:** Pembayaran online terintegrasi, API internal Shopee/WhatsApp Business Cloud API berbayar, panel admin/database pelanggan, model IndoBERT (berat di *free tier*), dan dukungan bahasa daerah tidak dikerjakan pada versi MVP ini.
 - **Sumber Data & Keterbatasan Informasi:** Basis pengetahuan berasal dari data etalase publik Shopee `afitria89` (tanpa data chat internal pelanggan). Informasi grosir internal yang belum tercantum (MOQ pasti, diskon bertingkat, custom/sablon) tidak ditebak oleh AI, melainkan diarahkan langsung ke Form Partai Besar atau WhatsApp pengelola.
-- **Tautan Google Drive Model AI:** *(Akan diisi tautan folder Google Drive model `intent_model.joblib` & indeks FAISS dengan akses dibuka ke `capstone@student.devacademy.id` sebelum pengumpulan 20 Desember 2026).*
+- **Tautan Google Drive Model AI:** [Folder Model AI A26-CS195 (`intent_model.joblib`, `index.faiss`, `chunks.json`)](https://drive.google.com/drive/folders/1jaFJDdYZ2kXHjZ9QblZOwfM4RfwSSWs6?usp=sharing) - akses Viewer dibuka untuk `capstone@student.devacademy.id`.
 
 ### Hasil Pengujian 10 Pertanyaan di Luar Konteks (`out_of_scope`)
 Seluruh 10 pertanyaan di luar topik Afitria Socks ditolak secara sopan oleh penjaga skor kemiripan (`RAG_MIN_SCORE=0.66`, `grounded: false`) tanpa memanggil LLM:

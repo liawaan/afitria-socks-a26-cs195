@@ -6,7 +6,7 @@ Prinsip: demo memakai **MVP versi stabil**, di **ponsel**, dengan cadangan (scre
 
 - [ ] Pastikan `fix/fs-audit-final` & pembaruan tim AE sudah di-merge ke `main` dan ter-deploy di Vercel (`AI_MODE=real`).
 - [ ] Jalankan `node backend-gateway/scripts/perf-test.mjs https://<gateway>.vercel.app --cold-start` dan catat hasil *cold start drill* ke `docs/TEST-LOG.md`.
-- [ ] Siapkan ponsel uji dengan WhatsApp terpasang dan baterai penuh, serta cetak/bawa `docs/PANDUAN-UMKM.pdf` dan `docs/DRAFT-IZIN-KATALOG.md` untuk ditandatangani PIC.
+- [ ] Siapkan ponsel uji dengan WhatsApp terpasang dan baterai penuh, serta cetak/bawa `docs/deliverables/Panduan Penggunaan Website Afitria Socks.pdf` dan `docs/DRAFT-IZIN-KATALOG.md` untuk ditandatangani PIC.
 - [ ] Rekam alur utama sebagai video cadangan dan simpan screenshot kunci.
 
 ## 2. Pemanasan 15 menit sebelum sesi
@@ -26,7 +26,7 @@ Harapkan `{"status":"ok","aiService":"up","version":"1.1.0"}`. Ketiga layanan (`
 5. Tanya: `"saya mau pesan 20 lusin"` → tombol **Isi formulir partai besar** muncul dan menggulir otomatis ke formulir.
 6. Di **Formulir Pesan Partai Besar**, tunjukkan validasi gagal sekali (tanpa centang privasi UU PDP atau lusin `0`) → pesan error merah ber-kontras tinggi tampil, WhatsApp tidak terbuka.
 7. Isi form lengkap (nama contoh, varian `Sekolah (katun PE)`, `25` lusin, **centang kotak persetujuan privasi**) → klik **Kirim** → tunjukkan badge **`Prioritas Lead: Panas (Skor 7)`** beserta alasannya dan draf pesan WhatsApp siap kirim.
-8. Tutup dengan pembagian peran: eceran mandiri di Shopee, grosir terpilah otomatis lewat form + Skor Lead, serta serahkan `docs/PANDUAN-UMKM.pdf` & `docs/DRAFT-IZIN-KATALOG.md`.
+8. Tutup dengan pembagian peran: eceran mandiri di Shopee, grosir terpilah otomatis lewat form + Skor Lead, serta serahkan `docs/deliverables/Panduan Penggunaan Website Afitria Socks.pdf` & `docs/DRAFT-IZIN-KATALOG.md`.
 
 ## 4. Bila ada kendala
 

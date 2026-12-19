@@ -74,3 +74,5 @@ services:
         value: "0.66"
       - key: RAG_TIMEOUT_S
         value: "2.2"
+      - key: RAG_FAQ_CACHE_TTL_S
+        value: "300"
