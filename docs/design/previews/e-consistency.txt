@@ -1,0 +1,143 @@
+consistency  C:\Users\XMR\Documents\antigravity\afitria-socks-a26-cs195\docs\design\previews\e.html
+
+1440x900  7 screens  0 FAIL  9 WARN
+  WARN scroll-linked   section#transparan > div.wrap > p.mo-wh__text > span.mo-w:nth-of-type(8)  "di"
+       its colour changes with the scroll and changes back when the scroll goes back (colour), with 1 part inside it, eased after the scroll stops; 12 more parts of this section change with the scroll too (span.mo-w:nth-of-type(9), span.mo-w:nth-of-type(10), span.mo-w:nth-of-type(11), span.mo-w:nth-of-type(12), ...) (inside a dealt moment's section, [data-moment]: expected on every kind, two moments at most, house rule; its still is judged under reduced motion)  [1440-04-scroll-linked.jpg]
+       fix: remove the scroll-driven motion; motion lives inside a visual as a small loop
+  WARN scroll-reveal   section#transparan > div.wrap > p.mo-wh__text  "Setiap angka di halaman ini bisa kamu pe"
+       starts "color" (0.2 s) the moment it is scrolled into view (an IntersectionObserver) on span.mo-w:nth-of-type(1) (inside a dealt moment's section, [data-moment]: an enter moment is expected on every kind; its still is judged under reduced motion)  [1440-05-scroll-reveal.jpg]
+       fix: show it at rest: no fade, rise or unmask when it is scrolled into view
+  WARN copy-headline   h1#hero-h  "61.514 Unit terjual dari satu etalase ka"
+       the h1 has 11 words (2 to 8 read at a glance)  [1440-01-copy-headline.jpg]
+       fix: put the category noun in the h1 (and who it is for, or where), in 2 to 8 words
+  WARN copy-buttons    div.grid.hero__foot > div.span-7 > div.btn-row > a.btn.btn--primary  "Lihat buktinya"
+       "Lihat buktinya" does not start with a verb (book, buy, try, start, get, see...)  [1440-02-copy-buttons.jpg]
+       fix: label buttons with a verb and what the visitor gets ("Book a room", "Start free trial")
+  WARN section-gaps    main#main > section.hero.hero--word / section#bukti
+       302px between these sections, +50% against the median 202px  [1440-07-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN links           div.span-3.footer__col:nth-of-type(3) > ul > li:nth-of-type(3) > a  "Chat lewat Shopee"
+       "Chat lewat Shopee" goes to #contact, the block it already sits in  [1440-06-links.jpg]
+       fix: point every link at a real section, page or file
+  WARN nav-labels      header.nav > div.wrap.nav__bar > a.skip-link  "Lewati ke isi"
+       "Lewati ke isi" opens a section headed "61.514 Unit terjual dari satu etalase kaos kaki di"
+       fix: name each nav link after the heading of the section it opens
+  WARN nav-current     header.nav
+       the nav stays on screen with 3 links to the page's sections, but never marks the one you are in (no link changes as the page scrolls)  [1440-03-nav-current.jpg]
+       fix: mark the link of the section on screen (a colour, a weight or a line under it) as the visitor scrolls
+  WARN skip-link       header.nav > div.wrap.nav__bar > a.skip-link:nth-of-type(1)  "Lewati ke isi"
+       the first Tab stop is "Lewati ke isi", not a skip link: a keyboard user tabs through the whole nav on every visit
+       fix: add the starter's skip link as the header's first child: <a class="skip-link" href="#top">Skip to content</a>
+
+1024x768  7 screens  0 FAIL  4 WARN
+  WARN scroll-linked   section#transparan > div.wrap > p.mo-wh__text > span.mo-w:nth-of-type(8)  "di"
+       its colour changes with the scroll and changes back when the scroll goes back (colour), with 1 part inside it, eased after the scroll stops; 12 more parts of this section change with the scroll too (span.mo-w:nth-of-type(9), span.mo-w:nth-of-type(10), span.mo-w:nth-of-type(11), span.mo-w:nth-of-type(12), ...) (inside a dealt moment's section, [data-moment]: expected on every kind, two moments at most, house rule; its still is judged under reduced motion)  [1024-03-scroll-linked.jpg]
+       fix: remove the scroll-driven motion; motion lives inside a visual as a small loop
+  WARN scroll-reveal   section#transparan > div.wrap > p.mo-wh__text  "Setiap angka di halaman ini bisa kamu pe"
+       starts "color" (0.2 s) the moment it is scrolled into view (an IntersectionObserver) on span.mo-w:nth-of-type(1) (inside a dealt moment's section, [data-moment]: an enter moment is expected on every kind; its still is judged under reduced motion)  [1024-04-scroll-reveal.jpg]
+       fix: show it at rest: no fade, rise or unmask when it is scrolled into view
+  WARN copy-length     h2#bukti-h  "Angka etalase yang bisa diperiksa sendir"
+       a section heading of 14 words on 4 lines at 40.9px: a paragraph set in display type  [1024-01-copy-length.jpg]
+       fix: cut the heading to one short line (2 to 12 words) and move the rest into the text under it
+  WARN nav-current     header.nav
+       the nav stays on screen with 3 links to the page's sections, but never marks the one you are in (no link changes as the page scrolls)  [1024-02-nav-current.jpg]
+       fix: mark the link of the section on screen (a colour, a weight or a line under it) as the visitor scrolls
+
+820x1180  7 screens  1 FAIL  2 WARN
+  FAIL empty-area      main#main > section.hero.hero--word  "61.514 Unit terjual dari satu etalase ka"
+       58% of the section is empty: 256px above its first content, 16px of empty rows between its content, 272px under its last (dl.hero__facts), 4% beside content that covers under half the container, in its 996px of rows (WARN over 35%, FAIL over 50%)  [820-01-empty-area.jpg]
+       fix: fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)
+  WARN scroll-linked   section#transparan > div.wrap > p.mo-wh__text > span.mo-w:nth-of-type(10)  "toko."
+       its colour changes with the scroll and changes back when the scroll goes back (colour), with 1 part inside it, eased after the scroll stops; 9 more parts of this section change with the scroll too (span.mo-w:nth-of-type(11), span.mo-w:nth-of-type(12), span.mo-w:nth-of-type(13), span.mo-w:nth-of-type(14), ...) (inside a dealt moment's section, [data-moment]: expected on every kind, two moments at most, house rule; its still is judged under reduced motion)  [820-02-scroll-linked.jpg]
+       fix: remove the scroll-driven motion; motion lives inside a visual as a small loop
+  WARN scroll-reveal   section#transparan > div.wrap > p.mo-wh__text  "Setiap angka di halaman ini bisa kamu pe"
+       starts "color" (0.2 s) the moment it is scrolled into view (an IntersectionObserver) on span.mo-w:nth-of-type(1) (inside a dealt moment's section, [data-moment]: an enter moment is expected on every kind; its still is judged under reduced motion)  [820-03-scroll-reveal.jpg]
+       fix: show it at rest: no fade, rise or unmask when it is scrolled into view
+
+768x1024  7 screens  0 FAIL  3 WARN
+  WARN scroll-linked   section#transparan > div.wrap > p.mo-wh__text > span.mo-w:nth-of-type(9)  "etalase"
+       its colour changes with the scroll and changes back when the scroll goes back (colour), with 1 part inside it, eased after the scroll stops; 10 more parts of this section change with the scroll too (span.mo-w:nth-of-type(10), span.mo-w:nth-of-type(11), span.mo-w:nth-of-type(12), span.mo-w:nth-of-type(13), ...) (inside a dealt moment's section, [data-moment]: expected on every kind, two moments at most, house rule; its still is judged under reduced motion)  [768-02-scroll-linked.jpg]
+       fix: remove the scroll-driven motion; motion lives inside a visual as a small loop
+  WARN scroll-reveal   section#transparan > div.wrap > p.mo-wh__text  "Setiap angka di halaman ini bisa kamu pe"
+       starts "color" (0.2 s) the moment it is scrolled into view (an IntersectionObserver) on span.mo-w:nth-of-type(1) (inside a dealt moment's section, [data-moment]: an enter moment is expected on every kind; its still is judged under reduced motion)  [768-03-scroll-reveal.jpg]
+       fix: show it at rest: no fade, rise or unmask when it is scrolled into view
+  WARN empty-area      main#main > section.hero.hero--word  "61.514 Unit terjual dari satu etalase ka"
+       43% of the section is empty: 176px above its first content, 192px under its last (dl.hero__facts), in its 840px of rows (WARN over 35%, FAIL over 50%)  [768-01-empty-area.jpg]
+       fix: fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)
+
+390x844  7 screens  1 FAIL  5 WARN
+  WARN scroll-linked   section#transparan > div.wrap > p.mo-wh__text > span.mo-w:nth-of-type(9)  "etalase"
+       its colour changes with the scroll and changes back when the scroll goes back (colour), with 1 part inside it, eased after the scroll stops; 10 more parts of this section change with the scroll too (span.mo-w:nth-of-type(10), span.mo-w:nth-of-type(11), span.mo-w:nth-of-type(12), span.mo-w:nth-of-type(13), ...) (inside a dealt moment's section, [data-moment]: expected on every kind, two moments at most, house rule; its still is judged under reduced motion)  [390-02-scroll-linked.jpg]
+       fix: remove the scroll-driven motion; motion lives inside a visual as a small loop
+  WARN scroll-reveal   section#transparan > div.wrap > p.mo-wh__text  "Setiap angka di halaman ini bisa kamu pe"
+       starts "color" (0.2 s) the moment it is scrolled into view (an IntersectionObserver) on span.mo-w:nth-of-type(1) (inside a dealt moment's section, [data-moment]: an enter moment is expected on every kind; its still is judged under reduced motion)  [390-03-scroll-reveal.jpg]
+       fix: show it at rest: no fade, rise or unmask when it is scrolled into view
+  WARN section-gaps    section#cara-pesan / footer#contact
+       117px between these sections, -26% against the median 158px  [390-05-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN photo-set       section#terlaris > div.wrap.grid > figure.span-5.start-8 > img  "motif.jpg"
+       2 photographs in more than one look: saturation from 0.06 to 0.39; the odd one out is motif.jpg  [390-04-photo-set.jpg]
+       fix: grade the photographs to one look (light, colour, warmth), or replace the odd one out
+  WARN orphan          div.wrap.grid > div.span-7 > ol.rows.rows--spec > li:nth-of-type(1)  "Unit terjual batas bawah · 45 dari 47 li"
+       its last line holds only "61.514"  [390-01-orphan.jpg]
+       fix: rebalance the text (text-wrap: pretty, or a shorter line) so the last line holds more than one short word
+  FAIL section-height  footer#contact  "Partai besar dihitung per lusin Mulai da"
+       the section's content does not fit it: its lowest content ends 827px below its top, past 796px (the section less 48px of bottom padding) (SR-2)  [390-rhythm-01-section-height.jpg]
+       fix: fit the content above the section's bottom padding (--padb), or make it two screens (.g2) in two groups
+
+first screen at 1280, 1152, 896  0 FAIL  0 WARN
+
+the page at 320x640, walked for what runs past the screen's edge  0 FAIL
+
+checks
+  PASS assets                 PASS shader-lint            PASS gl-fallback            
+  PASS empty-visual           PASS hero-fill              PASS flush                  
+  PASS placeholder            PASS sample-label           PASS caption                
+  PASS credit-wall            PASS nav                    PASS nav-covers             
+  PASS spill                  PASS off-viewport           PASS fold-card              
+  PASS hover-spill            PASS overlap-text           PASS collide                
+  PASS tap-size               PASS row-gap                PASS cut-text               
+  PASS fold-cut               PASS marquee                WARN scroll-linked          
+  WARN scroll-reveal          PASS pinned                 PASS loop-pause             
+  PASS reduced-motion         PASS hidden-content         PASS webgl                  
+  PASS no-visual              PASS text-only              PASS card-visual            
+  PASS hidden-visual          PASS card-family            PASS card-layout            
+  PASS nesting                PASS effect-repeat          PASS ui-fit                 
+  PASS ui-centre              PASS dark-ground            PASS button-styles          
+  PASS button-shape           PASS same-action            PASS button-picture         
+  PASS cta                    PASS pricing-tiers          WARN copy-headline          
+  PASS copy-fact              PASS copy-headings          WARN copy-buttons           
+  PASS copy-actions           PASS heading-scale          PASS stagger                
+  PASS top-stagger            PASS off-grid               PASS col-edge               
+  PASS right-edge             PASS centre-axis            PASS tilt                   
+  PASS contrast               PASS text-contrast          PASS body-size              
+  PASS busy-ground            WARN section-gaps           PASS proximity              
+  PASS hole                   WARN links                  PASS forms                  
+  PASS photo-upscale          WARN photo-set              PASS photo-credit           
+  PASS nav-family             WARN nav-labels             PASS link-styles            
+  PASS heading-align          PASS label-centre           PASS fake-button            
+  PASS stranded-action        WARN orphan                 PASS unit-break             
+  PASS tab-wrap               PASS effects-fit            PASS fade-cut               
+  PASS photo-weight           WARN copy-length            WARN nav-current            
+  PASS progress-bar           PASS photo-repeat           PASS button-contrast        
+  PASS photo-print            PASS grounds                PASS split-align            
+  PASS fact-agree             PASS fold-action            PASS action-count           
+  PASS one-screen             PASS hover                  PASS hover-move             
+  PASS product-shown          PASS same-object            PASS font-load              
+  PASS visual-caption         PASS visual-empty           PASS effect-kind            
+  PASS hero-enter             PASS moment-none            PASS street-number          
+  PASS postcode               PASS coordinates            PASS company-number         
+  PASS phone-number           PASS hero-screen            FAIL section-height         
+  PASS section-air            PASS one-section            PASS one-heading            
+  PASS container-edges        PASS row-lines              PASS split-pair             
+  PASS motion-layer           PASS count-text             PASS loop-cycle             
+  PASS section-tile           FAIL empty-area             PASS a11y-name              
+  PASS img-alt                PASS field-label            PASS heading-order          
+  PASS tabindex               PASS focus-ring             PASS focus-visible          
+  PASS focus-hidden           WARN skip-link              PASS menu-toggle            
+  PASS lang                   PASS page-meta              PASS share-meta             
+  PASS action-repeat          PASS map-link               PASS open-now               
+  PASS assumed                PASS run-on                 PASS form-fields            
+  PASS form-send              
+
+total  2 FAIL  23 WARN  (crops and report.json in C:\Users\XMR\Documents\antigravity\afitria-socks-a26-cs195\docs\design\previews\.taste-skill\consistency-e)

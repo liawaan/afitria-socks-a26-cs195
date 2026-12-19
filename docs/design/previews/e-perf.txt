@@ -1,0 +1,54 @@
+
+perf e.html @ 1440px
+  PASS  host CPU load (before/after)               12/10 %        
+  PASS  total transfer                             403.1 KiB      html 4.2K  css 68.6K  js 20.4K  font 60K  img 245.3K  other 4.6K
+  PASS  requests                                   20             20 by load
+  PASS  images bytes                               245.3 KiB      3 files
+  PASS  largest image                              120 KiB        store/varian.jpg
+  PASS  JS parsed                                  54.3 KiB       4 files, 20.4K gz
+  PASS  CSS                                        68.6 KiB       8 files
+  PASS  font families                              2              Red Hat Display, Red Hat Text
+  PASS  font files                                 2              60K
+  PASS  font bytes                                 60 KiB         
+  PASS  images without width+height                0              
+  PASS  below-fold images not lazy                 0              3 marked lazy in the page source, set eager by system.js once the page has loaded
+  PASS  oversized images (natural > 2.2x shown)    0              
+  PASS  WebGL live at load                         0              
+  PASS  WebGL live at bottom                       0              
+  PASS  WebGL peak live                            0              0 contexts made in all
+  PASS  long tasks                                 0              runs 3, 0..1, max 50ms
+  PASS  blocking time                              0 ms           runs 3, 0..0 ms; at load 0ms
+  PASS  FCP (CPU, relative)                        196 ms         runs 3, 144..244
+  PASS  LCP (CPU, relative)                        196 ms         runs 3, 144..244, a.nav__logo
+  PASS  layout shift                               0.000          runs 3, 0.000..0.000; at load 0.000
+  PASS  modules loaded, never mounted              0              
+  PASS  broken requests                            0              
+  PASS  page height                                6 screens      DOM 240 nodes
+
+perf e.html @ 390px
+  PASS  host CPU load (before/after)               12/10 %        
+  PASS  total transfer                             401.7 KiB      html 4.2K  css 68.2K  js 20.4K  font 59.4K  img 245.3K  other 4.2K
+  PASS  requests                                   19             19 by load
+  PASS  images bytes                               245.3 KiB      3 files
+  PASS  largest image                              120 KiB        store/varian.jpg
+  PASS  JS parsed                                  54.3 KiB       4 files, 20.4K gz
+  PASS  CSS                                        68.2 KiB       8 files
+  PASS  font families                              2              Red Hat Display, Red Hat Text
+  PASS  font files                                 2              59.4K
+  PASS  font bytes                                 59.4 KiB       
+  PASS  images without width+height                0              
+  PASS  below-fold images not lazy                 0              3 marked lazy in the page source, set eager by system.js once the page has loaded
+  WARN  oversized images (natural > 2.2x shown)    3              varian.jpg 800px for 342; motif.jpg 800px for 342; lusin.jpg 800px for 342
+  PASS  WebGL live at load                         0              
+  PASS  WebGL live at bottom                       0              
+  PASS  WebGL peak live                            0              0 contexts made in all
+  PASS  long tasks                                 0              runs 3, 0..0, max 0ms
+  PASS  blocking time                              0 ms           runs 3, 0..0 ms; at load 0ms
+  PASS  FCP (CPU, relative)                        192 ms         runs 3, 144..192
+  PASS  LCP (CPU, relative)                        192 ms         runs 3, 144..192, a.nav__logo
+  PASS  layout shift                               0.000          runs 3, 0.000..0.000; at load 0.000
+  PASS  modules loaded, never mounted              0              
+  PASS  broken requests                            0              
+  PASS  page height                                6 screens      DOM 240 nodes
+
+SUMMARY e.html: 0 FAIL, 1 WARN  -> WARN

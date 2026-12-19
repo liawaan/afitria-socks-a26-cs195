@@ -19,6 +19,61 @@ Dataset yang digunakan dalam proyek ini terdiri dari dua sumber utama:
 1. **Katalog Produk Shopee Afitria Socks:** Data produk dan variasinya dikumpulkan dari informasi katalog publik toko Afitria Socks di Shopee. Data tersebut kemudian melalui proses data cleaning dan wrangling hingga menghasilkan dataset final.
 2. **Dataset Class Intent:** Dataset sintetis yang disusun oleh tim untuk merepresentasikan berbagai kemungkinan pertanyaan pelanggan beserta label intent. Dataset ini digunakan sebagai data pendukung pengembangan sistem klasifikasi intent.
 
+### 2.1 Metadata Sumber Katalog
+
+Metadata berikut menjelaskan asal-usul dan proses pengumpulan data katalog produk yang digunakan dalam proyek.
+
+| Metadata | Keterangan |
+|---|---|
+| Nama Sumber | Katalog Produk Afitria Socks |
+| Platform | Shopee |
+| Nama Toko | Afitria Socks |
+| Username Toko | `afitria89` |
+| Tanggal Pengambilan Data | 10–19 November 2026 |
+| Metode Pengumpulan | Pengumpulan data secara manual berdasarkan informasi produk yang tersedia secara publik pada katalog Shopee. |
+| Format Data | CSV |
+| Proses Pengolahan | Data cleaning, data wrangling, transformasi data, dan exploratory data analysis (EDA) menggunakan Python. |
+| Tujuan Pengumpulan | Menyediakan data katalog produk untuk mendukung analisis informasi produk dan pengembangan fitur pada aplikasi Afitria Socks. |
+
+Data katalog yang dikumpulkan mencakup informasi identitas produk, nama produk, deskripsi, bahan, harga, stok, jumlah produk terjual, rating, ulasan, kategori, variasi, gambar, dan informasi pengiriman.
+
+### 2.2 Metadata Dataset Class Intent
+
+Dataset `class_intent` merupakan dataset sintetis yang disusun oleh tim untuk mendukung pengembangan sistem klasifikasi intent pada chatbot.
+
+| Metadata | Keterangan |
+|---|---|
+| Sumber | Disusun secara internal oleh tim A26-CS195. |
+| Metode Penyusunan | Penyusunan contoh pertanyaan secara sintetis berdasarkan kebutuhan dan kategori intent chatbot. |
+| Format Data | CSV |
+| Tujuan | Digunakan sebagai data pendukung pengembangan dan pengujian sistem klasifikasi intent. |
+
+Dataset ini tidak berasal dari riwayat percakapan pelanggan yang sebenarnya.
+
+### 2.3 Keterbatasan Sumber Data
+
+Penggunaan data katalog produk memiliki beberapa keterbatasan yang perlu diperhatikan:
+
+1. Data katalog merupakan hasil pengambilan pada periode tertentu sehingga informasi harga, stok, jumlah terjual, rating, dan variasi dapat berubah sewaktu-waktu mengikuti pembaruan pada Shopee.
+2. Data hanya mencakup informasi produk yang tersedia dan dapat diakses secara publik pada katalog toko Afitria Socks.
+3. Informasi spesifikasi produk, seperti bahan, ukuran, warna, dan jumlah pasang, tidak selalu dicantumkan secara lengkap atau konsisten oleh penjual.
+4. Informasi jumlah produk terjual mengikuti format tampilan pada platform, misalnya `4000+`, sehingga diperlukan proses konversi untuk memperoleh representasi numerik dalam analisis.
+5. Data yang dikumpulkan tidak mencakup informasi internal toko, seperti keseluruhan transaksi, identitas pelanggan, dan riwayat pembelian.
+6. Dataset `class_intent` bersifat sintetis sehingga belum sepenuhnya merepresentasikan variasi pertanyaan pelanggan dalam penggunaan chatbot secara nyata.
+
+### 2.4 Referensi Izin Tertulis
+
+Penggunaan data katalog dalam proyek ini perlu memperhatikan persetujuan dari pemilik usaha. Informasi mengenai izin penggunaan data dicatat sebagai berikut.
+
+| Metadata | Keterangan |
+|---|---|
+| Pemilik Sumber Data | Afitria Socks |
+| Pihak Pemberi Izin | Adi Ezra Anthoni |
+| Bentuk Persetujuan | Izin secara langsung (lisan) pada saat wawancara + draft persetujuan tertulis siap tanda tangan |
+| Tanggal Persetujuan | 24 Oktober 2026 (draft tertulis: `docs/DRAFT-IZIN-KATALOG.md`) |
+| Referensi Dokumen Izin | https://youtu.be/kA8EozUXq_o?si=6p1gpaBTRmKWD6sP · `docs/DRAFT-IZIN-KATALOG.md` |
+
+
 ## 3. Data Dictionary
 
 ### 3.1 Products

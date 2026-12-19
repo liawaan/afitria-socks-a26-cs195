@@ -1,0 +1,74 @@
+{
+  "facts": [
+    {
+      "id": "bahan",
+      "keywords": ["nilon", "spandex", "katun", "katun pe", "bahan", "material"],
+      "answer": "Mayoritas kaos kaki Afitria Socks (varian jempol muslimah dan anak) berbahan Nilon dan Spandex yang adem, lembut, dan elastis. Untuk varian kaos kaki sekolah dan pria kantoran, tersedia bahan Katun PE.",
+      "source": "Dataset bersih katalog publik Shopee afitria89 (data/products.csv)"
+    },
+    {
+      "id": "jam-operasional",
+      "keywords": ["jam buka", "operasional", "buka jam", "hari apa", "libur"],
+      "answer": "Toko beroperasi Senin–Sabtu pukul 08.00–16.00 WIB. Minggu dan hari besar libur (tidak ada pengiriman).",
+      "source": "Halaman toko Shopee afitria89"
+    },
+    {
+      "id": "pengiriman",
+      "keywords": ["kirim", "pengiriman", "dikirim", "hari ini", "sampai berapa lama"],
+      "answer": "Untuk pembelian via Shopee, pesanan yang dibayar sebelum pukul 14.00 WIB dikirim pada hari yang sama (Senin–Sabtu, bila tidak ada kendala). Minggu dan hari besar tidak ada pengiriman. Pengelola menyarankan layanan Reguler atau Same Day bila ingin tiba lebih cepat dibandingkan layanan Hemat/Cargo.",
+      "source": "Halaman toko & checkout Shopee afitria89"
+    },
+    {
+      "id": "harga-eceran",
+      "keywords": ["harga", "berapa harganya", "price", "kisaran"],
+      "answer": "Harga di etalase publik Shopee afitria89 mulai dari Rp6.120 per pasang (kaos kaki sekolah katun PE) hingga paket 6–12 pasang di kisaran Rp30.360–Rp120.000 tergantung varian. Untuk penawaran harga partai besar, silakan isi formulir partai besar agar pengelola menghubungi Anda.",
+      "source": "Dataset bersih katalog publik Shopee afitria89 (data/products.csv)"
+    },
+    {
+      "id": "ekspedisi",
+      "keywords": ["ekspedisi", "kurir", "metode pengiriman", "spx", "gosend", "grab"],
+      "answer": "Di checkout Shopee tersedia pilihan Reguler (SPX Standard), Hemat (SPX Hemat), Same Day (GoSend, GrabExpress, SPX Sameday), dan Instant (GoSend, GrabExpress, SPX Instant) sesuai jangkauan alamat tujuan. Untuk pengiriman lebih cepat, pengelola menyarankan memilih Reguler atau Same Day dibandingkan Hemat/Cargo.",
+      "source": "knowledge/knowledge.json & halaman checkout Shopee afitria89"
+    },
+    {
+      "id": "metode-pembayaran",
+      "keywords": ["pembayaran", "bayar", "metode bayar", "cara bayar", "payment", "cod", "qris", "transfer", "spaylater"],
+      "answer": "Pembayaran eceran melalui Shopee mendukung QRIS, COD / COD Cek Dulu, SPayLater, Transfer Bank VA (SeaBank, BCA, Mandiri, BNI, BRI, BSI, Permata, CIMB Niaga), SeaBank Bayar Instan, Kartu Kredit/Debit, Debit Instan, serta tunai di mitra/agen (Alfamart, Indomaret, Alfamidi, BRILink, Mitra Shopee). Ketersediaan mengikuti halaman checkout Shopee.",
+      "source": "knowledge/knowledge.json & halaman checkout Shopee afitria89"
+    },
+    {
+      "id": "ukuran-cm",
+      "keywords": ["ukuran", "size", "cm", "panjang"],
+      "answer": "Ukuran yang terdokumentasi di etalase meliputi Anak (sekitar 24–27 cm), S (22–28 cm), M (28–33 cm), L (34–38 cm), dan XL Long (39–41 cm). Sebagian varian belum mencantumkan detail panjang cm pada data variasi—silakan cek deskripsi produk di Shopee atau konfirmasi ke pengelola lewat WhatsApp.",
+      "source": "Dataset bersih katalog publik Shopee afitria89 (data/products.csv & rekomendasi.json)"
+    }
+  ],
+  "gaps": [
+    {
+      "id": "ketebalan",
+      "keywords": ["tebal", "ketebalan", "gramasi"],
+      "answer": "Informasi ketebalan atau gramasi belum tercantum di etalase publik, jadi belum bisa saya pastikan. Silakan konfirmasi langsung ke admin Afitria Socks lewat WhatsApp."
+    },
+    {
+      "id": "elastisitas",
+      "keywords": ["elastis", "melar", "karet"],
+      "answer": "Detail tingkat elastisitas/karet per varian belum tercantum secara teknis di etalase publik. Silakan konfirmasi langsung ke pengelola lewat WhatsApp."
+    },
+    {
+      "id": "stok-realtime",
+      "keywords": ["stok", "ready", "tersedia", "habis"],
+      "answer": "Ketersediaan stok terkini dapat berubah sewaktu-waktu. Untuk eceran silakan cek langsung variasi di Shopee afitria89, atau hubungi admin lewat WhatsApp untuk konfirmasi stok partai besar."
+    },
+    {
+      "id": "minimal-grosir",
+      "keywords": ["minimal", "minimal order", "moq", "lusin"],
+      "answer": "Ketentuan minimal order dan diskon khusus partai besar dikonfirmasi langsung oleh pengelola. Silakan isi formulir partai besar agar admin menghubungi Anda lewat WhatsApp."
+    },
+    {
+      "id": "ongkir",
+      "keywords": ["ongkir", "ongkos kirim", "biaya kirim", "shipping cost"],
+      "answer": "Biaya pengiriman bergantung pada alamat tujuan dan ekspedisi yang dipilih. Silakan cek estimasi ongkos kirim langsung di halaman checkout Shopee."
+    }
+  ],
+  "fallback": "Saya belum memiliki informasi pasti untuk pertanyaan tersebut. Saya dapat membantu tiga hal: (1) spesifikasi produk dari katalog publik Shopee afitria89, (2) tautan pembelian eceran di Shopee, dan (3) formulir pemesanan partai besar. Untuk pertanyaan khusus, silakan hubungi admin lewat WhatsApp."
+}

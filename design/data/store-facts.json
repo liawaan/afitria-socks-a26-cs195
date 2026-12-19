@@ -1,0 +1,169 @@
+{
+  "generated_at": "2026-12-17T00:00:00+07:00",
+  "harvest": "data/products.csv",
+  "harvest_date": "2026-12-07",
+  "store": {
+    "name": "Afitria Socks",
+    "shopee": "https://shopee.co.id/afitria89",
+    "maps": "https://maps.app.goo.gl/o4pVLV9Bo6DtWJv76",
+    "hours": "Senin-Sabtu, 08.00-16.00 WIB",
+    "address": "Jl. Raya Pd. Ungu Permai Sek. 5 No.11 Blok N6, Babelan, Bekasi 17610"
+  },
+  "verified": [
+    {
+      "key": "sold_total",
+      "label": "Unit terjual",
+      "value": 71158,
+      "display": "71.158+",
+      "note": "batas bawah kumulatif dari 49 produk kaos kaki pada data/products.csv (non-kaos-kaki dikecualikan)",
+      "source": "data/products.csv (dataset bersih DS, katalog publik Shopee afitria89)"
+    },
+    {
+      "key": "variants",
+      "label": "Varian kaos kaki",
+      "value": 49,
+      "display": "49",
+      "note": "khusus produk kaos kaki (aksesoris kemasan dan non-kaos-kaki dikecualikan)",
+      "source": "data/products.csv (dataset bersih DS)"
+    },
+    {
+      "key": "price_min",
+      "label": "Harga terendah",
+      "value": 6120,
+      "display": "6.120",
+      "note": "harga eceran per pasang terendah khusus kaos kaki",
+      "source": "data/products.csv (kolom harga_min)"
+    },
+    {
+      "key": "price_max",
+      "label": "Harga tertinggi",
+      "value": 120000,
+      "display": "120.000",
+      "note": "harga paket grosir/lusinan tertinggi di etalase Shopee",
+      "source": "data/products.csv (kolom harga_max)"
+    },
+    {
+      "key": "rating",
+      "label": "Penilaian toko",
+      "display": "4,9",
+      "value": 4.9,
+      "note": "dari 5",
+      "source": "Profil toko publik Shopee afitria89"
+    },
+    {
+      "key": "reviews",
+      "label": "Ulasan",
+      "display": "26,9 rb",
+      "value": 26900,
+      "note": "dibulatkan Shopee",
+      "source": "Profil toko publik Shopee afitria89"
+    },
+    {
+      "key": "followers",
+      "label": "Pengikut toko",
+      "display": "3,6 rb",
+      "value": 3600,
+      "note": "dibulatkan Shopee",
+      "source": "Profil toko publik Shopee afitria89"
+    },
+    {
+      "key": "top_1",
+      "label": "Terlaris #1",
+      "value": 10000,
+      "display": "10.000 terjual",
+      "note": "Afitria - 12 pasang Kaos Kaki Jempol Muslimah Nylon Polos CO",
+      "source": "data/products.csv (kolom terjual_numeric)"
+    },
+    {
+      "key": "top_2",
+      "label": "Terlaris #2",
+      "value": 10000,
+      "display": "10.000 terjual",
+      "note": "Afitria - 12 Pasang Kaos Kaki Jempol Muslimah Nylon Polos Wa",
+      "source": "data/products.csv (kolom terjual_numeric)"
+    },
+    {
+      "key": "top_3",
+      "label": "Terlaris #3",
+      "value": 7000,
+      "display": "7.000 terjual",
+      "note": "Afitria - 12 Pasang Kaoskaki Jempol Nylon Muslimah MIX Motif",
+      "source": "data/products.csv (kolom terjual_numeric)"
+    },
+    {
+      "key": "top_4",
+      "label": "Terlaris #4",
+      "value": 5000,
+      "display": "5.000 terjual",
+      "note": "Afitria - 12 Pasang kaoskaki jempol Nylon Polos Tapak Ber-mo",
+      "source": "data/products.csv (kolom terjual_numeric)"
+    },
+    {
+      "key": "top_5",
+      "label": "Terlaris #5",
+      "value": 5000,
+      "display": "5.000 terjual",
+      "note": "Afitria - 12 Pasang kaos kaki jempol nylon Muslimah Polos CO",
+      "source": "data/products.csv (kolom terjual_numeric)"
+    }
+  ],
+  "unverified": [
+    {
+      "key": "since",
+      "label": "Sejak",
+      "display": "2016",
+      "value": 2016,
+      "verified": false,
+      "source": "placeholder pemilik - belum diverifikasi"
+    },
+    {
+      "key": "repeat_buyers",
+      "label": "Pembeli yang kembali",
+      "display": "8 dari 10",
+      "value": 0.8,
+      "verified": false,
+      "source": "placeholder pemilik - belum diverifikasi"
+    },
+    {
+      "key": "provinces",
+      "label": "Provinsi tujuan",
+      "display": "34",
+      "value": 34,
+      "verified": false,
+      "source": "placeholder pemilik - belum diverifikasi"
+    }
+  ],
+  "showUnverified": false,
+  "top": [
+    {
+      "id": 23021811312,
+      "title": "Afitria - 12 pasang Kaos Kaki Jempol Muslimah Nylon Polos COKSU Tapak S-M-L-XL //nilonjariKrem/ademlembutlenturelastis/pelengkaphijabsyari/travelhajuumroh/penutupaurataorot",
+      "sold": 10000,
+      "display": "10.000"
+    },
+    {
+      "id": 2055358666,
+      "title": "Afitria - 12 Pasang Kaos Kaki Jempol Muslimah Nylon Polos Warna Tapak \" L //nilonjariWarna/ademlembutlenturelastis/pelengkaphijabsyari/travelhajuumroh/penutupaurataorot L",
+      "sold": 10000,
+      "display": "10.000"
+    },
+    {
+      "id": 1987928411,
+      "title": "Afitria - 12 Pasang Kaoskaki Jempol Nylon Muslimah MIX Motif Krem Coksu \" L //B/nilonjaricream/ademlembutlenturelastis/pelengkaphijabsyari/travelhajuumroh/penutupaurataorot/hennahena",
+      "sold": 7000,
+      "display": "7.000"
+    },
+    {
+      "id": 7062964666,
+      "title": "Afitria - 12 Pasang kaoskaki jempol Nylon Polos Tapak Ber-motif L / nilon jari krem cream coksu adem lembut elastis untuk santai traveling umroh pelengkap syari",
+      "sold": 5000,
+      "display": "5.000"
+    },
+    {
+      "id": 23436888417,
+      "title": "Afitria - 12 Pasang kaos kaki jempol nylon Muslimah Polos COKSU Non Tpk S-M-L-XL //nilonjariKrem/ademlembutlenturelastis/pelengkaphijabsyari/travelhajuumroh/penutupaurataorot",
+      "sold": 5000,
+      "display": "5.000"
+    }
+  ]
+}

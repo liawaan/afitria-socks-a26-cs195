@@ -1,0 +1,9 @@
+{
+  "fluid": true,
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/api"
+    }
+  ]
+}

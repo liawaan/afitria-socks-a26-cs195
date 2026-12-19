@@ -1,0 +1,50 @@
+
+1440x900  lines x 80 and 1360, nav 72px, one screen 900px
+  hero 900 tall; h1 60px/1.04, 2 lines, 1280x137 at 80,241; lead 20/30, 3 lines, 554 wide; buttons 2 x 44; visual -
+  stress: word h1 at 58 of 28 characters takes 2 lines, hero 900 tall
+  section section.hero.hero--word section.hero.hero--word "61.514Unit  y     0  h   900  content 475
+  section #bukti section.section "Angka etalase yang bisa diperiks"    y   900  h   900  content 692
+  section #terlaris section.section "Varian yang paling sering keluar" y  1800  h   900  content 692
+  section #transparan section.section.statement "Catatan angka Setiap  y  2700  h   900  content 244
+  section #cara-pesan section.section "Cara pesan kaos kaki per lusin  y  3600  h   900  content 692
+  no findings
+
+1024x768  lines x 80 and 944, nav 72px, one screen 768px
+  hero 768 tall; h1 43.008px/1.04, 2 lines, 864x101 at 80,195; lead 18.8186/28.228, 3 lines, 494 wide; buttons 2 x 44; visual -
+  stress: word h1 at 58 of 28 characters takes 2 lines, hero 768 tall
+  section section.hero.hero--word section.hero.hero--word "61.514Unit  y     0  h   768  content 433
+  section #bukti section.section "Angka etalase yang bisa diperiks"    y   768  h   768  content 487
+  section #terlaris section.section "Varian yang paling sering keluar" y  1536  h   768  content 461
+  section #transparan section.section.statement "Catatan angka Setiap  y  2304  h   768  content 163
+  section #cara-pesan section.section "Cara pesan kaos kaki per lusin  y  3072  h   768  content 461
+  no findings
+
+820x1180  lines x 48 and 772, nav 72px, one screen 1180px
+  hero 1180 tall; h1 34.44px/1.04, 2 lines, 724x83 at 48,412; lead 18.2352/27.3528, 3 lines, 505 wide; buttons 2 x 44; visual -
+  stress: word h1 at 58 of 28 characters takes 2 lines, hero 1180 tall
+  section section.hero.hero--word section.hero.hero--word "61.514Unit  y     0  h  1180  content 413
+  section #bukti section.section "Angka etalase yang bisa diperiks"    y  1180  h  1180  content 773
+  section #terlaris section.section "Varian yang paling sering keluar" y  2360  h  1180  content 738
+  section #transparan section.section.statement "Catatan angka Setiap  y  3540  h  1180  content 194
+  section #cara-pesan section.section "Cara pesan kaos kaki per lusin  y  4720  h  1180  content 734
+  no findings
+
+768x1024  lines x 48 and 720, nav 72px, one screen 1024px
+  hero 1024 tall; h1 32.256px/1.04, 2 lines, 672x81 at 48,335; lead 18.0865/27.1297, 3 lines, 501 wide; buttons 2 x 44; visual -
+  stress: word h1 at 58 of 28 characters takes 2 lines, hero 1024 tall
+  section section.hero.hero--word section.hero.hero--word "61.514Unit  y     0  h  1024  content 410
+  section #bukti section.section "Angka etalase yang bisa diperiks"    y  1024  h  1024  content 729
+  section #terlaris section.section "Varian yang paling sering keluar" y  2048  h  1024  content 696
+  section #transparan section.section.statement "Catatan angka Setiap  y  3072  h  1024  content 190
+  section #cara-pesan section.section "Cara pesan kaos kaki per lusin  y  4096  h  1024  content 692
+  no findings
+
+390x844  lines x 24 and 366, nav 56px, one screen 844px
+  hero 844 tall; h1 30px/1.04, 3 lines, 342x110 at 24,163; lead 17.0054/25.5081, 4 lines, 342 wide; buttons 2 x 44; visual -
+  stress: word h1 at 58 of 28 characters takes 3 lines, hero 844 tall
+  section section.hero.hero--word section.hero.hero--word "61.514Unit  y     0  h   844  content 590
+  section #bukti section.section "Angka etalase yang bisa diperiks"    y   844  h   844  content 682
+  section #terlaris section.section "Varian yang paling sering keluar" y  1688  h   844  content 687
+  section #transparan section.section.statement "Catatan angka Setiap  y  2532  h   844  content 229
+  section #cara-pesan section.section "Cara pesan kaos kaki per lusin  y  3376  h   844  content 675
+  no findings

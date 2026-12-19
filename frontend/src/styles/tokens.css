@@ -1,0 +1,65 @@
+/* Single source of truth for design tokens — Afitria Socks (A26-CS195).
+ * Every color in the application lives in this file; components and index.css use CSS variables only.
+ * WCAG 2.1 AA verified contrast pairs:
+ * - Light surfaces (#ffffff / #fafafa / #f2f2f2):
+ *   --p-ink (#0a0a0a): 19.80:1 | --p-muted (#4a4a4a): 8.86:1
+ *   --p-accent-text / --p-action (#7D5C3E): 6.05:1 on white, 5.40:1 on #f2f2f2
+ *   --p-danger (#B42318): 6.57:1 on white, 6.30:1 on #fafafa
+ *   --p-shopee (#c93b1f) + white: 5.09:1
+ * - Dark surfaces (#0a0a0a):
+ *   --p-inv-ink (#ffffff): 19.80:1 | --p-accent (#BB9471): 7.15:1 | --p-inv-desc (#c4c4c4): 11.35:1
+ */
+:root {
+  /* Typography */
+  --font-display: 'Red Hat Display', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-text: 'Red Hat Text', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --display-tracking: -0.025em;
+  --display-tracking-xl: -0.035em;
+
+  /* Light surface palette */
+  --p-bg: #ffffff;
+  --p-surface: #f2f2f2;
+  --p-surface-subtle: #fafafa;
+  --p-ink: #0a0a0a;
+  --p-muted: #4a4a4a;
+
+  /* Brand & semantic accents (light surfaces: >= 4.5:1) */
+  --p-action: #7D5C3E;
+  --p-action-hover: #674B32;
+  --p-action-ink: #ffffff;
+  --p-accent-text: #7D5C3E;
+  --p-danger: #B42318;
+  --p-shopee: #c93b1f;
+
+  /* Brand accent reserved for DARK surfaces & decorative borders */
+  --p-accent: #BB9471;
+
+  /* Dark surface palette (footer & chat header) */
+  --p-inv-bg: #0a0a0a;
+  --p-inv-ink: #ffffff;
+  --p-inv-muted: #c2c2c2;
+  --p-inv-desc: #c4c4c4;
+  --p-inv-soft: #d4d4d4;
+  --p-inv-light: #e6e6e6;
+  --p-inv-subtle: #b0b0b0;
+
+  /* Borders, subtle tints & shadows */
+  --p-border-subtle: rgba(10, 10, 10, 0.08);
+  --p-border: rgba(10, 10, 10, 0.12);
+  --p-border-strong: rgba(10, 10, 10, 0.24);
+  --p-accent-tint: rgba(125, 92, 62, 0.08);
+  --p-accent-tint-soft: rgba(125, 92, 62, 0.04);
+  --p-accent-border: rgba(125, 92, 62, 0.32);
+  --p-inv-border: rgba(255, 255, 255, 0.14);
+  --p-inv-glass: rgba(255, 255, 255, 0.14);
+  --p-inv-glass-hover: rgba(255, 255, 255, 0.26);
+  --p-shadow-sm: 0 8px 20px rgba(10, 10, 10, 0.12);
+  --p-shadow-md: 0 12px 28px rgba(10, 10, 10, 0.14);
+  --p-shadow-lg: 0 22px 54px rgba(10, 10, 10, 0.22);
+
+  /* Radii & scale */
+  --r-sm: 8px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --t-small: 0.875rem;
+}
